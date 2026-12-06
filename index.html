@@ -519,6 +519,19 @@ a.sbtn{text-decoration:none;display:inline-flex;align-items:center}
 .chn b{margin-left:7px;font-size:var(--f0);font-weight:700;letter-spacing:.3px}
 .chg{font-style:normal;color:var(--ok);font-size:var(--f0);font-weight:700;margin-left:6px}
 .chtag{font-size:var(--f0);font-weight:600;border-radius:7px;padding:2px 8px;white-space:nowrap}
+.shop{background:var(--card);border-radius:var(--r2);margin:0 0 12px;box-shadow:var(--sh1)}
+.shoptop{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;color:var(--txt);
+  font:inherit;font-size:var(--f2);padding:11px 14px;cursor:pointer;text-align:left}
+.shoptop b{font-weight:700}
+.shopn{color:var(--dim);font-size:var(--f1);margin-left:auto}
+.shopar{color:var(--dim)}
+.shopbody{padding:0 14px 12px;display:flex;flex-wrap:wrap;gap:7px}
+.shopi{background:rgba(255,204,51,.12);border-radius:9px;padding:5px 10px;font-size:var(--f1);color:var(--warn)}
+.shopi b{font-weight:700}
+.shopi i{font-style:normal;font-weight:700;margin-left:4px;font-size:var(--f0)}
+.shopf{color:var(--dim);font-size:var(--f0);margin-left:4px}
+.shopnote{flex:1 0 100%;margin:2px 0 0}
+.cfeed{color:#7fb2ff;white-space:normal}
 .chd{background:var(--card3);color:var(--dim)}
 .cho{background:rgba(53,208,127,.14);color:var(--ok)}
 .chx{background:rgba(255,204,51,.14);color:var(--warn)}
@@ -1033,6 +1046,10 @@ function toggleHelp(v){
   render();
 }
 
+/* the belt shopping list on the Build screen can be folded away, and stays that way */
+let shopOpen=store.get("dt_shop_open",true)!==false;
+function toggleShop(){ shopOpen=!shopOpen; store.set("dt_shop_open",shopOpen); render() }
+
 /* ---- render helpers ---- */
 /* Gold and stellar are a few degrees apart on the wheel and read as the same yellow at the
    size these appear, which is what people kept tripping over. Hue cannot fix that, so
@@ -1143,6 +1160,39 @@ function viewBuild(){
      at. An ingredient the chart asks for anyway says when, and one it never asks for is flagged
      as bought only for this. Scourge in the left slot forces a scourge result whatever else is
      there, and scourge does not count above blue, so that is a trap for the colours above it. */
+  /* Which fusions still due this cycle each droid goes into, so a row on the belt list can say
+     it is wanted twice over: once for itself and again as an ingredient. */
+  const feeds={};
+  FUSIONS.forEach(f=>{
+    const due=rbs().some(rb=>rb.level>level&&rb.reqs.some(r=>r[0]===f.out&&!has(f.out,r[1])));
+    if(!due) return;
+    const c={}; f.ins.forEach(i=>{c[i]=(c[i]||0)+1});
+    Object.keys(c).forEach(i=>{(feeds[i]=feeds[i]||[]).push(f.out+(c[i]>1?" ×"+c[i]:""))});
+  });
+  const feedTag=n=>{const a=feeds[n]; return !a?"":`<span class="cchip cfeed">also feeds ${a.slice(0,2).join(", ")}${a.length>2?" +"+(a.length-2):""}</span>`};
+  /* Droids the chart never asks for in this cycle but a fusion in the window eats, at the quality
+     that fusion is wanted at. These are the ones you would not think to pick up off the belt. */
+  const shop={};
+  FUSIONS.forEach(f=>{
+    const due=rbs().filter(rb=>rb.level>level&&rb.level<=upto)
+      .map(rb=>({lvl:rb.level,r:rb.reqs.find(r=>r[0]===f.out&&!has(f.out,r[1]))})).find(x=>x.r);
+    if(!due) return;
+    const c={}; f.ins.forEach(i=>{c[i]=(c[i]||0)+1});
+    Object.keys(c).forEach(i=>{
+      if(rbs().some(rb=>rb.reqs.some(r=>r[0]===i))) return;
+      const k=i+"|"+due.r[1], e=shop[k]=shop[k]||{n:i,t:due.r[1],k:0,fs:[]};
+      e.k+=c[i]; e.fs.push(f.out);
+    });
+  });
+  const shopList=Object.keys(shop).map(k=>shop[k]).sort((a,b)=>a.n<b.n?-1:1);
+  const shopBox=!shopList.length?"":`<div class="shop">
+    <button class="shoptop" data-shop="1" aria-expanded="${shopOpen}"><b>Belt list: only for fusions</b>
+      <span class="shopn">${shopList.reduce((t,e)=>t+e.k,0)===1?"1 droid":shopList.reduce((t,e)=>t+e.k,0)+" droids"}</span><span class="shopar">${shopOpen?"&#9662;":"&#9656;"}</span></button>
+    ${shopOpen?`<div class="shopbody">${shopList.map(e=>`<span class="shopi"><b>${e.n} &times;${e.k}</b>
+      <i style="color:${TXT[e.t]}">${ABBR[e.t]}</i> <span class="shopf">for ${e.fs.join(", ")}</span></span>`).join("")}
+      <div class="mini shopnote">The chart never asks for these, but a fusion in view uses them up. A fusion comes out as the
+      lowest quality put in, so get each at that quality or better.</div></div>`:""}
+  </div>`;
   const chain=(fu,t)=>{
     const cnt={}; fu.ins.forEach(i=>{cnt[i]=(cnt[i]||0)+1});
     const lv=n=>rbs().filter(rb=>rb.level>level&&rb.reqs.some(r=>r[0]===n)).map(rb=>rb.level);
@@ -1179,7 +1229,7 @@ function viewBuild(){
     return `<div class="crow ${x.nextNeed?(x.held?"owned":""):(x.maxed?"done":"")} ${later?"later":""} ${fu?"fchain":""}">
       ${qdot(x.n,(x.held||x.nextNeed||x.L[0]).t,"gdot")}
       <span class="cmeta"><span class="cname">${x.n}</span>${st}${chips
-        ?`<span class="cchip">${fmtChips(chips)} chips</span>`:""}</span>${need}${fu?chain(fu,x.nextNeed.t):""}</div>`;
+        ?`<span class="cchip">${fmtChips(chips)} chips</span>`:""}${x.nextNeed?feedTag(x.n):""}</span>${need}${fu?chain(fu,x.nextNeed.t):""}</div>`;
   };
   const column=(cls,list)=>{
     const mine=list.filter(x=>DCLASS[x.n]===cls);
@@ -1226,6 +1276,7 @@ function viewBuild(){
         <div class="chip ${lookahead>=deep?"on":""}" data-la="${deep}">Rest of cycle</div></div>`}
     </div>
     ${chipLine}
+    ${shopBox}
 
     ${shown.length
       ? (byRar ? byRarity() : cols(shown))
@@ -2511,6 +2562,7 @@ document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{view=b.dataset
 document.getElementById("gearBtn").onclick=()=>{settingsOpen=!settingsOpen;pending=null;render();window.scrollTo(0,0)};
 document.getElementById("bpAlert").onclick=hideBpAlert;
 document.body.addEventListener("click",e=>{
+  if(e.target.closest("[data-shop]")){ toggleShop(); return }
   const hp=e.target.closest("[data-help]");
   if(hp){ toggleHelp(hp.dataset.help); return }
   const bpb=e.target.closest("[data-bp]");

@@ -968,6 +968,18 @@ function futureNeeds(name){
   rbs().forEach(rb=>{ if(rb.level>level) rb.reqs.forEach(([n,t])=>{ if(n===name) out.push({lvl:rb.level,tier:t}) }) });
   return out;
 }
+/* A droid that is an ingredient of a fusion still due this cycle is not safe to sell, even when
+   the chart never asks for it again. The fusion comes out at the lowest quality put in, so the
+   tier is what that fusion is wanted at, and a droid below it has to be upgraded first. Fusions
+   you already hold at that quality are not due, so their ingredients drop off by themselves. */
+function ingredientNeeds(name){
+  const out=[];
+  (FUSE_OF[name]||[]).forEach(fo=>{
+    const due=rbs().filter(rb=>rb.level>level).map(rb=>({lvl:rb.level,r:rb.reqs.find(r=>r[0]===fo&&!has(fo,r[1]))})).find(x=>x.r);
+    if(due) out.push({lvl:due.lvl,tier:due.r[1],"for":fo});
+  });
+  return out;
+}
 const oIdx=n=>{const t=owned[n];return t==null?-1:TIERS.indexOf(t)};
 const ownedTier=n=>owned[n]||null;
 /* Game v1.38.0: a fusion droid counts toward the rebirth requirement of each droid that
@@ -1350,11 +1362,11 @@ function viewSell(){
   Object.keys(owned).sort().forEach(n=>{
     /* this cycle, from where you are; there is no other cycle to ask. A fusion droid is
        never on the chart itself, so what keeps it is whatever it is covering. */
-    const f=futureNeeds(n).concat(fuseNeeds(n));
+    const f=futureNeeds(n).concat(fuseNeeds(n),ingredientNeeds(n));
     if(!f.length) sellable.push({n,t:owned[n]});
     else keep.push({n,t:owned[n],f});
   });
-  const needLabel=f=>f.slice(0,3).map(y=>"RB"+y.lvl+" "+(y.n?y.n+" ":"")+y.tier).join(", ")
+  const needLabel=f=>f.slice(0,3).map(y=>y["for"]?"ingredient for "+y["for"]+" RB"+y.lvl+" "+y.tier:"RB"+y.lvl+" "+(y.n?y.n+" ":"")+y.tier).join(", ")
     +(f.length>3?" +"+(f.length-3):"");
   const row=(x,cls,pill,pillCls,note)=>`
     <div class="row tap ${cls}" data-sell="${x.n.replace(/"/g,"&quot;")}">
@@ -2601,10 +2613,11 @@ document.body.addEventListener("click",e=>{
   if(la){lookahead=+la.dataset.la; render(); return}
   const sell=e.target.closest("[data-sell]");
   if(sell){
-    const n=sell.dataset.sell, prev=owned[n], f=futureNeeds(n), fz=fuseNeeds(n);
+    const n=sell.dataset.sell, prev=owned[n], f=futureNeeds(n), fz=fuseNeeds(n), fi=ingredientNeeds(n);
     setOwned(n,null); render();
     const warn=f.length ? ` Cycle ${cycle} wants it again at rebirth ${f[0].lvl}.`
-      : fz.length ? ` It was covering ${fz[0].n} for rebirth ${fz[0].lvl}.` : "";
+      : fz.length ? ` It was covering ${fz[0].n} for rebirth ${fz[0].lvl}.`
+      : fi.length ? ` It was an ingredient for ${fi[0]["for"]}, needed at rebirth ${fi[0].lvl}.` : "";
     toast(`${n} sold.${warn}`,"Undo",()=>{ setOwned(n,prev); render() });
     return}
 });

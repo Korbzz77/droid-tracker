@@ -512,6 +512,18 @@ a.sbtn{text-decoration:none;display:inline-flex;align-items:center}
    one at all, so the row carries a stripe and a lit dot, not just a differently coloured
    word. The dot used to show the next needed tier even when you owned nothing, which made
    an empty row look identical to a filled one. */
+.crow.fchain{flex-wrap:wrap}
+.chain{flex:1 0 100%;margin-top:2px;padding-top:4px;border-top:1px solid var(--line)}
+.chi{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 0 4px 4px;font-size:var(--f1)}
+.chn{font-weight:600;color:var(--txt)}
+.chn b{margin-left:7px;font-size:var(--f0);font-weight:700;letter-spacing:.3px}
+.chg{font-style:normal;color:var(--ok);font-size:var(--f0);font-weight:700;margin-left:6px}
+.chtag{font-size:var(--f0);font-weight:600;border-radius:7px;padding:2px 8px;white-space:nowrap}
+.chd{background:var(--card3);color:var(--dim)}
+.cho{background:rgba(53,208,127,.14);color:var(--ok)}
+.chx{background:rgba(255,204,51,.14);color:var(--warn)}
+.chw{margin-top:6px;border-radius:9px;padding:7px 10px;font-size:var(--f0);font-weight:600;line-height:1.45;
+  background:rgba(255,84,112,.14);color:var(--bad)}
 .crow.owned{background:rgba(255,204,51,.07);box-shadow:inset 3px 0 0 var(--warn),var(--sh1)}
 .crow.done{box-shadow:inset 3px 0 0 rgba(53,208,127,.45),var(--sh1)}
 .crow:not(.owned):not(.done) .gdot{opacity:.5}
@@ -1126,6 +1138,25 @@ function viewBuild(){
 
   /* One row per droid, two lines tall. Quality is set through the colour swatch, which opens
      the same picker as everywhere else, so the tall strip of tier chips is no longer needed. */
+  /* A fusion droid is not on the belt, so the row also says what goes into it. The result takes
+     the lowest quality put in, so every ingredient is listed at the quality the fusion is wanted
+     at. An ingredient the chart asks for anyway says when, and one it never asks for is flagged
+     as bought only for this. Scourge in the left slot forces a scourge result whatever else is
+     there, and scourge does not count above blue, so that is a trap for the colours above it. */
+  const chain=(fu,t)=>{
+    const cnt={}; fu.ins.forEach(i=>{cnt[i]=(cnt[i]||0)+1});
+    const lv=n=>rbs().filter(rb=>rb.level>level&&rb.reqs.some(r=>r[0]===n)).map(rb=>rb.level);
+    const early=n=>rbs().filter(rb=>rb.level<=level&&rb.reqs.some(r=>r[0]===n)).map(rb=>rb.level);
+    const trap=TIERS.indexOf(t)>TIERS.indexOf("scourge");
+    return `<div class="chain">${Object.keys(cnt).map(n=>{
+      const at=lv(n), got=satisfies(owned[n],t);
+      return `<div class="chi"><span class="chn">${n}${cnt[n]>1?" &times;"+cnt[n]:""}<b style="color:${TXT[t]}">${ABBR[t]}</b>${got?` <i class="chg">have</i>`:""}</span>
+        ${at.length?`<span class="chtag cho">on your list &middot; RB ${at.slice(0,3).join(", ")}</span>`
+          :early(n).length?`<span class="chtag chd">on the chart earlier &middot; RB ${early(n).slice(0,2).join(", ")}</span>`
+          :`<span class="chtag chx">extra &middot; fusion only</span>`}</div>`}).join("")}
+      ${trap?`<div class="chw">Keep scourge out of the left slot: it would make a scourge ${fu.out}, which does not count for ${TNAME[t]||t}, and it cannot be undone.</div>`:""}
+    </div>`;
+  };
   const crow=(x,later)=>{
     const rar=`<b class="crar" style="color:${RARC[x.rar]}">${x.rar}</b>`;
     const st = x.nextNeed
@@ -1144,10 +1175,11 @@ function viewBuild(){
       ? `<span class="cneedwrap"><span class="cneed" style="background:${TC[x.nextNeed.t]};color:${LIGHT[x.nextNeed.t]?"#14141c":"#fff"}">${
           rbMark(x.nextNeed.t)}${x.nextNeed.lvl}</span>${ceiling}</span>`
       : `<span class="cneed done">DONE</span>`;
-    return `<div class="crow ${x.nextNeed?(x.held?"owned":""):(x.maxed?"done":"")} ${later?"later":""}">
+    const fu=x.nextNeed?fusionOf(x.n):null;
+    return `<div class="crow ${x.nextNeed?(x.held?"owned":""):(x.maxed?"done":"")} ${later?"later":""} ${fu?"fchain":""}">
       ${qdot(x.n,(x.held||x.nextNeed||x.L[0]).t,"gdot")}
       <span class="cmeta"><span class="cname">${x.n}</span>${st}${chips
-        ?`<span class="cchip">${fmtChips(chips)} chips</span>`:""}</span>${need}</div>`;
+        ?`<span class="cchip">${fmtChips(chips)} chips</span>`:""}</span>${need}${fu?chain(fu,x.nextNeed.t):""}</div>`;
   };
   const column=(cls,list)=>{
     const mine=list.filter(x=>DCLASS[x.n]===cls);

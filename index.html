@@ -777,7 +777,7 @@ nav button:hover{color:var(--txt)}
 
 
 <script>
-const TIERS=["default","gold","diamond","rainbow","beskar","galactic","stellar","kyber","kblue","kpurple","kyellow","scourge"];
+const TIERS=["default","gold","diamond","rainbow","beskar","galactic","stellar","kyber","kblue","scourge","kpurple","kyellow"];
 /* Kyber stopped being one rung at rebirth 41 (v1.42.0), which asks for a minimum colour: blue,
    purple or yellow. So those colours are rungs of their own and a higher one satisfies a lower
    one. Plain kyber is the bottom of them and means any active kyber, green included; green has
@@ -786,9 +786,12 @@ const TIERS=["default","gold","diamond","rainbow","beskar","galactic","stellar",
 const KCOL=["kblue","kpurple","kyellow"];
 const KYS=["kyber","kgreen"].concat(KCOL);
 /* Scourge has the highest finish id and clears a requirement for any quality up to active kyber.
-   droidarchives reports (4 Dec 2026, not yet confirmed in game) that it cannot stand in for a
-   specific kyber colour, so satisfies() carves that out. Flip this if the game counts it. */
-const SCOURGE_COLOURS=false;
+   Korbz (7 Dec 2026, from the game): it covers kyber green and blue (confirmed), but not purple or
+   yellow. "Active" matters: a droid upgraded to
+   kyber has no colour until crystals activate it, and a rebirth asks for an activated one. This
+   tracker has no inactive rung, so mark such a droid stellar until it is activated. */
+/* Scourge sits in TIERS between blue and purple, which is exactly how far it reaches: it clears
+   everything up to kyber blue and nothing above. So the ladder itself carries the rule. */
 /* Scourge (v1.36.0) sits above kyber. It is a finish of its own rather than a flag on gold:
    the game checks a rebirth as "this finish or higher" and gives scourge the highest finish
    id, so one scourge droid clears a requirement for any quality. Nothing can be upgraded
@@ -800,7 +803,7 @@ const SCOURGE_COLOURS=false;
    one of the colours, so a plain kyber box only repeated the green one. Scourge goes after
    the colours so the chart still reads in ladder order. Since v1.41 that is 101 droids at
    twelve of these, plus the thirteen iconics: 1225. */
-const DEX_Q=TIERS.map(t=>t==="kyber"?"kgreen":t);
+const DEX_Q=TIERS.filter(t=>t!=="scourge").map(t=>t==="kyber"?"kgreen":t).concat("scourge");
 const TC={default:"#9aa0ae",gold:"#f0b429",diamond:"#4fc3f7",
   rainbow:"conic-gradient(#ff5470,#ffcc33,#35d07f,#4fc3f7,#a855f7,#ff5470)",
   beskar:"repeating-linear-gradient(45deg,#e8ebf2 0 4px,#9ba1ad 4px 8px)",
@@ -954,8 +957,7 @@ function fuseCover(n){
   return best;
 }
 /* the droid itself, with no help from a fusion */
-const satisfies=(o,t)=>o!=null&&TIERS.indexOf(o)>=TIERS.indexOf(t)
-  &&(SCOURGE_COLOURS||o!=="scourge"||KCOL.indexOf(t)<0);
+const satisfies=(o,t)=>o!=null&&TIERS.indexOf(o)>=TIERS.indexOf(t);
 const hasOwn=(n,t)=>satisfies(owned[n],t);
 const cIdx=n=>{const v=fuseCover(n);return Math.max(oIdx(n),v?TIERS.indexOf(v.t):-1)};
 /* owning a higher quality satisfies every requirement below it, and so does a fusion */
@@ -1765,7 +1767,7 @@ function renderSheet(){
         <span class="qsw${stel(t)}" style="background:${TC[t]}"></span>
         <span class="qmeta">
           <span class="qname" style="color:${TXT[t]}">${ABBR[t]}</span>
-          <span class="qneed">${wild?"counts for everything but a kyber colour":at.length?`${fu?"stands in at":"needed at"} RB ${at.join(", ")}`:(fu?`nothing asked for at this quality`:`not needed in cycle ${cycle}`)}</span>
+          <span class="qneed">${wild?"counts for everything up to kyber blue":at.length?`${fu?"stands in at":"needed at"} RB ${at.join(", ")}`:(fu?`nothing asked for at this quality`:`not needed in cycle ${cycle}`)}</span>
         </span>
         ${sel?`<span class="qtick">&#10003;</span>`:""}</button>`}).join("")}
     <button class="qrow qnone ${own?"":"on"}" data-qt="">
@@ -2493,7 +2495,7 @@ document.body.addEventListener("click",e=>{
       /* a tick held up by a fusion droid is not this droid's to untick */
       const by=via(n,t);
       if(by){ toast(`${n} is covered by your ${ABBR[by.t]} ${by.f}. Change that on FUSION.`); return }
-      setOwned(n, hasOwn(n,t) ? (i>0?TIERS[i-1]:null) : t);
+      setOwned(n, hasOwn(n,t) ? (TIERS.slice(0,i).filter(x=>x!=="scourge").pop()||null) : t);
       render();
     }
     return}

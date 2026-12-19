@@ -924,6 +924,8 @@ let level=savedLevel(cycle);
 migrateOwnership();
 let owned=loadOwnership(cycle);
 let view="all", lookahead=3, showOwned=false, settingsOpen=false, pending=null;
+/* filled in from the service worker's cache name near the end of the script */
+let appVersion="";
 /* Two ways to read the same list. By rebirth answers "what is next", by rarity answers
    "what is this tier costing me", which is the question if you plan a whole cycle at once.
    Kept because it is a preference rather than a filter: you would not want to re-pick it. */
@@ -2084,8 +2086,30 @@ function bindFuse(){
     }
     else if(ds.fused){
       const f=fusionOf(ds.fused), p=planFuse(f,stash);
-      if(p){ p.use.forEach(([n,q])=>stAdd(n,q,-1));
-        toast(`Fused a ${ABBR[p.q]} ${f.out}. Its three ingredients are out of your stash.`,"Undo",undo) }
+      if(p){
+        /* The fusion is now yours, so it goes on this cycle's list at the quality it came out
+           at, unless you already hold one as good. An ingredient leaves the cycle list only
+           when the copy used was the exact one the list holds and the stash has none left;
+           a copy the stash never knew about stays put. One Undo puts the stash, the cycle
+           and the droidex back together. */
+        const prevOwned={...owned}, prevCrafted=new Set(crafted);
+        p.use.forEach(([n,q])=>stAdd(n,q,-1));
+        const gained=TIERS.indexOf(p.q)>oIdx(f.out);
+        if(gained) setOwned(f.out,p.q);
+        const cleared=[...new Set(p.use.filter(([n,q])=>owned[n]===q&&!stTot(n)).map(([n])=>n))];
+        cleared.forEach(n=>{ delete owned[n] });
+        if(cleared.length) save();
+        const msg=[`Fused a ${ABBR[p.q]} ${f.out}.`,
+          gained?`Marked as owned in cycle ${cycle}.`
+                :`You already hold a ${ABBR[ownedTier(f.out)]} one in cycle ${cycle}.`,
+          cleared.length?`${cleared.join(" and ")} cleared from cycle ${cycle}, none left in your stash.`:""];
+        toast(msg.filter(Boolean).join(" "),"Undo",()=>{
+          stash=prev; saveStash();
+          owned=prevOwned; save();
+          crafted=prevCrafted; store.set("dt_crafted",[...crafted]);
+          render();
+        });
+      }
     }
     viewFuse(); window.scrollTo(0,keep);
   };
@@ -2459,7 +2483,15 @@ function readBackup(text){
   const d=JSON.parse(text);
   const map=x=>x&&typeof x==="object"&&!Array.isArray(x);
   const check=ok=>{ if(!ok) throw new Error("Invalid tracker backup") };
-  const name=n=>typeof n==="string"&&/^[A-Z0-9 .'-]+$/.test(n);
+  /* Any droid this build knows passes, whatever its name is spelled with, so a new droid can
+     never block the recovery copy. A name from a newer build passes too, unless it holds the
+     NAME|quality separator or a character that is unsafe once the name is in the page. */
+  const known=new Set(idxDroids().map(x=>x.n));
+  CYCLES.forEach(c=>DATA[c].rebirths.forEach(rb=>rb.reqs.forEach(r=>known.add(r[0]))));
+  FUSIONS.forEach(f=>{ known.add(f.out); f.ins.forEach(i=>known.add(i)) });
+  ICONICS.forEach(x=>known.add(x.n)); PROTOCOLS.forEach(x=>known.add(x.n));
+  const name=n=>typeof n==="string"&&(known.has(n)
+    ||(n.length>0&&n.length<=40&&!/[|<>"&`\u0000-\u001f]/.test(n)));
   check(map(d)&&d.app==="droid-tycoon-tracker"&&[1,2,3,4,5].includes(d.v)&&CYCLES.includes(d.cycle));
   const levels={}, owns={};
   const source=d.v===1?d.cycles:d.levels;
@@ -2569,7 +2601,7 @@ function renderSettings(){
   const touched=CYCLES.filter(c=>{const s=cycleStats(c);return s.made||s.level});
   el.innerHTML=`
     <div class="card mt14">
-      <div class="stitle">Settings &middot; v92</div>
+      <div class="stitle">Settings${appVersion?" &middot; "+appVersion:""}</div>
       <div class="sub ssub">Each cycle keeps its own droids, the way the game does: a super
         rebirth takes them with it. Only the droidex outlives them. Everything is stored on
         this device only, nothing is sent anywhere. You hold ${Object.keys(owned).length}
@@ -2790,6 +2822,17 @@ addEventListener("resize",syncHeaderH);
 addEventListener("orientationchange",()=>setTimeout(syncHeaderH,250));
 
 applyTheme(); buildLvlSel(); paintBlueprintChips(); render(); tickBlueprints(); syncHeaderH();
+
+/* The build number lives in one place: CACHE in sw.js, bumped on every deploy. Settings reads
+   it back from the cache that worker made, so the label and the cache can never disagree.
+   Several caches can sit side by side for a moment during an update; the newest is the one
+   about to take over. No cache yet (first visit) just means no label. */
+if(window.caches) caches.keys().then(keys=>{
+  const v=keys.map(k=>/^droid-tracker-v(\d+)$/.exec(k)).filter(Boolean).map(m=>+m[1]);
+  if(!v.length) return;
+  appVersion="v"+Math.max(...v);
+  if(settingsOpen) renderSettings();
+}).catch(()=>{});
 
 if("serviceWorker" in navigator && location.protocol.startsWith("http")){
   /* Registering alone was not enough: a home screen app that iOS keeps suspended can go on

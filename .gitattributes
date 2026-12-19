@@ -1,0 +1,4 @@
+# Keep every text file in the repo with LF line endings, whatever the editor or OS.
+# v91 arrived with CRLF and turned a ~500 line change into a 5,500 line diff.
+* text=auto eol=lf
+*.png binary

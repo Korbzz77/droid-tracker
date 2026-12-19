@@ -764,6 +764,50 @@ to{opacity:1;transform:none}}
 .btn:hover{filter:brightness(1.07)}
 nav button:hover{color:var(--txt)}
 }
+.actionbar{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:4px 0 14px}
+.actfilter,.nextact{--ink:var(--txt)}
+.actfilter.buy,.nextact.buy{--ink:var(--ok)}.actfilter.upgrade,.nextact.upgrade{--ink:#75cfff}
+.actfilter.fuse,.nextact.fuse{--ink:#cfadff}.actfilter.keep{--ink:var(--warn)}.actfilter.sell{--ink:#ff8395}
+.actfilter{display:flex;justify-content:center;align-items:center;gap:8px;min-width:0;
+  min-height:40px;border-radius:var(--r1);border:1px solid var(--line2);font:600 var(--f2) var(--display);
+  background:var(--card);color:var(--ink);cursor:pointer}
+.actfilter b{font:600 var(--f1) var(--display);font-variant-numeric:tabular-nums}
+.actfilter.all{--ink:var(--txt)}
+.actfilter[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.actfilter:hover{border-color:var(--ink)}
+.nextact{display:block;text-transform:uppercase;color:var(--ink);letter-spacing:.9px;font-size:10px;
+  font-weight:700;line-height:1.4;margin-bottom:1px}
+@media(max-width:620px){.actionbar{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.crow .cname{white-space:normal;overflow-wrap:anywhere}
+.crow .cmeta{flex:1 1 100px}
+.planline,.planwarn,.revnote{font-size:var(--f1);line-height:1.5;color:var(--dim);margin-top:8px}
+.planline b{color:var(--txt);margin-right:4px}
+.planwarn{color:#ffd967;background:#ffcc3310;border-left:2px solid var(--warn);padding:7px 10px}
+.planlink{background:none;color:var(--accent);font:600 var(--f1) var(--display);border:none;cursor:pointer;
+  min-height:36px;text-align:left;padding:6px 4px;margin-top:4px}
+.plantip{border:1px solid var(--line2);border-left:3px solid var(--accent);border-radius:var(--r1);
+  display:flex;align-items:center;gap:4px 12px;flex-wrap:wrap;background:var(--card2);padding:12px 14px;
+  font:600 var(--f4) var(--display);margin:0 0 12px}
+.plantip span{font:500 var(--f2) var(--display);color:var(--dim)}
+.sxfuse{min-height:38px;flex-shrink:0}
+#fusionReview{color:var(--txt);background:var(--card);width:min(440px,calc(100vw - 32px));
+  max-height:88dvh;border-radius:var(--r3);padding:20px;margin:auto;border:1px solid var(--line2);
+  box-shadow:var(--sh3);overflow:auto;overscroll-behavior:contain}
+#fusionReview::backdrop{background:rgba(6,6,14,.8)}
+.revtitle{display:flex;align-items:center;justify-content:space-between;text-transform:uppercase;
+  font:600 var(--f0) var(--display);letter-spacing:1.6px;color:var(--dim)}
+#stopFusion{color:var(--txt);background:var(--card3);width:34px;height:34px;border:0;
+  border-radius:50%;font-size:22px;cursor:pointer}
+#fusionTitle{font:700 22px var(--display);display:flex;align-items:center;gap:10px;margin:8px 0}
+#fusionReview p{font-size:var(--f3);line-height:1.55;margin:6px 0}
+.revopt{display:flex;align-items:center;cursor:pointer;gap:10px;font-size:var(--f3);
+  border-top:1px solid var(--line2);padding:13px 0 7px;margin-top:12px;font-weight:600}
+.revopt input{width:20px;height:20px;accent-color:var(--accent)}
+.revnote{margin:0 0 0 30px}
+#exactColour[hidden]{display:none}
+.revbuttons{display:flex;gap:8px;margin-top:16px}
+.revbuttons .btn{flex:1;min-height:44px;padding:9px}
+.revbuttons .btn:last-child{flex:1.6}
 </style>
 </head>
 <body>
@@ -799,6 +843,7 @@ nav button:hover{color:var(--txt)}
 
 <div class="bpalert" id="bpAlert"></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<dialog id="fusionReview" aria-labelledby="fusionTitle"></dialog>
 <div class="sheetbg" id="sheetBg"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Droid quality"></div>
 
@@ -1148,34 +1193,171 @@ function droidInfo(n){
      DIA, because diamond is the best the chart asks of that droid below beskar, and reported
      nothing at all for a droid you own below anything it is ever asked for. */
   const top=L[L.length-1];
-  return {n,L,rar:L[0].rar,
+  return {n,L,rar:L[0]?.rar||fusionOf(n)?.rar||ingRar(n),
     held:owned[n]?{t:owned[n]}:null,
     /* a fusion droid only gets the credit when it reaches further than your own one does */
     cov:(fc=>fc&&TIERS.indexOf(fc.t)>oIdx(n)?fc:null)(fuseCover(n)),
-    maxed:has(n,top.t),
+    maxed:!!top&&has(n,top.t),
     nextNeed:ahead.find(x=>!has(n,x.t))};
 }
+/* Resolve shared ingredients in rebirth order. Inventory is a one-copy record,
+   so if a name is already in the stash never count the cycle copy again. */
+const cloneStock=s=>Object.fromEntries(Object.entries(s).map(([n,qs])=>[n,{...qs}]));
+function spend(stock,n,q){
+  if(!stock[n]?.[q]) throw Error("Ingredient missing");
+  if(!--stock[n][q]) delete stock[n][q];
+  if(!Object.keys(stock[n]).length) delete stock[n];
+}
+const qualityOf=use=>TIERS[Math.min(...use.map(([,q])=>TIERS.indexOf(q)))];
+function allocateParts(f,stock,t){
+  const i=TIERS.indexOf(t), order=TIERS.slice(i).concat(TIERS.slice(0,i).reverse());
+  const use=[],missing=[],low=[];
+  for(const n of f.ins){
+    const q=order.find(grade=>stock[n]?.[grade]>0);
+    if(!q){missing.push(n);continue}
+    spend(stock,n,q);
+    use.push([n,q]);
+    if(!satisfies(q,t))low.push([n,q]);
+  }
+  return {use,missing,low,q:missing.length?null:qualityOf(use)};
+}
+function countNames(names){
+  const counts=new Map();
+  for(const n of names) counts.set(n,(counts.get(n)||0)+1);
+  return [...counts].map(([n,k])=>(k>1?k+"× ":"")+n).join(", ");
+}
+const describeParts=use=>countNames(use.map(([n,q])=>ABBR[q]+" "+n));
+function upgradeQuote(parts,t){
+  let chips=0,partial=false;
+  for(const [n,q] of parts){
+    const cost=chipCost(n,ingRar(n),q,t);
+    chips+=cost.chips;partial||=cost.partial;
+  }
+  return partial&&!chips?"cost unknown":(partial?"at least ":"")+fmtChips(chips)+" chips";
+}
+/* Preview exactly what the linked choice will write. Match the quality as
+   well as the name. An unrelated cycle copy must never disappear. */
+function fusionResult(f,p){
+  const stock=cloneStock(stash), inv={...owned}, changes=[];
+  for(const [n,q] of p.use)spend(stock,n,q);
+  for(const n of new Set(f.ins)){
+    const t=owned[n];
+    if(!t||stock[n]||!p.use.some(([i,q])=>i===n&&q===t))continue;
+    delete inv[n];changes.push(`remove ${ABBR[t]} ${n}`);
+  }
+  if(!satisfies(inv[f.out],p.q)){
+    changes.push(inv[f.out]?`raise ${f.out} to ${ABBR[p.q]}`:`add ${ABBR[p.q]} ${f.out}`);
+    inv[f.out]=p.q;
+  }else changes.push(`keep your ${ABBR[inv[f.out]]} ${f.out}`);
+  return {stock,inv,changes};
+}
+function fusionPlans(){
+  const plans=FUSIONS.map(f=>{
+    const due=futureNeeds(f.out).find(r=>!has(f.out,r.tier));
+    return {f,due,book:!!due&&!owned[f.out],p:planFuse(f,stash),alerts:[],gains:[]};
+  });
+  const queue=plans.filter(a=>a.book).sort((a,b)=>a.due.lvl-b.due.lvl);
+  const stock=cloneStock(stash),estimate=cloneStock(stash);
+  for(const [n,q] of Object.entries(owned)) if(!estimate[n]&&FUSE_OF[n])estimate[n]={[q]:1};
+  for(const a of queue){
+    a.parts=allocateParts(a.f,stock,a.due.tier);
+    a.expected=allocateParts(a.f,estimate,a.due.tier);
+    // Prefer the least expensive set that already clears the target.
+    if(a.parts.q&&!a.parts.low.length)a.p={q:a.parts.q,use:a.parts.use};
+  }
+  for(const a of plans){
+    const {f,p,due}=a;
+    if(!p)continue;
+    const {stock:after,inv}=fusionResult(f,p);
+    const affected=new Set([f.out,...f.ins]);
+    const covers=(n,t)=>satisfies(inv[n],t)||(FUSE_OF[n]||[]).some(o=>satisfies(inv[o],t));
+    for(const rb of rbs())if(rb.level>level)for(const [n,t] of rb.reqs){
+      if(!affected.has(n))continue;
+      if(!has(n,t)&&covers(n,t))a.gains.push(rb.level);
+      if(has(n,t)&&!covers(n,t))a.alerts.push(`You’d lose ${ABBR[t]} ${n} coverage at RB ${rb.level}.`);
+    }
+    // Replay earlier reservations after the proposed spend. A spare copy
+    // of sufficient quality keeps the other recipe safe.
+    for(const b of queue){
+      if(b===a)continue;
+      if(a.book&&b.due.lvl>due.lvl)break;
+      const lost=new Set();
+      for(const [n,t] of b.parts.use){
+        const grade=TIERS.slice(TIERS.indexOf(t)).find(q=>after[n]?.[q]);
+        if(grade)spend(after,n,grade);else lost.add(n);
+      }
+      if(lost.size){
+        const names=[...lost].join(", ");
+        a.alerts.push(`Save ${names} for ${b.f.out} at RB ${b.due.lvl}.`);
+        if(a.book)b.shared=(b.shared||[]).concat(`${names} also needed for ${f.out} at RB ${due.lvl}.`);
+      }
+    }
+  }
+  return new Map(plans.map(a=>[a.f.out,a]));
+}
+const readyForTarget=a=>!!(a.book&&a.parts.q&&!a.parts.low.length&&!a.alerts.length);
+function planAdvice(a){
+  const {f,p,due,parts}=a;
+  const notes=[];
+  if(due){
+    notes.push(`<b>RB ${due.lvl} · ${ABBR[due.tier]}</b>`);
+    if(!a.book){
+      notes.push(`You hold ${ABBR[owned[f.out]]}. Its upgrade cost is unknown.`);
+      if(p&&satisfies(p.q,due.tier)&&!a.alerts.length)notes.push(`A new ${ABBR[p.q]} copy would also clear this rebirth.`);
+    }
+    else if(parts.missing.length){
+      const need=a.expected.missing;
+      if(need.length)notes.push(`Get ${countNames(need)} at ${ABBR[due.tier]} or higher.`);
+      if(need.length<parts.missing.length)notes.push(`Check your cycle copies in My stash.`);
+    }
+    if(parts?.low.length&&!parts.missing.length){
+      notes.push(`Upgrade ${describeParts(parts.low)} before fusion for ${upgradeQuote(parts.low,due.tier)}. The result’s upgrade cost is unknown.`);
+    }else if(parts?.low.length)notes.push(`Also upgrade ${describeParts(parts.low)} to ${ABBR[due.tier]}.`);
+    if(p&&!satisfies(p.q,due.tier))notes.push(`Fusing now gives ${ABBR[p.q]}, below the target.`);
+    if(readyForTarget(a))notes.push("Ready at the required grade.");
+  }
+  if(p&&a.gains.length)notes.push(`Covers ${a.gains.length} new requirement${a.gains.length===1?"":"s"} from RB ${a.gains[0]}.`);
+  if(p&&!due&&owned[f.out]&&satisfies(owned[f.out],p.q))notes.push("You already hold this grade or better.");
+  const alerts=[...a.alerts,...(a.shared||[])];
+  return (notes.length?`<div class="planline">${notes.join(" ")}</div>`:"")+
+    (alerts.length?`<div class="planwarn">${alerts.join(" ")}</div>`:"");
+}
+function buildAction(x,plan){
+  if(!x.nextNeed)return x.held?(usesAfter(x.n).length?"keep":"sell"):null;
+  if(x.held)return "upgrade";
+  if(!plan)return "buy";
+  if(plan.expected.missing.length)return "buy";
+  if(plan.expected.low.length)return "upgrade";
+  return "fuse";
+}
+let buildFilter="all";
+const buildLabels={all:"All",buy:"Buy",upgrade:"Upgrade",fuse:"Fuse",keep:"Keep",sell:"Sell"};
 function viewBuild(){
   const byRar=buildGroup==="rarity";
   const deep=lastRb(cycle);
   const upto=byRar?deep:Math.min(level+lookahead,deep);
   const all=new Set(); rbs().forEach(rb=>rb.reqs.forEach(([n])=>all.add(n)));
-  const infos=[...all].map(droidInfo);
+  // Include held recipes and ingredients outside this cycle's own chart.
+  for(const n of Object.keys(owned))if(DCLASS[n])all.add(n);
+  const plans=fusionPlans();
+  const infos=[...all].map(n=>{
+    const x=droidInfo(n),plan=plans.get(n);
+    return {...x,plan,action:buildAction(x,plan)};
+  });
   const active=infos.filter(x=>x.nextNeed)
     .sort((a,b)=>a.nextNeed.lvl-b.nextNeed.lvl||a.n.localeCompare(b.n));
-  const maxedAll=infos.filter(x=>!x.nextNeed).sort((a,b)=>a.n.localeCompare(b.n));
-
   const q=searchQ.trim().toUpperCase();
-  const hit=x=>!q||x.n.indexOf(q)>-1;
-  const shown=active.filter(hit);
-  const maxed=maxedAll.filter(hit);
-  const own=active.filter(x=>x.held).length, toBuy=active.length-own;
-  /* A count you cannot get by looking: the rows tell you which are purchases and which are
-     upgrades, but not how the work splits overall. */
-  const split=!active.length ? "" : " " + [
-    toBuy ? `${toBuy} to buy` : null,
-    own ? `${own} you already own that just need${own===1?"s":""} upgrading` : null
-  ].filter(Boolean).join(", ") + ".";
+  const hit=x=>!q||x.n.includes(q)||x.plan?.f.ins.some(n=>n.includes(q));
+  const filtered=infos.filter(hit);
+  const actions=Object.entries(buildLabels).map(([k,label])=>{
+    const total=filtered.filter(x=>k==="all"?x.nextNeed:x.action===k).length;
+    return `<button class="actfilter ${k}" data-action="${k}" aria-pressed="${buildFilter===k}"
+      aria-label="${label} · ${total}">${label}<b>${total}</b></button>`;
+  }).join("");
+  const showHeld=buildFilter==="keep"||buildFilter==="sell";
+  const shown=active.filter(x=>hit(x)&&(buildFilter==="all"||x.action===buildFilter));
+  const maxed=filtered.filter(x=>!x.nextNeed&&(!showHeld||x.action===buildFilter))
+    .sort((a,b)=>a.n.localeCompare(b.n));
 
   /* What the upgrades add up to. Only droids you hold count, because a droid you do not
      have has to be bought or crafted before a chip can be spent on it. The first figure is
@@ -1204,40 +1386,34 @@ function viewBuild(){
     Object.keys(c).forEach(i=>{(feeds[i]=feeds[i]||[]).push(f.out+(c[i]>1?" ×"+c[i]:""))});
   });
   const feedTag=n=>{const a=feeds[n]; return !a?"":`<span class="cchip cfeed">also feeds ${a.slice(0,2).join(", ")}${a.length>2?" +"+(a.length-2):""}</span>`};
-  /* Droids the chart never asks for in this cycle but a fusion in the window eats, at the quality
-     that fusion is wanted at. These are the ones you would not think to pick up off the belt. */
+  // Allocate copies once, including ingredients the chart also names directly.
   const shop={};
-  FUSIONS.forEach(f=>{
-    const due=rbs().filter(rb=>rb.level>level&&rb.level<=upto)
-      .map(rb=>({lvl:rb.level,r:rb.reqs.find(r=>r[0]===f.out&&!has(f.out,r[1]))})).find(x=>x.r);
-    if(!due) return;
-    const c={}; f.ins.forEach(i=>{c[i]=(c[i]||0)+1});
-    Object.keys(c).forEach(i=>{
-      if(rbs().some(rb=>rb.reqs.some(r=>r[0]===i))) return;
-      const k=i+"|"+due.r[1], e=shop[k]=shop[k]||{n:i,t:due.r[1],k:0,fs:[]};
-      e.k+=c[i]; e.fs.push(f.out);
-    });
-  });
+  for(const {f,due,expected} of plans.values()){
+    if(!expected||due.lvl>upto||!hit({n:f.out,plan:{f}}))continue;
+    for(const n of expected.missing){
+      const k=key(n,due.tier),e=shop[k]||={n,t:due.tier,k:0,fs:[]};
+      e.k++;if(!e.fs.includes(f.out))e.fs.push(f.out);
+    }
+  }
   const shopList=Object.keys(shop).map(k=>shop[k]).sort((a,b)=>a.n<b.n?-1:1);
-  const shopBox=!shopList.length?"":`<div class="shop">
-    <button class="shoptop" data-shop="1" aria-expanded="${shopOpen}"><b>Belt list: only for fusions</b>
+  const shopBox=!shopList.length||!["all","buy"].includes(buildFilter)?"":`<div class="shop">
+    <button class="shoptop" data-shop="1" aria-expanded="${shopOpen}"><b>Missing fusion ingredients · through RB ${upto}</b>
       <span class="shopn">${shopList.reduce((t,e)=>t+e.k,0)===1?"1 droid":shopList.reduce((t,e)=>t+e.k,0)+" droids"}</span><span class="shopar">${shopOpen?"&#9662;":"&#9656;"}</span></button>
     ${shopOpen?`<div class="shopbody">${shopList.map(e=>`<span class="shopi"><b>${e.n} &times;${e.k}</b>
       <i style="color:${TXT[e.t]}">${ABBR[e.t]}</i> <span class="shopf">for ${e.fs.join(", ")}</span></span>`).join("")}
-      <div class="mini shopnote">The chart never asks for these, but a fusion in view uses them up. A fusion comes out as the
-      lowest quality put in, so get each at that quality or better.</div></div>`:""}
+      <div class="mini shopnote">Counts copies in My stash first. For an ingredient missing from the stash, one cycle copy counts towards this estimate. Check mission droids in world missions.</div></div>`:""}
   </div>`;
-  const chain=(fu,t)=>{
-    const cnt={}; fu.ins.forEach(i=>{cnt[i]=(cnt[i]||0)+1});
-    const lv=n=>rbs().filter(rb=>rb.level>level&&rb.reqs.some(r=>r[0]===n)).map(rb=>rb.level);
-    const early=n=>rbs().filter(rb=>rb.level<=level&&rb.reqs.some(r=>r[0]===n)).map(rb=>rb.level);
-    return `<div class="chain">${Object.keys(cnt).map(n=>{
-      const at=lv(n), got=satisfies(owned[n],t);
-      return `<div class="chi"><span class="chn">${n}${cnt[n]>1?" &times;"+cnt[n]:""}<b style="color:${TXT[t]}">${ABBR[t]}</b>${got?` <i class="chg">${cnt[n]>1?"1 confirmed":"have"}</i>`:""}</span>
-        ${at.length?`<span class="chtag cho">on your list &middot; RB ${at.slice(0,3).join(", ")}</span>`
-          :early(n).length?`<span class="chtag chd">on the chart earlier &middot; RB ${early(n).slice(0,2).join(", ")}</span>`
-          :`<span class="chtag chx">extra &middot; fusion only</span>`}</div>`}).join("")}
-    </div>`;
+  const chain=a=>{
+    const {f,due,parts}=a;
+    return `<div class="chain">${Object.entries(needOf(f)).map(([n,k])=>{
+      const count=parts.use.filter(([i,q])=>i===n&&satisfies(q,due.tier)).length;
+      const short=parts.missing.filter(i=>i===n).length;
+      const low=k-count-short;
+      const info=[count?`${count}/${k} ready`:"",low?`${low} to upgrade`:"",short?`${short} short in stash`:""].filter(Boolean).join(" · ");
+      return `<div class="chi"><span class="chn">${k>1?k+"× ":""}${n}<b style="color:${TXT[due.tier]}">${ABBR[due.tier]}</b></span>
+        <span class="chtag ${count===k?"chd":"chx"}">${info}</span></div>`;
+    }).join("")}${planAdvice(a)}
+    <button class="planlink" data-recipe="${f.out}">View ${f.out} in Fusion &rarr;</button></div>`;
   };
   const crow=(x,later)=>{
     const rar=`<b class="crar" style="color:${RARC[x.rar]}">${x.rar}</b>`;
@@ -1257,12 +1433,17 @@ function viewBuild(){
     const need=x.nextNeed
       ? `<span class="cneedwrap"><span class="cneed" style="background:${TC[x.nextNeed.t]};color:${LIGHT[x.nextNeed.t]?"#14141c":"#fff"}">${
           rbMark(x.nextNeed.t)}${x.nextNeed.lvl}</span>${ceiling}</span>`
-      : `<span class="cneed done">${feeds[x.n]?(x.held?"KEEP":"FUSE"):"DONE"}</span>`;
-    const fu=x.nextNeed?fusionOf(x.n):null;
-    return `<div class="crow ${x.nextNeed?(x.held?"owned":""):(x.maxed?"done":"")} ${later?"later":""} ${fu?"fchain":""}">
+      : `<span class="cneed done">${x.action==="keep"?"KEEP":x.action==="sell"?"SELL":"DONE"}</span>`;
+    const recipe=x.plan?.book, action=x.action;
+    const label=recipe?(action==="buy"?"Buy parts":action==="upgrade"?"Upgrade parts":
+      readyForTarget(x.plan)?"Fuse":x.plan.alerts.length?"Check risk":"Check stash"):
+      action==="buy"&&PROTOCOLS.some(d=>d.n===x.n)?"World mission":buildLabels[action];
+    const reason=action==="keep"?usesAfter(x.n)[0]:null;
+    const next=reason?`<span class="cchip">${reason.for?"For "+reason.for:reason.n?"Covers "+reason.n:"Needed"} at RB ${reason.lvl}</span>`:"";
+    return `<div class="crow ${x.nextNeed?(x.held?"owned":""):(x.maxed?"done":"")} ${later?"later":""} ${recipe?"fchain":""}">
       ${qdot(x.n,(x.held||x.nextNeed||x.L[0]).t,"gdot")}
-      <span class="cmeta"><span class="cname">${x.n}</span>${st}${price
-        ?`<span class="cchip">${estimate(price)}${price.chips?" chips":""}</span>`:""}${feedTag(x.n)}</span>${need}${fu?chain(fu,x.nextNeed.t):""}</div>`;
+      <span class="cmeta">${action&&x.nextNeed?`<span class="nextact ${action}">${label}</span>`:""}<span class="cname">${x.n}</span>${st}${price
+        ?`<span class="cchip">${estimate(price)}${price.chips?" chips":""}</span>`:""}${feedTag(x.n)}${next}</span>${need}${recipe?chain(x.plan):""}</div>`;
   };
   const column=(cls,list)=>{
     const mine=list.filter(x=>DCLASS[x.n]===cls);
@@ -1291,7 +1472,7 @@ function viewBuild(){
       ? "all of it, grouped by rarity and then by class"
       : "split by class"}. Tap a droid's
       <b class="hi">colour dot</b> to set the quality you own. An arrow under a rebirth badge
-      is the highest grade cycle ${cycle} ever wants, so you know what not to buy.${split}`)}
+      shows the highest grade still ahead. Filter by your next action. Buy includes mission droids and missing parts. Check My stash for exact copies before fusing.`)}
 
     <div class="btools">
       <div class="searchwrap">
@@ -1308,19 +1489,18 @@ function viewBuild(){
         `<div class="chip ${lookahead===n?"on":""}" data-la="${n}">Next ${n}</div>`).join("")}
         <div class="chip ${lookahead>=deep?"on":""}" data-la="${deep}">Rest of cycle</div></div>`}
     </div>
-    ${chipLine}
+    <div class="actionbar" role="group" aria-label="Filter by next action">${actions}</div>
+    ${showHeld?`<div class="chipline">${buildFilter==="keep"?"Already covered. Keep these droids for later requirements.":"No remaining uses in this cycle. Use the Sell tab to record a sale."}</div>`:chipLine}
     ${shopBox}
-
-    ${shown.length
+    ${showHeld?"":shown.length
       ? (byRar ? byRarity() : cols(shown))
-      : `<div class="empty">Nothing cycle ${cycle} still needs matches
-           &ldquo;${searchQ.replace(/</g,"&lt;")}&rdquo;.<br>
-           You may already be done with it.</div>`}
+      : `<div class="empty">${q?"No matching droids. Try another search.":buildFilter==="all"?"All remaining requirements are covered.":"No matching actions. Try All."}</div>`}
 
-    <button class="btn ghost" id="ownedBtn">
-      ${showOwned?"Hide":"Show"} ${q?maxed.length:maxedAll.length} other droids</button>
-    ${showOwned?`
-      <h2>Other droids in cycle ${cycle} &middot; ${maxed.length}</h2>
+    ${buildFilter==="all"&&maxed.length?`<button class="btn ghost" id="ownedBtn">
+      ${showOwned?"Hide":"Show"} ${maxed.length} other droids</button>`:""}
+    ${showHeld&&!maxed.length?`<div class="empty">No matching droids to ${buildFilter}.</div>`:""}
+    ${(showHeld||buildFilter==="all"&&showOwned)&&maxed.length?`
+      <h2>${showHeld?buildLabels[buildFilter]:"Other droids"} in cycle ${cycle} &middot; ${maxed.length}</h2>
       <div class="bcols" style="--bc:${classes(maxed).length}">${classes(maxed).map(cls=>{
         const mine=maxed.filter(x=>DCLASS[x.n]===cls);
         return `<div><div class="bcolhead">${CLS_LABEL[cls]}<b>${mine.length}</b></div>
@@ -2034,8 +2214,79 @@ function stashPanel(){
     ${stashOpen?`<div class="stgrid">${body||`<div class="empty">Nothing in your stash matches.</div>`}</div>`:""}
   </section>`;
 }
-const sCard=f=>{
-  const p=planFuse(f,stash), need=needOf(f), names=Object.keys(need);
+function writeFusion(state){
+  const updates={dt_stash:state.stock};
+  if(state.inv)updates[ownedKey(cycle)]=state.inv;
+  if(state.index)updates.dt_crafted=[...state.index];
+  if(!writeTogether(updates)){
+    toast("Could not save the fusion change. Check your device storage.");
+    return false;
+  }
+  stash=state.stock;
+  if(state.inv)owned=state.inv;
+  if(state.index)crafted=state.index;
+  render();
+  return true;
+}
+function recordFusion(a,link,dex){
+  const {f,p}=a;
+  if(!p||dex&&(p.q==="kyber"?!["kgreen",...KCOL].includes(dex):dex!==p.q))return false;
+  const {stock,inv}=fusionResult(f,p);
+  const prev={stock:stash,inv:link?owned:null,index:dex?crafted:null};
+  const index=dex?new Set(crafted):null;
+  if(index){
+    if(KYS.includes(dex))index.delete(key(f.out,"kyber"));
+    index.add(key(f.out,dex));
+  }
+  cancelActions();
+  if(!writeFusion({stock,inv:link?inv:null,index}))return false;
+  toast(`${ABBR[p.q]} ${f.out} fused. Updated stash${link?", cycle "+cycle:""}${dex?", Droidex":""}.`,
+    "Undo",()=>writeFusion(prev));
+  return true;
+}
+function reviewFusion(a){
+  const {f,p}=a;
+  if(!p)return;
+  const dialog=document.getElementById("fusionReview");
+  const {changes}=fusionResult(f,p);
+  const ky=p.q==="kyber", start=exportDataState();
+  dialog.innerHTML=`<form>
+    <div class="revtitle"><span>Confirm fusion</span><button type="button" id="stopFusion" aria-label="Cancel fusion">&times;</button></div>
+    <h2 id="fusionTitle">${dot(p.q)} ${ABBR[p.q]} ${f.out}</h2>
+    <p>Use ${describeParts(p.use)} from My stash.</p>
+    ${planAdvice(a)}
+    <label class="revopt"><input type="checkbox" id="linkCycle" checked>Update cycle ${cycle}</label>
+    <div class="revnote" id="cycleChanges">${changes.join(" · ")}</div>
+    <label class="revopt"><input type="checkbox" id="linkIndex" autocomplete="off">Also add to Droidex</label>
+    ${ky?`<select class="sel" id="exactColour" aria-label="Exact Kyber colour" disabled hidden required>
+      <option value="">Choose the exact colour</option>
+      <option value="kgreen">Green</option><option value="kblue">Blue</option>
+      <option value="kpurple">Purple</option><option value="kyellow">Yellow</option>
+      </select>`:""}
+    <div class="revbuttons"><button class="btn ghost" type="button" id="cancelFusion">Cancel</button>
+    <button class="btn" type="submit">Record fusion</button></div>
+  </form>`;
+  const link=dialog.querySelector("#linkCycle"),dex=dialog.querySelector("#linkIndex");
+  const colour=dialog.querySelector("#exactColour");
+  dex.checked=false;
+  link.onchange=()=>{dialog.querySelector("#cycleChanges").hidden=!link.checked};
+  if(ky)dex.onchange=()=>{colour.disabled=colour.hidden=!dex.checked};
+  dialog.querySelector("#stopFusion").onclick=dialog.querySelector("#cancelFusion").onclick=()=>dialog.close();
+  dialog.querySelector("form").onsubmit=e=>{
+    e.preventDefault();
+    if(!dialog.open)return;
+    dialog.close();
+    if(start!==exportDataState()){toast("Progress changed. Check the recipe and try again.");return}
+    recordFusion(a,link.checked,dex.checked?(ky?colour.value:p.q):null);
+  };
+  dialog.showModal();
+}
+// Guard against a different cycle or edits made while the review was open.
+function exportDataState(){
+  return JSON.stringify([cycle,level,stash,owned,[...crafted]]);
+}
+const sCard=a=>{
+  const {f,p}=a, need=needOf(f), names=Object.keys(need);
   const times=p?timesFuse(f):0;
   const miss=names.filter(n=>stTot(n)<need[n]).map(n=>{const s=need[n]-stTot(n);
     return (need[n]>1&&stTot(n)?`${s} more `:(s>1?`${s}&times; `:""))+n});
@@ -2057,8 +2308,9 @@ const sCard=f=>{
       <span class="farrow">&rarr;</span>
       <span class="fout">${f.out}</span>
     </div>
+    ${planAdvice(a)}
     ${p?`<div class="sfuse"><span class="smakes">Makes a <b style="color:${TXT[p.q]}">${ABBR[p.q]}</b> ${f.out}</span>
-        <button class="sxfuse" data-fused="${f.out}">Fused it</button></div>`
+        <button class="sxfuse" data-fused="${f.out}" aria-label="Fused it · ${f.out}">Fused it</button></div>`
        :`<div class="fnote">Still need ${miss.join(", ")}</div>`}
   </div>`;
 };
@@ -2069,7 +2321,7 @@ function bindFuse(){
     if(!b) return;
     const keep=window.scrollY, ds=b.dataset, prev=JSON.parse(JSON.stringify(stash));
     const undo=()=>{ stash=prev; saveStash(); render() };
-    if(ds.st||ds.stsub||"stseed" in ds||"stclear" in ds||ds.fused) cancelActions();
+    if(ds.st||ds.stsub||"stseed" in ds||"stclear" in ds) cancelActions();
     if(ds.fsrc){ fuseSrc=ds.fsrc; store.set("dt_fusesrc",fuseSrc) }
     else if(ds.st){ const [n,q]=splitKey(ds.st); stAdd(n,q,1) }
     else if(ds.stsub){ const [n,q]=splitKey(ds.stsub); stAdd(n,q,-1) }
@@ -2085,31 +2337,7 @@ function bindFuse(){
       stash={}; saveStash(); toast("Stash cleared","Undo",undo);
     }
     else if(ds.fused){
-      const f=fusionOf(ds.fused), p=planFuse(f,stash);
-      if(p){
-        /* The fusion is now yours, so it goes on this cycle's list at the quality it came out
-           at, unless you already hold one as good. An ingredient leaves the cycle list only
-           when the copy used was the exact one the list holds and the stash has none left;
-           a copy the stash never knew about stays put. One Undo puts the stash, the cycle
-           and the droidex back together. */
-        const prevOwned={...owned}, prevCrafted=new Set(crafted);
-        p.use.forEach(([n,q])=>stAdd(n,q,-1));
-        const gained=TIERS.indexOf(p.q)>oIdx(f.out);
-        if(gained) setOwned(f.out,p.q);
-        const cleared=[...new Set(p.use.filter(([n,q])=>owned[n]===q&&!stTot(n)).map(([n])=>n))];
-        cleared.forEach(n=>{ delete owned[n] });
-        if(cleared.length) save();
-        const msg=[`Fused a ${ABBR[p.q]} ${f.out}.`,
-          gained?`Marked as owned in cycle ${cycle}.`
-                :`You already hold a ${ABBR[ownedTier(f.out)]} one in cycle ${cycle}.`,
-          cleared.length?`${cleared.join(" and ")} cleared from cycle ${cycle}, none left in your stash.`:""];
-        toast(msg.filter(Boolean).join(" "),"Undo",()=>{
-          stash=prev; saveStash();
-          owned=prevOwned; save();
-          crafted=prevCrafted; store.set("dt_crafted",[...crafted]);
-          render();
-        });
-      }
+      reviewFusion(fusionPlans().get(ds.fused));return
     }
     viewFuse(); window.scrollTo(0,keep);
   };
@@ -2129,15 +2357,25 @@ function viewStash(){
   const esc=s=>s.replace(/</g,"&lt;");
   const hit=f=>!q||f.out.indexOf(q)>-1||f.ins.some(i=>i.indexOf(q)>-1);
   const shown=FUSIONS.filter(hit);
-  const canNow=shown.filter(f=>planFuse(f,stash));
-  const rest=shown.filter(f=>!planFuse(f,stash));
+  const plans=fusionPlans();
+  const score=a=>a.alerts.length?4:readyForTarget(a)?0:a.gains.length?1:a.book?2:3;
+  const rank=(a,b)=>score(a)-score(b)||(a.due?.lvl??a.gains[0]??99)-(b.due?.lvl??b.gains[0]??99)||
+    b.gains.length-a.gains.length||a.f.out.localeCompare(b.f.out);
+  const canNow=shown.map(f=>plans.get(f.out)).filter(a=>a.p).sort(rank);
+  const rest=shown.filter(f=>!plans.get(f.out).p);
   const empty=!Object.keys(stash).length;
-  const allCan=FUSIONS.filter(f=>planFuse(f,stash)).length;
+  const allCan=[...plans.values()].filter(a=>a.p).length;
+  const best=canNow.find(a=>!a.alerts.length&&(readyForTarget(a)||a.gains.length&&!a.due));
+  const next=[...plans.values()].filter(a=>a.book&&hit(a.f)).sort((a,b)=>a.due.lvl-b.due.lvl)[0];
+  const tip=best
+    ?`<b>Fuse ${best.f.out} first</b><span>${ABBR[best.p.q]} · ${best.gains.length} new requirement${best.gains.length===1?"":"s"} from RB ${best.gains[0]}</span>`
+    :next?`<b>Plan for ${next.f.out}</b><span>RB ${next.due.lvl} · ${ABBR[next.due.tier]} required</span>`:"";
   document.getElementById("v-fuse").innerHTML=`
     ${helpHead("fuse",`Fusion recipes`,`Add what is sitting in your base to <b class="hi">your stash</b>,
       copies and quality included, and the recipes you can make right now rise to the top with the
-      quality they will come out at. <b class="hi">Fused it</b> takes the three ingredients back out.
-      The stash is separate from your cycle progress, so it can hold droids your cycle never asks for.`)}
+      quality they will come out at. Earlier rebirths get first pick of shared parts.
+      <b class="hi">Fused it</b> lets you review the copies used, update your cycle and optionally add to Droidex.
+      Your stash is shared across cycles. Check it reflects what you have now.`)}
     ${fuseToggle()}
     <div class="btools">
       <div class="searchwrap">
@@ -2150,11 +2388,15 @@ function viewStash(){
       <div class="mini countline">${empty?`Tap a quality in your stash to add a droid`
         :`<b class="okc">${allCan}</b> of ${FUSIONS.length} recipes can fuse from your stash`}</div>
     </div>
+    ${tip?`<div class="plantip">${tip}</div>`:""}
     ${canNow.length?`<h2 class="okc">Can fuse now &middot; ${canNow.length}</h2>
       <div class="fgrid">${canNow.map(sCard).join("")}</div>`:``}
+    ${next&&!next.p?`<h2>Next fusion · RB ${next.due.lvl}</h2>${sCard(next)}`:""}
     ${stashPanel()}
     ${rest.length?RARORDER.filter(r=>rest.some(f=>f.rar===r)).map(r=>{
-      const inRar=rest.filter(f=>f.rar===r).sort((a,b)=>missN(a)-missN(b));
+      const inRar=rest.filter(f=>f.rar===r&&f!==next?.f).map(f=>plans.get(f.out)).sort((a,b)=>
+        (a.due?.lvl??99)-(b.due?.lvl??99)||missN(a.f)-missN(b.f));
+      if(!inRar.length)return "";
       return `<h2 class="frhead" style="--fr:${FRC[r]}">${r} &middot; ${inRar.length}</h2>
       <div class="fgrid">${inRar.map(sCard).join("")}</div>`}).join("")
       :(shown.length?``:`<div class="empty">No recipe matches &ldquo;${esc(fuseQ)}&rdquo;.</div>`)}`;
@@ -2168,6 +2410,7 @@ function viewFuse(){
   const hit=f=>!q||f.out.indexOf(q)>-1||f.ins.some(i=>i.indexOf(q)>-1);
   const shown=FUSIONS.filter(hit);
   const groups=RARORDER.filter(r=>shown.some(f=>f.rar===r));
+  const plans=fusionPlans();
 
   /* Ownership is one droid at one quality, with no count, so a recipe wanting two of
      something cannot be confirmed from what we track. Say which parts you have and leave
@@ -2201,6 +2444,7 @@ function viewFuse(){
       </div>
       ${ownedTier(f.out)?`<div class="fnote fcov">Counts for ${[...new Set(f.ins)].join(", ")} at
         ${ABBR[ownedTier(f.out)]} or lower on the rebirth chart.</div>`:``}
+      ${planAdvice(plans.get(f.out))}
       ${dupes.length?`<div class="fnote">Needs ${dupes.map(d=>counts[d]+"&times; "+d).join(", ")}. Check the extra copy in My stash.</div>`:``}
     </div>`;
   };
@@ -2212,7 +2456,7 @@ function viewFuse(){
       <b class="hi">lowest quality</b> you put in, so never throw a base one in with two good
       ones. A fusion droid then <b class="hi">counts for each droid that went into it</b> on
       the rebirth chart, at its own quality or lower. Tap a recipe's
-      <b class="hi">colour dot</b> to record one you hold, and clear the three you used up.`)}
+      <b class="hi">colour dot</b> for a manual edit. Use My stash to record a fusion and choose whether to add it to Droidex. Planner notes use your stash counts.`)}
     ${fuseToggle()}
 
     <div class="btools">
@@ -2538,6 +2782,24 @@ function readBackup(text){
     flawless:d.v>=4?d.flawless:[...flawless],stash:d.stash??stash,
     date:typeof d.exported==="string"?d.exported.slice(0,10):""};
 }
+function writeTogether(updates){
+  const written=[];
+  try{
+    for(const [k,v] of Object.entries(updates)){
+      const before=progressStorage().getItem(k);
+      progressStorage().setItem(k,JSON.stringify(v));
+      written.push([k,before]);
+    }
+  }catch(e){
+    for(const [k,old] of written.reverse()){
+      try{ if(old===null) progressStorage().removeItem(k); else progressStorage().setItem(k,old) }
+      catch(err){ store.warn() }
+    }
+    return false;
+  }
+  for(const k of Object.keys(updates))store.unsaved.delete(k);
+  return true;
+}
 function applyBackup(text){
   let d;
   try{ d=readBackup(text) }
@@ -2554,23 +2816,11 @@ function applyBackup(text){
     updates[ownedKey(c)]=d.owns[c];
     updates["dt_level_"+c]=d.levels[c];
   }
-  const written=[];
-  try{
-    for(const [k,v] of Object.entries(updates)){
-      const before=progressStorage().getItem(k);
-      progressStorage().setItem(k,JSON.stringify(v));
-      written.push([k,before]);
-    }
-  }catch(e){
-    for(const [k,old] of written.reverse()){
-      try{ if(old===null) progressStorage().removeItem(k); else progressStorage().setItem(k,old) }
-      catch(err){ store.warn() }
-    }
+  if(!writeTogether(updates)){
     alert("Restore failed. Save a backup before closing. Your previous progress is in the recovery copy.");
     return false;
   }
   cancelActions();
-  for(const k of Object.keys(updates)) store.unsaved.delete(k);
   cycle=d.cycle; level=d.levels[cycle]; owned=d.owns[cycle];
   crafted=new Set(d.crafted); flawless=new Set(d.flawless);
   stash=d.stash; stashHave=Object.keys(stash).length>0;
@@ -2764,6 +3014,13 @@ document.body.addEventListener("click",e=>{
   if(xg){ toggleGroup(xg.dataset.xg); viewIndex(); return}
   const xcl=e.target.closest("[data-xc]");
   if(xcl){ idxCls=xcl.dataset.xc; viewIndex(); return}
+  const action=e.target.closest("[data-action]");
+  if(action){ buildFilter=action.dataset.action;viewBuild();return }
+  const recipe=e.target.closest("[data-recipe]");
+  if(recipe){
+    fuseQ=recipe.dataset.recipe;view="fuse";fuseSrc="stash";settingsOpen=false;
+    stashHave=false;stashOpen=true;render();window.scrollTo(0,0);return
+  }
   const bg=e.target.closest("[data-bgrp]");
   if(bg){ buildGroup=bg.dataset.bgrp; store.set("dt_buildgroup",buildGroup); viewBuild(); return}
   const la=e.target.closest("[data-la]");
@@ -2792,7 +3049,7 @@ document.getElementById("cycleSel").onchange=e=>{
   cancelActions(); cycle=+e.target.value;
   level=savedLevel(cycle);
   owned=loadOwnership(cycle);
-  showOwned=false; searchQ=""; roadQ=""; applyTheme(); buildLvlSel(); save(); render(); window.scrollTo(0,0)};
+  showOwned=false; buildFilter="all"; searchQ=""; roadQ=""; fuseQ=""; applyTheme(); buildLvlSel(); save(); render(); window.scrollTo(0,0)};
 document.getElementById("lvlSel").onchange=e=>{
   cancelActions();
   const prev={...owned};

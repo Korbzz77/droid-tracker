@@ -265,6 +265,8 @@ nav button.on{background:var(--accent);color:var(--onAccent)}
 .gb{flex:0 0 auto;display:inline-flex;align-items:center;gap:3px;border-radius:9px;
   padding:5px 9px;font-size:var(--f1);font-weight:600;letter-spacing:.2px}
 .gbi{font-style:normal;font-size:12px;opacity:.85;display:inline-flex;align-items:center}
+.gkeep{color:var(--warn);background:#302715;font-size:var(--f0);padding:5px 7px}
+.greason{display:block;font-size:10px;line-height:1.3;color:var(--warn);margin-top:2px}
 .gsell{background:#0b0b12;color:#fff;border:1.5px solid #33334a;font-size:var(--f0)}
 .gcheck{flex:0 0 auto;color:#08130c;background:var(--have,var(--ok));border-radius:50%;
   font-weight:900;font-size:11px;width:0;height:18px;overflow:hidden;
@@ -543,13 +545,13 @@ a.sbtn{text-decoration:none;display:inline-flex;align-items:center}
 .cname{display:block;font-family:var(--display);font-weight:600;font-size:var(--f2);letter-spacing:.2px;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cst{display:block;font-size:var(--f0);font-weight:500;letter-spacing:.3px;margin-top:2px;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  white-space:normal;line-height:1.35}
 /* The left stripe already says whether you own one and the background already says whether
    it is due, so rarity goes on the status line instead of taking a channel that means
    something else. */
 .crar{margin-right:6px;font-weight:600;letter-spacing:.4px;text-transform:uppercase}
 .cchip{display:block;font-size:var(--f0);font-weight:600;letter-spacing:.3px;margin-top:2px;
-  color:var(--dim);white-space:nowrap}
+  color:var(--dim);white-space:normal}
 .chipline{font-size:var(--f1);color:var(--dim);font-weight:500;line-height:1.5;padding-bottom:10px}
 .chipline b{color:var(--txt);font-weight:700}
 .cst.none{color:var(--bad)}
@@ -785,6 +787,8 @@ nav button:hover{color:var(--txt)}
 </header>
 
 <div class="wrap">
+  <div id="testNotice" class="note hide" role="status"><strong>Test mode</strong> &middot; Changes stay in this tab. Your regular saves are separate.</div>
+  <div id="saveWarning" class="note hide" role="alert">Some changes could not be saved on this device. Save a backup in Settings before closing the tracker.</div>
   <div id="settings" class="hide"></div>
   <div id="v-all"></div>
   <div id="v-build" class="hide"></div>
@@ -804,8 +808,7 @@ const TIERS=["default","gold","diamond","rainbow","beskar","galactic","stellar",
 /* Kyber stopped being one rung at rebirth 41 (v1.42.0), which asks for a minimum colour: blue,
    purple or yellow. So those colours are rungs of their own and a higher one satisfies a lower
    one. Plain kyber is the bottom of them and means any active kyber, green included; green has
-   no rung because nothing asks for it separately. A fusion droid's chip costs stop at kyber, so
-   upgrading into a colour is priced at zero until the costs are known. */
+   no rung because nothing asks for it separately. */
 const KCOL=["kblue","kpurple","kyellow"];
 const KYS=["kyber","kgreen"].concat(KCOL);
 /* Scourge has the highest finish id and clears a requirement for any quality up to active kyber.
@@ -815,17 +818,7 @@ const KYS=["kyber","kgreen"].concat(KCOL);
    tracker has no inactive rung, so mark such a droid stellar until it is activated. */
 /* Scourge sits in TIERS between blue and purple, which is exactly how far it reaches: it clears
    everything up to kyber blue and nothing above. So the ladder itself carries the rule. */
-/* Scourge (v1.36.0) sits above kyber. It is a finish of its own rather than a flag on gold:
-   the game checks a rebirth as "this finish or higher" and gives scourge the highest finish
-   id, so one scourge droid clears a requirement for any quality. Nothing can be upgraded
-   into it, it never rolls flawless, and iconics never take it. */
-/* The kyber colours (green, blue, purple, and yellow since v1.41) are collected separately but they are not rungs on the ladder: a
-   blue one does not satisfy a green one, and a rebirth only ever asks for kyber. So they
-   belong to the droidex and nowhere else. TIERS stays what you can own and what a rebirth
-   can demand; DEX_Q is what the droidex counts. It has no plain kyber column: every kyber is
-   one of the colours, so a plain kyber box only repeated the green one. Scourge goes after
-   the colours so the chart still reads in ladder order. Since v1.41 that is 101 droids at
-   twelve of these, plus the thirteen iconics: 1225. */
+/* The index counts exact finishes. Generic active Kyber has no cell. */
 const DEX_Q=TIERS.filter(t=>t!=="scourge").map(t=>t==="kyber"?"kgreen":t).concat("scourge");
 const TC={default:"#9aa0ae",gold:"#f0b429",diamond:"#4fc3f7",
   rainbow:"conic-gradient(#ff5470,#ffcc33,#35d07f,#4fc3f7,#a855f7,#ff5470)",
@@ -896,15 +889,38 @@ const CYCLES=Object.keys(DATA).map(Number).sort((a,b)=>a-b);
 const lastRb=c=>Math.max(...DATA[c].rebirths.map(r=>r.level));
 
 /* ---- state ---- */
+/* A live smoke test must never import or overwrite the player's saves.
+   Access storage inside the existing try blocks, including in private mode. */
+const testMode=new URLSearchParams(location.search).get("test")==="1";
+function progressStorage(){ return testMode?sessionStorage:localStorage }
+if(testMode){
+  document.getElementById("testNotice").classList.remove("hide");
+  document.title="Test mode | "+document.title;
+}
+/* If device storage fills up, keep later edits available for export instead
+   of reading stale values back on a cycle switch. */
 const store={
-  get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return (this._m&&this._m[k])??d}},
-  set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){(this._m=this._m||{})[k]=v}}
+  unsaved:new Map(),
+  warn(){ document.getElementById("saveWarning").classList.remove("hide") },
+  get(k,d){
+    if(this.unsaved.has(k)) return JSON.parse(this.unsaved.get(k));
+    try{ const v=progressStorage().getItem(k); return v?JSON.parse(v):d }
+    catch(e){ this.warn(); return d }
+  },
+  set(k,v){
+    const value=JSON.stringify(v);
+    try{ progressStorage().setItem(k,value); this.unsaved.delete(k); return true }
+    catch(e){ this.unsaved.set(k,value); this.warn(); return false }
+  }
 };
-let cycle=store.get("dt_cycle",1);
-let level=store.get("dt_level_"+cycle,0);
-/* Ownership is global. In the game you own one droid at one quality, and that quality
-   satisfies every requirement at or below it in every cycle. Rebirth level stays per
-   cycle, because that genuinely is per cycle. */
+const savedCycle=store.get("dt_cycle",1);
+let cycle=CYCLES.includes(savedCycle)?savedCycle:1;
+function savedLevel(c){
+  const n=store.get("dt_level_"+c,0);
+  return Number.isInteger(n)&&n>=0&&n<=lastRb(c)?n:0;
+}
+let level=savedLevel(cycle);
+/* Rebirth level and inventory belong to a cycle. The index and stash are shared. */
 migrateOwnership();
 let owned=loadOwnership(cycle);
 let view="all", lookahead=3, showOwned=false, settingsOpen=false, pending=null;
@@ -961,22 +977,22 @@ function autofill(L){
     if(cIdx(n)<TIERS.indexOf(t)) owned[n]=t; }) });
   save();
 }
-function futureNeeds(name){
+/* Roadmap previews what happens after the card. Sell evaluates the same rules
+   from the current level. Keep every future use so the release date is accurate. */
+function futureNeeds(name,after=level){
   const out=[];
-  rbs().forEach(rb=>{ if(rb.level>level) rb.reqs.forEach(([n,t])=>{ if(n===name) out.push({lvl:rb.level,tier:t}) }) });
+  for(const rb of rbs()) if(rb.level>after) for(const [n,tier] of rb.reqs){
+    if(n===name) out.push({lvl:rb.level,tier});
+  }
   return out;
 }
-/* A droid that is an ingredient of a fusion still due this cycle is not safe to sell, even when
-   the chart never asks for it again. The fusion comes out at the lowest quality put in, so the
-   tier is what that fusion is wanted at, and a droid below it has to be upgraded first. Fusions
-   you already hold at that quality are not due, so their ingredients drop off by themselves. */
-function ingredientNeeds(name){
-  const out=[];
-  (FUSE_OF[name]||[]).forEach(fo=>{
-    const due=rbs().filter(rb=>rb.level>level).map(rb=>({lvl:rb.level,r:rb.reqs.find(r=>r[0]===fo&&!has(fo,r[1]))})).find(x=>x.r);
-    if(due) out.push({lvl:due.lvl,tier:due.r[1],"for":fo});
-  });
-  return out;
+function ingredientNeeds(name,after=level){
+  return (FUSE_OF[name]||[]).flatMap(f=>futureNeeds(f,after)
+    .filter(x=>!has(f,x.tier)).map(x=>({...x,for:f})));
+}
+function usesAfter(name,after=level){
+  return [...futureNeeds(name,after),...ingredientNeeds(name,after),...fuseNeeds(name,after)]
+    .sort((a,b)=>a.lvl-b.lvl);
 }
 const oIdx=n=>{const t=owned[n];return t==null?-1:TIERS.indexOf(t)};
 const ownedTier=n=>owned[n]||null;
@@ -1000,18 +1016,19 @@ const has=(n,t)=>hasOwn(n,t)||(FUSE_OF[n]||[]).some(f=>satisfies(owned[f],t));
 /* the fusion droid doing the covering, when the droid itself would fall short */
 const via=(n,t)=>!hasOwn(n,t)&&has(n,t)?fuseCover(n):null;
 const fusionOf=n=>FUSIONS.find(f=>f.out===n)||null;
-/* the rebirths ahead that a fusion droid is carrying on its own */
-function fuseNeeds(f){
+/* Keep a fusion that still substitutes for an ingredient you do not own. */
+function fuseNeeds(f,after=level){
   const fu=fusionOf(f), ti=TIERS.indexOf(owned[f]), out=[];
   if(!fu||ti<0) return out;
-  rbs().forEach(rb=>{ if(rb.level>level) rb.reqs.forEach(([n,t])=>{
+  rbs().forEach(rb=>{ if(rb.level>after) rb.reqs.forEach(([n,t])=>{
     if(fu.ins.indexOf(n)>-1&&TIERS.indexOf(t)<=ti&&!hasOwn(n,t)) out.push({lvl:rb.level,tier:t,n}) }) });
   return out;
 }
-function setOwned(name,tier){
+function setOwned(name,tier,record=true){
+  cancelActions();
   if(tier==null) delete owned[name]; else owned[name]=tier;
-  /* owning a quality proves you crafted that exact one, and only that one */
-  if(tier!=null) markCrafted(name,tier);
+  /* A generic requirement tells us nothing about which crystal was used. */
+  if(record&&tier!=null&&tier!=="kyber") markCrafted(name,tier);
   save();
 }
 
@@ -1028,14 +1045,29 @@ const CHIP={
   legendary:[400,1200,2500,6000,16000,24000,30000],
   mythic:   [4000,8000,14000,30000,60000,90000,110000]
 };
-function chipCost(rar,from,to){
+/* Sum only the known steps. A colour target still includes reaching active
+   Kyber. Neither colour changes nor fusion upgrades have verified prices. */
+function chipCost(name,rar,from,to){
   const a=TIERS.indexOf(from), b=TIERS.indexOf(to), c=CHIP[rar];
-  if(!c||a<0||b<=a||b>c.length) return 0;
-  let t=0; for(let i=a;i<b;i++) t+=c[i];
-  return t;
+  if(b<=a) return {chips:0,partial:false};
+  if(a<0||!c||fusionOf(name)) return {chips:0,partial:true};
+  return {chips:c.slice(a,b).reduce((sum,cost)=>sum+cost,0),partial:b>c.length};
 }
-const fmtChips=n=>n>=1e6?(n/1e6).toFixed(n%1e6?1:0)+"M"
-  : n>=10000?(n/1000).toFixed(n%1000?1:0)+"K" : n.toLocaleString("en-AU");
+function chipBudget(items,limit){
+  let chips=0,partial=false;
+  for(const x of items){
+    if(!x.held) continue;
+    const target=x.L.filter(e=>e.lvls.some(l=>l>level&&l<=limit)&&!has(x.n,e.t)).pop();
+    if(!target) continue;
+    const price=chipCost(x.n,x.rar,x.held.t,target.t);
+    chips+=price.chips;
+    if(price.partial) partial=true;
+  }
+  return {chips,partial};
+}
+/* Use a short label only if it preserves the exact number of chips. */
+const fmtChips=n=>n>=1e6&&n%100000===0?(n/1e6)+"M"
+  :n>=10000&&n%100===0?(n/1000)+"K":n.toLocaleString("en-AU");
 
 /* ---- screen help ----
    Each screen opens with a paragraph explaining itself, which is right the first time and
@@ -1104,15 +1136,11 @@ const LIGHT={gold:1,diamond:1,rainbow:1,beskar:1,stellar:1,kyber:1,kblue:1,kyell
    current cycle happens to ask for. Owning a galactic A-LT is worth recording even in
    a cycle that never asks for more than diamond. The extra keys are harmless: every
    requirement lookup is still has(name,tier). */
-/* build screen tier chips: tapping the quality you already own clears it */
 function droidInfo(n){
   const L=ladder(n);
-  /* Only rebirths ahead of you count. Passing rebirth 34 means the droids rebirth 1 wanted
-     are history, whether or not you ever owned them, so they are not work any more.
-     nextNeed used to be the lowest quality you lacked anywhere in the cycle, which kept
-     showing RB 1 requirements to someone sitting on rebirth 34. */
+  /* The ladder is sorted by quality. A higher tier can come due first. */
   const ahead=L.map(x=>({...x,lvl:dueAbove(x,level)}))
-               .filter(x=>x.lvl!==null);
+               .filter(x=>x.lvl!==null).sort((a,b)=>a.lvl-b.lvl);
   /* What you own, read off your own droid rather than off the requirement ladder. Picking
      the highest requirement your quality happens to satisfy reported a beskar LOADLIFTER as
      DIA, because diamond is the best the chart asks of that droid below beskar, and reported
@@ -1151,17 +1179,12 @@ function viewBuild(){
      have has to be bought or crafted before a chip can be spent on it. The first figure is
      the window you are looking at and the second is the whole cycle, each taken to the
      highest quality asked for in that stretch rather than just the next step. */
-  const chipsTo=(x,lim)=>{
-    if(!x.held) return 0;
-    let hi=-1;
-    x.L.forEach(e=>{ if(e.lvls.some(l=>l>level&&l<=lim)&&!has(x.n,e.t)) hi=Math.max(hi,TIERS.indexOf(e.t)) });
-    return hi<0?0:chipCost(x.rar,x.held.t,TIERS[hi]);
-  };
-  const chipNear=active.reduce((t,x)=>t+chipsTo(x,upto),0);
-  const chipAll=active.reduce((t,x)=>t+chipsTo(x,deep),0);
-  const chipLine=!chipAll ? "" : `<div class="chipline">Upgrade chips for the droids you hold: ${
-    upto<deep ? `<b>${fmtChips(chipNear)}</b> to reach rebirth ${upto}, ` : ""}<b>${fmtChips(chipAll)}</b>
-    to finish cycle ${cycle}. Droids you still have to buy are not counted.</div>`;
+  const chipNear=chipBudget(active,upto), chipAll=chipBudget(active,deep);
+  const estimate=p=>p.partial?(p.chips?"at least "+fmtChips(p.chips):"cost unknown"):fmtChips(p.chips);
+  const chipLine=!chipAll.chips&&!chipAll.partial ? "" : `<div class="chipline">Upgrade chips for the droids you hold: ${
+    upto<deep ? `<b>${estimate(chipNear)}</b> to reach rebirth ${upto}, ` : ""}<b>${estimate(chipAll)}</b>
+    to finish cycle ${cycle}. Droids you still have to buy are not counted.${
+      chipAll.partial?" Fusion upgrades and Kyber colour changes are unpriced and excluded.":""}</div>`;
 
   /* One row per droid, two lines tall. Quality is set through the colour swatch, which opens
      the same picker as everywhere else, so the tall strip of tier chips is no longer needed. */
@@ -1208,7 +1231,7 @@ function viewBuild(){
     const early=n=>rbs().filter(rb=>rb.level<=level&&rb.reqs.some(r=>r[0]===n)).map(rb=>rb.level);
     return `<div class="chain">${Object.keys(cnt).map(n=>{
       const at=lv(n), got=satisfies(owned[n],t);
-      return `<div class="chi"><span class="chn">${n}${cnt[n]>1?" &times;"+cnt[n]:""}<b style="color:${TXT[t]}">${ABBR[t]}</b>${got?` <i class="chg">have</i>`:""}</span>
+      return `<div class="chi"><span class="chn">${n}${cnt[n]>1?" &times;"+cnt[n]:""}<b style="color:${TXT[t]}">${ABBR[t]}</b>${got?` <i class="chg">${cnt[n]>1?"1 confirmed":"have"}</i>`:""}</span>
         ${at.length?`<span class="chtag cho">on your list &middot; RB ${at.slice(0,3).join(", ")}</span>`
           :early(n).length?`<span class="chtag chd">on the chart earlier &middot; RB ${early(n).slice(0,2).join(", ")}</span>`
           :`<span class="chtag chx">extra &middot; fusion only</span>`}</div>`}).join("")}
@@ -1220,23 +1243,24 @@ function viewBuild(){
       ? (x.cov ? `<span class="cst up">${rar}${x.cov.f} ${ABBR[x.cov.t]} &rarr; ${ABBR[x.nextNeed.t]}</span>`
         : x.held ? `<span class="cst up">${rar}Have ${ABBR[x.held.t]} &rarr; ${ABBR[x.nextNeed.t]}</span>`
                 : `<span class="cst none">${rar}Do not have</span>`)
-      : (x.maxed ? `<span class="cst done">${rar}${x.cov?"Covered by "+x.cov.f:"Fully upgraded"}</span>`
+      : (feeds[x.n] ? `<span class="cst up">${rar}${x.held?"Keep for fusion":"Fusion ingredient"}</span>`
+        : x.maxed ? `<span class="cst done">${rar}${x.cov?"Covered by "+x.cov.f:"Fully upgraded"}</span>`
                  : `<span class="cst past">${rar}Not needed again</span>`);
     /* only your own droid can be upgraded, so the price is from what you hold, not from
        whatever a fusion happens to be covering */
-    const chips=x.held&&x.nextNeed?chipCost(x.rar,x.held.t,x.nextNeed.t):0;
-    const top=x.L[x.L.length-1];
+    const price=x.held&&x.nextNeed?chipCost(x.n,x.rar,x.held.t,x.nextNeed.t):null;
+    const top=x.L.filter(e=>e.lvls.some(l=>l>level)).pop();
     const ceiling = x.nextNeed && top && top.t!==x.nextNeed.t
       ? `<span class="cmax" style="color:${TXT[top.t]}">&uarr;${ABBR[top.t]}</span>` : "";
     const need=x.nextNeed
       ? `<span class="cneedwrap"><span class="cneed" style="background:${TC[x.nextNeed.t]};color:${LIGHT[x.nextNeed.t]?"#14141c":"#fff"}">${
           rbMark(x.nextNeed.t)}${x.nextNeed.lvl}</span>${ceiling}</span>`
-      : `<span class="cneed done">DONE</span>`;
+      : `<span class="cneed done">${feeds[x.n]?(x.held?"KEEP":"FUSE"):"DONE"}</span>`;
     const fu=x.nextNeed?fusionOf(x.n):null;
     return `<div class="crow ${x.nextNeed?(x.held?"owned":""):(x.maxed?"done":"")} ${later?"later":""} ${fu?"fchain":""}">
       ${qdot(x.n,(x.held||x.nextNeed||x.L[0]).t,"gdot")}
-      <span class="cmeta"><span class="cname">${x.n}</span>${st}${chips
-        ?`<span class="cchip">${fmtChips(chips)} chips</span>`:""}${x.nextNeed?feedTag(x.n):""}</span>${need}${fu?chain(fu,x.nextNeed.t):""}</div>`;
+      <span class="cmeta"><span class="cname">${x.n}</span>${st}${price
+        ?`<span class="cchip">${estimate(price)}${price.chips?" chips":""}</span>`:""}${feedTag(x.n)}</span>${need}${fu?chain(fu,x.nextNeed.t):""}</div>`;
   };
   const column=(cls,list)=>{
     const mine=list.filter(x=>DCLASS[x.n]===cls);
@@ -1292,9 +1316,9 @@ function viewBuild(){
            You may already be done with it.</div>`}
 
     <button class="btn ghost" id="ownedBtn">
-      ${showOwned?"Hide":"Show"} the ${q?maxed.length:maxedAll.length} nothing more is needed from</button>
+      ${showOwned?"Hide":"Show"} ${q?maxed.length:maxedAll.length} other droids</button>
     ${showOwned?`
-      <h2>${maxed.length} done for the rest of cycle ${cycle}</h2>
+      <h2>Other droids in cycle ${cycle} &middot; ${maxed.length}</h2>
       <div class="bcols" style="--bc:${classes(maxed).length}">${classes(maxed).map(cls=>{
         const mine=maxed.filter(x=>DCLASS[x.n]===cls);
         return `<div><div class="bcolhead">${CLS_LABEL[cls]}<b>${mine.length}</b></div>
@@ -1321,7 +1345,7 @@ function sellAllCard(){
     <div><div class="sname">Sell everything in cycle ${cycle}</div>
       <div class="mini">${n
         ? `Clears all ${n} droids you hold in this cycle, the way a super rebirth does.
-           The other cycles and your droidex are untouched.`
+           The other cycles and your droidex are untouched. A recovery copy is saved first.`
         : `You hold no droids in cycle ${cycle}, so there is nothing here to sell. Each cycle
            keeps its own, so check the other cycles if you expected some.`}</div></div>
     <button class="rbtn ${pending==="sellall"?"armed":""}" data-sellall ${n?"":"disabled"}>
@@ -1355,13 +1379,12 @@ function bindSellAll(rootId){
 function viewSell(){
   const sellable=[],keep=[];
   Object.keys(owned).sort().forEach(n=>{
-    /* this cycle, from where you are; there is no other cycle to ask. A fusion droid is
-       never on the chart itself, so what keeps it is whatever it is covering. */
-    const f=futureNeeds(n).concat(fuseNeeds(n),ingredientNeeds(n));
+    const f=usesAfter(n);
     if(!f.length) sellable.push({n,t:owned[n]});
     else keep.push({n,t:owned[n],f});
   });
-  const needLabel=f=>f.slice(0,3).map(y=>y["for"]?"ingredient for "+y["for"]+" RB"+y.lvl+" "+y.tier:"RB"+y.lvl+" "+(y.n?y.n+" ":"")+y.tier).join(", ")
+  const needLabel=f=>f.slice(0,3).map(y=>
+    (y.for?"ingredient for "+y.for+" ":y.n?"covers "+y.n+" ":"")+"RB"+y.lvl+" "+(TNAME[y.tier]||y.tier)).join(", ")
     +(f.length>3?" +"+(f.length-3):"");
   const row=(x,cls,pill,pillCls,note)=>`
     <div class="row tap ${cls}" data-sell="${x.n.replace(/"/g,"&quot;")}">
@@ -1374,14 +1397,11 @@ function viewSell(){
   /* An empty list has two very different causes and the screen used to look identical for
      both, which reads as broken. Say which one it is. */
   const ownCount=Object.keys(owned).length;
-  const lastNeed=n=>{let m=0;
-    rbs().forEach(rb=>rb.reqs.forEach(([nm])=>{ if(nm===n&&rb.level>m) m=rb.level }));
-    return m};
-  const freesAt=keep.length?Math.min(...keep.map(x=>lastNeed(x.n))):null;
+  const freesAt=keep.length?Math.min(...keep.map(x=>x.f[x.f.length-1].lvl)):null;
   const emptyMsg = ownCount===0
     ? `You do not own any droids yet, so there is nothing to sell.<br>
        Mark what you own on BUILD or ROADMAP and they will appear here.`
-    : `Cycle ${cycle} still wants all ${ownCount} droids you own.<br>
+    : `You still need ${ownCount===1?"your droid":"all "+ownCount+" droids"} in cycle ${cycle}.<br>
        The first frees up once you pass rebirth ${freesAt}.`;
 
   document.getElementById("v-sell").innerHTML=`
@@ -1396,7 +1416,7 @@ function viewSell(){
     <div class="sub">Cycle ${cycle} still wants these. Tap one to sell it anyway, and undo if you
       change your mind.</div>
     ${keep.length?`<div class="srows">${keep.map(x=>row(x,"","KEEP","keep",
-        "holding "+x.t+(fusionOf(x.n)?" &rarr; covers ":" &rarr; ")+needLabel(x.f))).join("")}</div>`
+        "holding "+x.t+" &rarr; "+needLabel(x.f))).join("")}</div>`
       :`<div class="empty">${ownCount===0
           ? "Nothing owned yet."
           : `Cycle ${cycle} is done with every droid you own. All ${ownCount} are safe to sell.`}</div>`}
@@ -1438,8 +1458,11 @@ function gameCard(rb,q){
     <div class="grows">
       ${rb.reqs.map(([n,t,rar,nx])=>{
         const have=has(n,t), by=via(n,t);
+        const keep=nx?null:usesAfter(n,Math.max(level,rb.level))[0];
+        const reason=keep?(keep.for?"For "+keep.for:"Covers "+keep.n)+" at RB "+keep.lvl:"";
         const badge = nx
           ? tierPill(tierAt(n,nx)||t, nx)
+          : keep ? `<span class="gb gkeep">KEEP</span>`
           : `<span class="gb gsell"><span class="gbi"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M10.2 3.4H16v5.8l-6.3 6.3a1.2 1.2 0 0 1-1.7 0l-4.1-4.1a1.2 1.2 0 0 1 0-1.7z"/></svg></span>SELL</span>`;
         return `<div class="grow req ${have?'have':''} ${q&&n.indexOf(q)>-1?'qmatch':''}" data-k="${key(n,t)}">
           ${qdot(n,t,"gdot")}
@@ -1447,6 +1470,7 @@ function gameCard(rb,q){
             <span class="gname">${n}</span>
             <span class="gtags"><b style="color:${TXT[t]}">${TNAME[t]||t}</b>
               <b class="grar" style="color:${RARC[rar]}">${rar}</b>${by?`<b class="gvia">via ${by.f}</b>`:""}</span>
+            ${reason?`<span class="greason">${reason}</span>`:""}
           </span>
           ${badge}
           <span class="gcheck">&#10003;</span>
@@ -1464,7 +1488,7 @@ function viewAll(){
   document.getElementById("v-all").innerHTML=`
     ${helpHead("all",`Cycle ${cycle} roadmap`,`Tap a droid's <b class="hi">colour dot</b> to set the quality you own.
       Everything at or below it ticks itself, everywhere cycle ${cycle} asks for that droid.
-      Tapping the name instead ticks just that one.`)}
+      Tap the name to toggle that requirement. KEEP flags a later fusion or a droid it covers.`)}
     <div class="btools">
       <div class="searchwrap">
         <span class="si"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.6" cy="8.6" r="5.1"/><path d="M12.4 12.4 16.8 16.8"/></svg></span>
@@ -1560,7 +1584,7 @@ function loadCrafted(){
   /* first run: you demonstrably crafted whatever quality you currently hold, but nothing can
      be inferred about the ones below it, so only the exact pair is seeded */
   const seed=new Set();
-  Object.keys(owned).forEach(n=>seed.add(n+"|"+owned[n]));
+  Object.keys(owned).forEach(n=>{ if(owned[n]!=="kyber") seed.add(key(n,owned[n])) });
   store.set("dt_crafted",[...seed]);
   return seed;
 }
@@ -1585,7 +1609,9 @@ function toggleGroup(r){
   store.set("dt_idxclosed",[...idxClosed]);
 }
 function markCrafted(n,q,on){
-  const k=n+"|"+q;
+  if(!DEX_Q.includes(q)) return;
+  const k=key(n,q);
+  if(on!==false&&KYS.includes(q)) crafted.delete(key(n,"kyber"));
   if(on===false) crafted.delete(k); else crafted.add(k);
   store.set("dt_crafted",[...crafted]);
 }
@@ -1632,7 +1658,10 @@ const FUSIONS=[
 FUSIONS.forEach(f=>{DCLASS[f.out]=f.cls});
 PROTOCOLS.forEach(p=>{DCLASS[p.n]=p.cls});
 const RARORDER=["common","rare","epic","legendary","mythic"];
-const canMake=f=>f.ins.every(i=>ownedTier(i));
+/* The cycle knows only one copy per name. Stash is the only inventory
+   with enough information to confirm a recipe with repeated ingredients. */
+const confirmedSlots=f=>new Set(f.ins.filter(ownedTier)).size;
+const canMake=f=>confirmedSlots(f)===f.ins.length;
 const FUSE_OF={};
 FUSIONS.forEach(f=>f.ins.forEach(i=>{ const a=FUSE_OF[i]=FUSE_OF[i]||[]; if(a.indexOf(f.out)<0) a.push(f.out) }));
 
@@ -1840,8 +1869,8 @@ function renderSheet(){
   const rar=L.length?L[0].rar:(fu?fu.rar:""),
         cls=DCLASS[n]?CLS_LABEL[DCLASS[n]]:(fu&&fu.cls?CLS_LABEL[fu.cls]:"");
   const parts=fu?[...new Set(fu.ins)]:[];
-  /* a fusion droid is never asked for by name, so its rows say what it would stand in for */
-  const coversAt=t=>rbs().filter(rb=>rb.reqs.some(r=>parts.indexOf(r[0])>-1&&r[1]===t)).map(rb=>rb.level);
+  /* A fusion can be required in its own right and also stand in for ingredients. */
+  const coversAt=t=>rbs().filter(rb=>rb.reqs.some(r=>parts.includes(r[0])&&r[1]===t)).map(rb=>rb.level);
   el.innerHTML=`
     <div class="grab"></div>
     <div class="qhead">${n}</div>
@@ -1852,12 +1881,16 @@ function renderSheet(){
       quality do you own? It covers every requirement at or below it in cycle ${cycle}. Other
       cycles keep their own droids.`}</div>
     ${TIERS.filter(t=>t!=="scourge"||!ICONICS.some(d=>d.n===n)).map(t=>{
-      const at=fu?coversAt(t):needsAt(n,t), sel=own===t, wild=t==="scourge";
-      return `<button class="qrow ${sel?"on":""} ${at.length||wild?"":"off"}" data-qt="${t}">
+      const at=needsAt(n,t), covers=fu?coversAt(t):[], sel=own===t, wild=t==="scourge";
+      const notes=[at.length?"needed at RB "+at.join(", "):"",
+        covers.length?"stands in at RB "+covers.join(", "):"",
+        wild?"counts for everything up to kyber blue":"",
+        t==="kyber"?"any active colour &middot; set the exact colour in Index":""].filter(Boolean);
+      return `<button class="qrow ${sel?"on":""} ${notes.length?"":"off"}" data-qt="${t}">
         <span class="qsw${stel(t)}" style="background:${TC[t]}"></span>
         <span class="qmeta">
           <span class="qname" style="color:${TXT[t]}">${ABBR[t]}</span>
-          <span class="qneed">${wild?"counts for everything up to kyber blue":at.length?`${fu?"stands in at":"needed at"} RB ${at.join(", ")}`:(fu?`nothing asked for at this quality`:`not needed in cycle ${cycle}`)}</span>
+          <span class="qneed">${notes.join(" &middot; ")||"No direct requirement at this quality"}</span>
         </span>
         ${sel?`<span class="qtick">&#10003;</span>`:""}</button>`}).join("")}
     <button class="qrow qnone ${own?"":"on"}" data-qt="">
@@ -1869,15 +1902,22 @@ function renderSheet(){
   el.classList.add("on"); document.getElementById("sheetBg").classList.add("on");
   el.querySelectorAll("[data-qt]").forEach(b=>b.onclick=()=>{
     const t=b.dataset.qt||null, prev=ownedTier(n);
+    const newlyCrafted=t&&t!=="kyber"&&!craftedHas(n,t);
+    const hadGeneric=craftedHas(n,"kyber");
     setOwned(n,t);
     const ti=TIERS.indexOf(t);
-    const covered=rbs().filter(rb=>rb.reqs.some(r=>fu
-      ? parts.indexOf(r[0])>-1&&TIERS.indexOf(r[1])<=ti
-      : r[0]===n&&has(r[0],r[1]))).length;
+    const covered=rbs().filter(rb=>rb.reqs.some(([name,required])=>
+      (name===n||parts.includes(name))&&TIERS.indexOf(required)<=ti)).length;
     closeSheet(); render();
-    toast(t?`${n} set to ${ABBR[t]}. Covers ${covered} rebirth${covered===1?"":"s"} in cycle ${cycle}.`
+    toast(t==="kyber"?`${n} set to active Kyber. Tick its exact colour in Index.`:t?`${n} set to ${ABBR[t]}. Covers ${covered} rebirth${covered===1?"":"s"} in cycle ${cycle}.`
            :`${n} cleared.`,
-      "Undo",()=>{ setOwned(n,prev); render() });
+      "Undo",()=>{
+        setOwned(n,prev,false);
+        if(newlyCrafted) crafted.delete(key(n,t));
+        if(hadGeneric) crafted.add(key(n,"kyber"));
+        if(newlyCrafted||hadGeneric) store.set("dt_crafted",[...crafted]);
+        render();
+      });
   });
   document.getElementById("qClose").onclick=closeSheet;
 }
@@ -1885,16 +1925,28 @@ function openSheet(name){ qOpen=name; renderSheet() }
 function closeSheet(){ qOpen=null; renderSheet() }
 
 /* ---- toast ---- */
-let toastT=null;
-function hideToast(){ clearTimeout(toastT);
-  const el=document.getElementById("toast"); if(el) el.classList.remove("on") }
+/* An Undo belongs to the edit that produced it. Expire it on context
+   changes and new edits, including clicks queued on a detached button. */
+let toastT=null, toastId=0;
+function hideToast(){
+  clearTimeout(toastT);
+  toastId++;
+  const el=document.getElementById("toast");
+  el.classList.remove("on");
+  el.textContent="";
+}
+function cancelActions(){ pending=null; hideToast() }
 function toast(msg,actLabel,actFn){
+  const id=++toastId, fromCycle=cycle;
   const el=document.getElementById("toast"); if(!el) return;
   el.textContent=""; el.appendChild(document.createTextNode(msg));
   if(actLabel){
     const b=document.createElement("button");
     b.textContent=actLabel;
-    b.onclick=()=>{ hideToast(); actFn() };
+    b.onclick=()=>{
+      if(id!==toastId||cycle!==fromCycle) return;
+      cancelActions(); actFn();
+    };
     el.appendChild(b);
   }
   el.classList.add("on");
@@ -1905,8 +1957,7 @@ function toast(msg,actLabel,actFn){
 /* ---- stash ----
    What is physically in your base, with copies and qualities, kept apart from the per cycle
    ownership that drives rebirths. Recipes read from it when "My stash" is picked. */
-/* scourge included: the game ranks it as the highest finish, so the fusion rule (the output
-   takes the lowest finish put in) treats it like any other step on the ladder */
+/* The lowest finish put in sets the output, using the same order as the roadmap. */
 const STASH_Q=TIERS;
 let stash=store.get("dt_stash",{});
 let fuseSrc=store.get("dt_fusesrc","stash");
@@ -2015,7 +2066,8 @@ function bindFuse(){
     const b=e.target.closest("[data-fsrc],[data-st],[data-stsub],[data-sttoggle],[data-sthave],[data-stseed],[data-stclear],[data-fused]");
     if(!b) return;
     const keep=window.scrollY, ds=b.dataset, prev=JSON.parse(JSON.stringify(stash));
-    const undo=()=>{ stash=prev; saveStash(); viewFuse() };
+    const undo=()=>{ stash=prev; saveStash(); render() };
+    if(ds.st||ds.stsub||"stseed" in ds||"stclear" in ds||ds.fused) cancelActions();
     if(ds.fsrc){ fuseSrc=ds.fsrc; store.set("dt_fusesrc",fuseSrc) }
     else if(ds.st){ const [n,q]=splitKey(ds.st); stAdd(n,q,1) }
     else if(ds.stsub){ const [n,q]=splitKey(ds.stsub); stAdd(n,q,-1) }
@@ -2026,7 +2078,10 @@ function bindFuse(){
       INGREDS.forEach(d=>{const t=owned[d.n]; if(t&&STASH_Q.indexOf(t)>-1&&!stN(d.n,t)){ stAdd(d.n,t,1); k++ }});
       toast(k?`Added ${k} droid${k===1?"":"s"} you hold in cycle ${cycle}`:`Nothing new to add from cycle ${cycle}`,k?"Undo":null,undo);
     }
-    else if("stclear" in ds){ stash={}; saveStash(); toast("Stash cleared","Undo",undo) }
+    else if("stclear" in ds){
+      if(!Object.keys(stash).length||!checkpoint("clearing your stash")) return;
+      stash={}; saveStash(); toast("Stash cleared","Undo",undo);
+    }
     else if(ds.fused){
       const f=fusionOf(ds.fused), p=planFuse(f,stash);
       if(p){ p.use.forEach(([n,q])=>stAdd(n,q,-1));
@@ -2097,7 +2152,8 @@ function viewFuse(){
     const counts={};
     f.ins.forEach(i=>counts[i]=(counts[i]||0)+1);
     const dupes=Object.keys(counts).filter(k=>counts[k]>1);
-    const haveAll=f.ins.every(i=>ownedTier(i));
+    const confirmed=confirmedSlots(f), haveAll=canMake(f);
+    const checkCopies=dupes.length&&confirmed===Object.keys(counts).length;
     return `<div class="fcard ${haveAll?"ready":""}" style="--fr:${FRC[f.rar]}">
       <div class="fhead">
         ${(t=>`<button class="qbtn" data-q="${f.out}" aria-label="Set the quality you own of ${f.out}"><span
@@ -2108,11 +2164,11 @@ function viewFuse(){
         ${ownedTier(f.out)?`<span class="fown" style="color:${TXT[ownedTier(f.out)]}">HAVE ${ABBR[ownedTier(f.out)]}</span>`:``}
         <span class="bspace"></span>
         ${haveAll?`<span class="fready">Ready</span>`
-                 :`<span class="fhave">${f.ins.filter(i=>ownedTier(i)).length} of 3</span>`}
+                 :`<span class="fhave">${checkCopies?"Check copies":confirmed+" of 3 confirmed"}</span>`}
       </div>
       <div class="fins">
-        ${f.ins.map(i=>{
-          const t=ownedTier(i);
+        ${f.ins.map((i,slot)=>{
+          const t=f.ins.indexOf(i)===slot?ownedTier(i):null;
           return `<span class="fin ${t?"got":""}">
             <span class="fdot${t?stel(t):""}" style="background:${t?TC[t]:"#2a2a3a"}"></span>${i}
             ${t?`<b>${ABBR[t]}</b>`:``}</span>`}).join(`<span class="fplus">+</span>`)}
@@ -2121,8 +2177,7 @@ function viewFuse(){
       </div>
       ${ownedTier(f.out)?`<div class="fnote fcov">Counts for ${[...new Set(f.ins)].join(", ")} at
         ${ABBR[ownedTier(f.out)]} or lower on the rebirth chart.</div>`:``}
-      ${dupes.length?`<div class="fnote">needs ${dupes.map(d=>counts[d]+"&times; "+d).join(", ")},
-        and this tracker does not count copies</div>`:``}
+      ${dupes.length?`<div class="fnote">Needs ${dupes.map(d=>counts[d]+"&times; "+d).join(", ")}. Check the extra copy in My stash.</div>`:``}
     </div>`;
   };
 
@@ -2147,7 +2202,7 @@ function viewFuse(){
       ${q?`<div class="mini countline">${shown.length} of ${FUSIONS.length}
         recipes match &ldquo;${esc(fuseQ)}&rdquo;</div>`
          :`<div class="mini countline">${FUSIONS.filter(canMake).length} of ${FUSIONS.length}
-        ready to craft</div>`}
+        confirmed ready. Use My stash to check duplicate ingredients.</div>`}
     </div>
 
     ${shown.length?groups.map(r=>{
@@ -2168,11 +2223,7 @@ function viewFuse(){
       </div>
       <div class="fnote">common &rarr; rare &rarr; epic &rarr; legendary &rarr; mythic &rarr; iconic.
         Mixed rarities that are not all the same droid will not fuse at all.</div>
-    </div>
-
-    <div class="note">Recipes cross-checked against droid-tycoon.pages.dev. KO-MAX is not a real
-      fusion, matching the note on your sheet. Class is still unknown for ARM-CORE, SRV-O and
-      LOW-MO.</div>`;
+    </div>`;
 
   bindFuse();
 }
@@ -2205,6 +2256,10 @@ function viewIndex(){
     (!q||d.n.indexOf(q)>-1) &&
     (!idxHideDone||!complete(d)));
 
+  /* Pre-v91 saves can contain a colourless |kyber. Keep it as a reminder
+     until the player confirms a colour. Never guess green or double-count. */
+  const unknownKyber=droids.filter(d=>(owned[d.n]==="kyber"||craftedHas(d.n,"kyber"))&&
+    d.qs.includes("kgreen")&&!d.qs.some(t=>KYS.includes(t)&&craftedHas(d.n,t)));
   const total=all.length, done=all.filter(e=>craftedHas(e.n,e.q)).length;
   const pct=Math.round(done/total*100);
   const sets=droids.filter(complete).length;
@@ -2262,6 +2317,8 @@ function viewIndex(){
           <div class="mini">flawless</div></div>
       </div>
       <div class="xbar"><i style="width:${pct}%"></i></div>
+      ${unknownKyber.length?`<div class="mini mt14">Kyber colour unconfirmed for ${unknownKyber.map(d=>d.n).join(", ")}.
+        Tick the exact colour in the grid to count it.</div>`:""}
     </div>
 
     <div class="btools">
@@ -2317,18 +2374,20 @@ function cycleStats(c){
   req.forEach(k=>{const s=splitKey(k); if(s&&holds(s[0],s[1])) m++});
   return {total:req.size,made:m,level:store.get("dt_level_"+c,0)};
 }
-/* Droids are shared across cycles now, so resetting a cycle can only mean its rebirth
-   level. Wiping what you own is a separate, clearly labelled thing. */
 /* Selling is a cycle thing and the droidex is a lifetime thing, so they are separate
    actions. Clearing your droids says nothing about what you have ever crafted, and the
    rebirth number is a dropdown you can set directly, which is why there is no reset for it. */
 function sellAllOwned(){
+  cancelActions();
+  if(!Object.keys(owned).length||!checkpoint("selling all droids in cycle "+cycle)){ render(); return }
   const prev={...owned};
   owned={}; save(); buildLvlSel(); render();
   toast(`Sold ${Object.keys(prev).length} droid${Object.keys(prev).length===1?"":"s"}. Your droidex is untouched.`,
     "Undo",()=>{ owned=prev; save(); render() });
 }
 function resetDroidex(){
+  cancelActions();
+  if(!(crafted.size||flawless.size)||!checkpoint("resetting your Droidex")) return;
   const pc=new Set(crafted), pf=new Set(flawless);
   crafted=new Set(); store.set("dt_crafted",[]);
   flawless=new Set(); store.set("dt_flawless",[]);
@@ -2343,7 +2402,7 @@ function resetDroidex(){
    These give you a copy you actually own. */
 function exportData(){
   const levels={};
-  CYCLES.forEach(c=>levels[c]=store.get("dt_level_"+c,0));
+  CYCLES.forEach(c=>levels[c]=c===cycle?level:savedLevel(c));
   /* one map per cycle. The cycle in hand is read from memory rather than
      storage, so an export never trails an edit that has not been saved yet. */
   const owns={};
@@ -2381,54 +2440,108 @@ async function copyBackup(){
     prompt("Copy this text and keep it somewhere safe:",text);
   }
 }
+/* Keep one independent rollback point. The recovery file never includes
+   itself. If it cannot be saved, leave the user's progress alone. */
+function checkpoint(reason){
+  try{
+    const backup=exportData();
+    readBackup(backup);
+    progressStorage().setItem("dt_recovery",JSON.stringify({reason,backup}));
+    return true;
+  }catch(e){
+    alert("Could not save a recovery copy. Nothing changed. Save a backup from Settings and check your device storage.");
+    return false;
+  }
+}
+/* Normalise all five file formats before touching storage. Early releases
+   had five cycles and no stash. Do not discard a newer, unknown format. */
+function readBackup(text){
+  const d=JSON.parse(text);
+  const map=x=>x&&typeof x==="object"&&!Array.isArray(x);
+  const check=ok=>{ if(!ok) throw new Error("Invalid tracker backup") };
+  const name=n=>typeof n==="string"&&/^[A-Z0-9 .'-]+$/.test(n);
+  check(map(d)&&d.app==="droid-tycoon-tracker"&&[1,2,3,4,5].includes(d.v)&&CYCLES.includes(d.cycle));
+  const levels={}, owns={};
+  const source=d.v===1?d.cycles:d.levels;
+  check(map(source)&&Object.hasOwn(source,d.cycle));
+  const ids=Object.keys(source);
+  check(ids.every((k,i)=>k===String(CYCLES[i]))&&ids.length>=5);
+  if(d.v===5) check(map(d.ownedByCycle)&&Object.keys(d.ownedByCycle).length===ids.length);
+  for(const c of CYCLES){
+    levels[c]=0;
+    const m=owns[c]={};
+    if(!Object.hasOwn(source,c)) continue;
+    const entry=source[c];
+    const l=d.v===1?entry.level:entry;
+    check(Number.isInteger(l)&&l>=0&&l<=lastRb(c));
+    levels[c]=l;
+    if(d.v===1){
+      check(Array.isArray(entry.made));
+      for(const k of entry.made){
+        const [n,t]=splitKey(k)||[];
+        check(name(n)&&TIERS.includes(t));
+        if(TIERS.indexOf(t)>TIERS.indexOf(m[n])) m[n]=t;
+      }
+    }else if(d.v===5||c===d.cycle){
+      const inv=d.v===5?d.ownedByCycle[c]:d.owned;
+      check(map(inv));
+      for(const [n,t] of Object.entries(inv)){
+        check(name(n)&&TIERS.includes(t)); m[n]=t;
+      }
+    }
+  }
+  if(d.v>=3) check(Array.isArray(d.crafted)&&d.crafted.every(k=>{
+    const [n,t]=splitKey(k)||[];
+    return name(n)&&(DEX_Q.includes(t)||t==="kyber");
+  }));
+  if(d.v>=4) check(Array.isArray(d.flawless)&&d.flawless.every(name));
+  if(d.stash!==undefined){
+    check(map(d.stash));
+    for(const [n,counts] of Object.entries(d.stash)){
+      check(name(n)&&map(counts));
+      for(const [q,v] of Object.entries(counts)) check(STASH_Q.includes(q)&&Number.isSafeInteger(v)&&v>=0);
+    }
+  }
+  return {cycle:d.cycle,owns,levels,crafted:d.v>=3?d.crafted:[...crafted],
+    flawless:d.v>=4?d.flawless:[...flawless],stash:d.stash??stash,
+    date:typeof d.exported==="string"?d.exported.slice(0,10):""};
+}
 function applyBackup(text){
   let d;
-  try{ d=JSON.parse(text) }catch(e){ alert("That file is not readable as a backup."); return false }
-  if(!d||d.app!=="droid-tycoon-tracker"){
-    alert("That is not a Droid Tycoon Tracker backup."); return false }
-  const clean=o=>{const m={};
-    Object.keys(o||{}).forEach(nm=>{ if(TIERS.indexOf(o[nm])>-1) m[nm]=o[nm] });
-    return m};
-  const newOwned={}, newLevels={};
-  CYCLES.forEach(c=>newOwned[c]={});
-  const backupCycle=Number(d.cycle)||1;
-  if(d.ownedByCycle&&typeof d.ownedByCycle==="object"){
-    CYCLES.forEach(c=>newOwned[c]=clean(d.ownedByCycle[c]));
-    CYCLES.forEach(c=>newLevels[c]=Number((d.levels||{})[c])||0);
-  } else if(d.owned&&typeof d.owned==="object"){
-    /* one shared map, from the spell when droids counted everywhere. It described the cycle
-       that backup was taken on, so that is where it lands, same as the migration on device. */
-    newOwned[backupCycle]=clean(d.owned);
-    CYCLES.forEach(c=>newLevels[c]=Number((d.levels||{})[c])||0);
-  } else if(d.cycles){
-    /* older still, and already per cycle: keep each cycle's droids where they were */
-    CYCLES.forEach(c=>{
-      const e=d.cycles[c]||{};
-      newLevels[c]=Number(e.level)||0;
-      const m={};
-      (Array.isArray(e.made)?e.made:[]).forEach(k=>{
-        const s=splitKey(k); if(!s) return;
-        const nm=s[0], t=s[1]; if(TIERS.indexOf(t)<0) return;
-        if(!m[nm]||TIERS.indexOf(t)>TIERS.indexOf(m[nm])) m[nm]=t;
-      });
-      newOwned[c]=m;
-    });
-  } else { alert("That is not a Droid Tycoon Tracker backup."); return false }
-  const n=CYCLES.reduce((a,c)=>a+Object.keys(newOwned[c]).length,0);
-  const when=(d.exported||"").slice(0,10);
-  if(!confirm(`Restore ${n} droids${when?" from "+when:""}?\n\nThis replaces everything currently saved on this device.`)) return false;
-  CYCLES.forEach(c=>store.set(ownedKey(c),newOwned[c]));
-  store.set("dt_owned_split",true);
-  if(Array.isArray(d.crafted)){ crafted=new Set(d.crafted); store.set("dt_crafted",d.crafted); }
-  /* a v3 backup predates flawless, so leave what is on the device rather than wiping it */
-  if(Array.isArray(d.flawless)){ flawless=new Set(d.flawless); store.set("dt_flawless",d.flawless); }
-  /* the stash arrived after v5 backups did, so an older file leaves the one on the device alone */
-  if(d.stash&&typeof d.stash==="object"&&!Array.isArray(d.stash)){ stash=d.stash; saveStash(); }
-  CYCLES.forEach(c=>store.set("dt_level_"+c,newLevels[c]||0));
-  cycle=backupCycle;
-  level=newLevels[cycle]||0;
-  owned=newOwned[cycle];
-  save();
+  try{ d=readBackup(text) }
+  catch(e){ alert("This backup is incomplete or unsupported. Nothing changed. Try another tracker backup."); return false }
+  const n=CYCLES.reduce((a,c)=>a+Object.keys(d.owns[c]).length,0);
+  if(!confirm(`Restore ${n} droids${d.date?" from "+d.date:""}?\n\nThis replaces progress across all cycles. Your current progress will become the recovery copy.`)) return false;
+  if(!checkpoint("restoring a backup")) return false;
+
+  /* Stage writes before changing the open screen. On a quota error restore
+     the previous values, with the recovery copy as a second safety net. */
+  const updates={dt_cycle:d.cycle,dt_owned_split:true,dt_crafted:d.crafted,
+    dt_flawless:d.flawless,dt_stash:d.stash};
+  for(const c of CYCLES){
+    updates[ownedKey(c)]=d.owns[c];
+    updates["dt_level_"+c]=d.levels[c];
+  }
+  const written=[];
+  try{
+    for(const [k,v] of Object.entries(updates)){
+      const before=progressStorage().getItem(k);
+      progressStorage().setItem(k,JSON.stringify(v));
+      written.push([k,before]);
+    }
+  }catch(e){
+    for(const [k,old] of written.reverse()){
+      try{ if(old===null) progressStorage().removeItem(k); else progressStorage().setItem(k,old) }
+      catch(err){ store.warn() }
+    }
+    alert("Restore failed. Save a backup before closing. Your previous progress is in the recovery copy.");
+    return false;
+  }
+  cancelActions();
+  for(const k of Object.keys(updates)) store.unsaved.delete(k);
+  cycle=d.cycle; level=d.levels[cycle]; owned=d.owns[cycle];
+  crafted=new Set(d.crafted); flawless=new Set(d.flawless);
+  stash=d.stash; stashHave=Object.keys(stash).length>0;
   return true;
 }
 function afterRestore(){
@@ -2452,10 +2565,11 @@ function renderSettings(){
   const el=document.getElementById("settings");
   el.classList.toggle("hide",!settingsOpen);
   if(!settingsOpen) return;
+  const recovery=store.get("dt_recovery",null);
   const touched=CYCLES.filter(c=>{const s=cycleStats(c);return s.made||s.level});
   el.innerHTML=`
     <div class="card mt14">
-      <div class="stitle">Settings</div>
+      <div class="stitle">Settings &middot; v91</div>
       <div class="sub ssub">Each cycle keeps its own droids, the way the game does: a super
         rebirth takes them with it. Only the droidex outlives them. Everything is stored on
         this device only, nothing is sent anywhere. You hold ${Object.keys(owned).length}
@@ -2504,11 +2618,16 @@ function renderSettings(){
         <button class="sbtn" id="bkLoad">Restore</button>
       </div>
 
+      ${recovery?`<div class="srow">
+        <div><div class="sname">Recovery copy</div>
+          <div class="mini" id="recoveryNote"></div></div>
+        <button class="sbtn" id="recoverBtn">Recover</button>
+      </div>`:""}
+
       <div class="srow">
         <div><div class="sname">Reset the droidex</div>
-          <div class="mini">Forgets your record of ${crafted.size} crafted and ${flawless.size}
-            flawless. Nothing else does this, because the droidex is meant to outlive every
-            cycle, so back up first. There is an undo, but only until you close the app.</div></div>
+          <div class="mini">Clears your crafted and flawless records for every cycle.
+            A recovery copy is saved first. You can also tap Undo for eight seconds.</div></div>
         <button class="rbtn ${pending==="dex"?"armed":""}" data-reset="dex">
           ${pending==="dex"?"Tap again to confirm":"Reset"}</button>
       </div>
@@ -2521,9 +2640,18 @@ function renderSettings(){
 
       <button class="btn ghost" id="closeSet">Close</button>
     </div>`;
+  if(recovery){
+    const note=document.getElementById("recoveryNote");
+    note.textContent="Before "+recovery.reason+". Only the latest copy is kept on this device.";
+    document.getElementById("recoverBtn").onclick=()=>{
+      if(applyBackup(recovery.backup)) afterRestore();
+    };
+  }
   const fb=document.getElementById("fillBtn");
   if(fb) fb.onclick=()=>{
+    cancelActions();
     const prev={...owned};
+    if(!checkpoint("filling in cycle "+cycle)) return;
     autofill(level);
     const gained=Object.keys(owned).length-Object.keys(prev).length;
     buildLvlSel(); render();
@@ -2586,18 +2714,20 @@ document.body.addEventListener("click",e=>{
       /* a tick held up by a fusion droid is not this droid's to untick */
       const by=via(n,t);
       if(by){ toast(`${n} is covered by your ${ABBR[by.t]} ${by.f}. Change that on FUSION.`); return }
-      setOwned(n, hasOwn(n,t) ? (TIERS.slice(0,i).filter(x=>x!=="scourge").pop()||null) : t);
+      const removing=hasOwn(n,t);
+      setOwned(n,removing?(TIERS.slice(0,i).filter(x=>x!=="scourge").pop()||null):t,!removing);
       render();
     }
     return}
   const xc=e.target.closest("[data-x]");
   if(xc){
+    cancelActions();
     const i=xc.dataset.x.lastIndexOf("|");
     const n=xc.dataset.x.slice(0,i), qq=xc.dataset.x.slice(i+1);
     markCrafted(n,qq,!craftedHas(n,qq));
     viewIndex(); return}
   const xw=e.target.closest("[data-xw]");
-  if(xw){ toggleFlaw(xw.dataset.xw); viewIndex(); return}
+  if(xw){ cancelActions(); toggleFlaw(xw.dataset.xw); viewIndex(); return}
   const xg=e.target.closest("[data-xg]");
   if(xg){ toggleGroup(xg.dataset.xg); viewIndex(); return}
   const xcl=e.target.closest("[data-xc]");
@@ -2608,12 +2738,12 @@ document.body.addEventListener("click",e=>{
   if(la){lookahead=+la.dataset.la; render(); return}
   const sell=e.target.closest("[data-sell]");
   if(sell){
-    const n=sell.dataset.sell, prev=owned[n], f=futureNeeds(n), fz=fuseNeeds(n), fi=ingredientNeeds(n);
+    const n=sell.dataset.sell, prev=owned[n], need=usesAfter(n)[0];
     setOwned(n,null); render();
-    const warn=f.length ? ` Cycle ${cycle} wants it again at rebirth ${f[0].lvl}.`
-      : fz.length ? ` It was covering ${fz[0].n} for rebirth ${fz[0].lvl}.`
-      : fi.length ? ` It was an ingredient for ${fi[0]["for"]}, needed at rebirth ${fi[0].lvl}.` : "";
-    toast(`${n} sold.${warn}`,"Undo",()=>{ setOwned(n,prev); render() });
+    const warn=!need?"":need.for ? ` It was an ingredient for ${need.for}, needed at rebirth ${need.lvl}.`
+      : need.n ? ` It was covering ${need.n} for rebirth ${need.lvl}.`
+      : ` Cycle ${cycle} wants it again at rebirth ${need.lvl}.`;
+    toast(`${n} sold.${warn}`,"Undo",()=>{ setOwned(n,prev,false); render() });
     return}
 });
 
@@ -2626,17 +2756,16 @@ function buildLvlSel(){
 }
 document.getElementById("cycleSel").innerHTML=CYCLES
   .map(c=>`<option value="${c}" ${c===cycle?"selected":""} >Cycle ${c}</option>`).join("");
-document.getElementById("cycleSel").onchange=e=>{cycle=+e.target.value;
-  level=store.get("dt_level_"+cycle,0);
+document.getElementById("cycleSel").onchange=e=>{
+  cancelActions(); cycle=+e.target.value;
+  level=savedLevel(cycle);
   owned=loadOwnership(cycle);
   showOwned=false; searchQ=""; roadQ=""; applyTheme(); buildLvlSel(); save(); render(); window.scrollTo(0,0)};
 document.getElementById("lvlSel").onchange=e=>{
+  cancelActions();
   const prev={...owned};
   level=+e.target.value;
-  /* Offering to auto-fill only makes sense when there is nothing to lose. Once you have
-     ticked anything yourself, changing the rebirth number just changes the rebirth number,
-     because auto-fill replaces the whole list and would wipe your corrections. Setting it
-     up from scratch is still one tap: pick your level and it fills itself in. */
+  /* Only auto-fill a cycle that has no inventory yet. */
   if(level>0 && Object.keys(owned).length===0){
     autofill(level);
     toast(`Filled in ${Object.keys(owned).length} droids, up to rebirth ${level}. Correct any that are wrong below.`,

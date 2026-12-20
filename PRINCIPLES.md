@@ -1,0 +1,57 @@
+# Core principles
+
+Why the Droid Tycoon Tracker works the way it does. Read this before changing a screen, whether you are
+a person or a coding agent. If a change would break one of these, raise it first.
+
+The player is in the game with this open beside them on a phone or iPad, often at the conveyor with
+seconds to decide. Every screen should answer "what do I do now?" and "what will I need later?" at a glance.
+
+## 1. Show the next need and the highest need together
+Each droid shows the next rebirth that wants it, and the highest grade it will ever need with the rebirth
+that asks for it.
+- **Why:** upgrade chips are scarce. Knowing a droid ends at Kyber lets you save for it, or upgrade once,
+  instead of spending step by step.
+- **Keep:** fusions count towards the highest grade. GROUNDMECH's own rebirths stop at Beskar in cycle 6,
+  but its fusion needs Kyber purple. Build and the Roadmap must always agree.
+
+## 2. Make what you hold obvious
+A held droid on the Roadmap gets an outlined, tinted row and a solid tick.
+- **Why:** it is checked in a glance, mid game. A thin tick was tried in v95 and was too easy to miss.
+- **Keep:** never signal it with one small mark or colour alone. It must stand out in every cycle's
+  palette. A droid covered by a fusion looks different from one you actually hold.
+
+## 3. Soonest first, grouped by rarity then class
+- **Why:** that is how you scan the conveyor: look for epics, take the ones needed first.
+- **Keep:** Build is a shopping list. Fusion ingredients belong on it, even ones no rebirth asks for.
+
+## 4. Only say what we know
+- **Why:** a confident wrong answer costs a droid or a pile of chips.
+- **Keep:** a cycle tracks one copy per droid, so "x more needed" comes only from the stash, which counts
+  copies. Otherwise say "check copies". Unknown chip prices say "at least" or "unknown", never a guess.
+
+## 5. Never tell you to sell something you still need
+- **Why:** it is the most expensive mistake the tracker could cause.
+- **Keep:** one rule decides it everywhere: later rebirths, fusions the droid goes into, and droids a
+  fusion is covering. "Sell now" is only for a droid you hold that has no uses left.
+
+## 6. Protect progress
+- **Why:** a save is weeks of play, and it lives only on the player's device.
+- **Keep:** old saves and backups must always open. Big actions offer Undo or a recovery copy first. An
+  update must never touch a save. Test upgrading from the previous release, not just a fresh start.
+
+## 7. The game is the source of truth
+- **Why:** other sites have been wrong. One had every cycle 6 rebirth wrong.
+- **Keep:** check chart data against the game with screenshots, not by comparing one website with another.
+
+## 8. Simple to look at, full detail one tap away
+- **Why:** the screen is small and attention is short.
+- **Keep:** the same colour, word or icon means the same thing on every screen. Show the decision first,
+  and put full recipes, every use and explanations behind a tap. Test at phone and iPad sizes.
+
+## 9. Free, offline and no account
+- **Why:** it should open instantly and keep working when the connection does not.
+- **Keep:** no sign in, no server to depend on, and progress stays on the device.
+
+## Adding to this page
+When a choice is made for a reason the code cannot show, add the reason here in a line or two. If a
+principle changes, change it here in the same update.

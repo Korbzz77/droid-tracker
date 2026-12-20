@@ -119,7 +119,10 @@ test('Build lists every chart droid and fusion ingredient once, soonest need fir
     for(const x of open){
       assert.ok(RARORDER.includes(x.rar),x.n);assert.ok(CLS_LABEL[DCLASS[x.n]],x.n);
       assert.ok(x.first.lvl>level);assert.equal(x.action,'buy');
-      if(x.top)assert.ok(futureNeeds(x.n).some(u=>u.lvl===x.top.lvl&&u.tier===x.top.t),x.n);
+      const wants=[...futureNeeds(x.n).map(u=>[u.lvl,u.tier]),...x.parts.map(p=>[p.lvl,p.t])];
+      const most=Math.max(...wants.map(([,t])=>TIERS.indexOf(t)));
+      assert.equal(TIERS.indexOf((x.top||x.first).t),most,x.n);
+      if(x.top)assert.ok(wants.some(([l,t])=>l===x.top.lvl&&t===x.top.t),x.n);
       for(const p of x.parts)assert.ok(futureNeeds(p.out).some(u=>u.lvl===p.lvl&&u.tier===p.t));
     }
     for(let i=1;i<open.length;i++)assert.ok(open[i-1].first.lvl<=open[i].first.lvl);
@@ -134,6 +137,7 @@ test('Cycle 6 at RB 0: ingredient totals, the earlier fusion need and the highes
   assert.match(partLines(at('A-LT')),/4 copies for 2 fusions/);
   assert.equal(at('B2 HEAVY').first.lvl,48);assert.equal(at('B2 HEAVY').first.t,'kblue');
   assert.equal(at('B2 HEAVY').top.lvl,49);
+  assert.deepEqual([at('GROUNDMECH').top.t,at('GROUNDMECH').top.lvl],['kpurple',49]);
   assert.deepEqual([at('EG-58').first.lvl,at('EG-58').top.t,at('EG-58').top.lvl],[2,'kyber',36]);
   assert.deepEqual([at('R9').first.t,at('R9').top.t,at('R9').top.lvl],['gold','diamond',7]);
 }));
@@ -693,6 +697,19 @@ test('Every element the script looks up exists in the page or a template',()=>{
   assert.deepEqual(missing,[]);
   assert.ok(markup.includes('<div id="settings"'));
 });
+
+test('The Roadmap shows the highest grade still ahead, counting fusions, and agrees with Build',()=>boot()(()=>{
+  cycle=6;level=0;owned={};stash={};
+  assert.match(planButton('GONK',1,'default'),/RB <\/span>5<[\s\S]*planTop[\s\S]*Kyber<\/span> RB 36, then sell/);
+  assert.match(planButton('GROUNDMECH',10,'default'),/Kyber purple\+<\/span> RB 49/);
+  assert.doesNotMatch(planButton('R4',3,'default'),/planTop/);
+  assert.doesNotMatch(planButton('BB',41,'stellar'),/planTop/);
+  for(cycle of CYCLES)for(const x of buildRows()){
+    if(!x.first)continue;
+    const high=highestUse(usesAfter(x.n));
+    assert.equal((x.top||x.first).t,high.tier,x.n);
+  }
+}));
 
 test('A droid on its last rebirth reads Last use, never Sell after its own card',()=>boot()(()=>{
   let finals=0;

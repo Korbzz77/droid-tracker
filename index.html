@@ -886,6 +886,8 @@ nav button i{font-size:20px}
 .planMain .mapGrade:before{content:"·";margin-right:5px;color:#7a91ad}
 .planSub{color:#b3c3d7;font-size:12px;font-weight:450;white-space:nowrap}
 .recipe .planSub,.recipe .ic{color:#d2b0ff}
+.planTop{font-size:12px;font-weight:600;line-height:1.3;color:#c5d3e6}
+.compact .planTop{display:none}
 .mapPlan.now .planMain{color:#ffacb7;gap:0;font-weight:550}
 .mapPlan.final .planMain{color:#b4c2d4;gap:0;font-weight:550}
 .mapPlan.final .planSub{color:#8796aa}
@@ -1513,6 +1515,12 @@ function usesAfter(name,after=level){
   return [...futureNeeds(name,after),...ingredientNeeds(name,after),...fuseNeeds(name,after)]
     .sort((a,b)=>a.lvl-b.lvl);
 }
+/* The grade to save chips for: the highest any of these uses wants, and the first rebirth that
+   wants it. Fusions count, because the lowest grade put in sets what comes out. */
+function highestUse(uses){
+  return uses.reduce((best,u)=>!best||TIERS.indexOf(u.tier)>TIERS.indexOf(best.tier)
+    ||u.tier===best.tier&&u.lvl<best.lvl?u:best,null);
+}
 const oIdx=n=>{const t=owned[n];return t==null?-1:TIERS.indexOf(t)};
 const ownedTier=n=>owned[n]||null;
 /* Game v1.38.0: a fusion droid counts toward the rebirth requirement of each droid that
@@ -1927,9 +1935,9 @@ function buildRows(plans=fusionPlans()){
     const first=part&&(!chart||part.lvl<chart.lvl)?{lvl:part.lvl,t:part.t,part}:chart;
     const action=first?.part?(part.miss?"buy":"upgrade")
       :buildAction(x,plan)||(parts.length&&stTot(n)?"keep":null);
-    const high=x.L.filter(e=>dueAbove(e,level)!==null&&!has(n,e.t)).pop();
-    const top=first&&high&&TIERS.indexOf(high.t)>TIERS.indexOf(first.t)
-      ?{t:high.t,lvl:dueAbove(high,level)}:null;
+    const high=highestUse([...futureNeeds(n).filter(u=>!has(n,u.tier)),
+      ...parts.filter(p=>p.miss||p.low).map(p=>({lvl:p.lvl,tier:p.t}))]);
+    const top=first&&high&&TIERS.indexOf(high.tier)>TIERS.indexOf(first.t)?{t:high.tier,lvl:high.lvl}:null;
     return {...x,plan,parts,first,top,action};
   }).sort((a,b)=>(a.first?.lvl??99)-(b.first?.lvl??99)||a.n.localeCompare(b.n));
 }
@@ -2219,21 +2227,26 @@ const mapReason=u=>u.for?'For '+u.for+' at RB '+u.lvl:u.n?'Covers '+u.n+' at RB 
 function roadmapPlan(n,rb){
   // Past rows refer to what is left today. A future row forecasts from that rebirth.
   const uses=usesAfter(n,Math.max(level,rb));
-  const next=uses[0], final=uses.at(-1);
+  const next=uses[0], final=uses.at(-1), high=highestUse(uses);
+  const top=next&&TIERS.indexOf(high.tier)>TIERS.indexOf(next.tier)?high:null;
   const sellNow=!next && rb<=level && !!ownedTier(n);
-  return {next,sellNow,release:final?final.lvl:rb};
+  return {next,top,sellNow,release:final?final.lvl:rb};
 }
 function planButton(n,rb,t){
-  const {next,sellNow,release}=roadmapPlan(n,rb);
+  const {next,top,sellNow,release}=roadmapPlan(n,rb);
   const viaName=via(n,t)?.f;
   const indirect=next && (next.for||next.n);
-  let label,sub,description,kind;
+  let label,sub,description,kind,peak='';
   if(next){
     kind=indirect?'recipe':'again';
     label=`${indirect?uiMap.fuse:uiMap.arrow}<span class="dest"><span class="rbWord">RB </span>${next.lvl}</span>${gradeText(next.tier)}`;
     const purpose=next.for?'For '+next.for:next.n?'Covers '+next.n:'';
     sub=purpose?`${purpose} · Keep to ${release}`:`Sell after RB ${release}`;
-    description=`${mapReason(next)} · ${gradeName(next.tier)}${next.for?' fusion':''}. ${release>next.lvl?'Last use at RB '+release+'. ':''}View all uses of ${n}`;
+    if(top){
+      peak=`<span class="planTop">↑ ${gradeText(top.tier)} RB ${top.lvl}${!purpose&&top.lvl===release?', then sell':''}</span>`;
+      if(!purpose&&top.lvl===release)sub='';
+    }
+    description=`${mapReason(next)} · ${gradeName(next.tier)}${next.for?' fusion':''}. ${top?`Highest grade ${gradeName(top.tier)} at RB ${top.lvl}. `:''}${release>next.lvl?'Last use at RB '+release+'. ':''}View all uses of ${n}`;
   }else{
     const through=viaName&&!ownedTier(n);
     const past=rb<=level;
@@ -2246,7 +2259,7 @@ function planButton(n,rb,t){
     description=`${n} · ${through?'Covered by '+viaName:sellNow?'Safe to sell now':past?'No more uses this cycle':'Last use this cycle, sell after RB '+rb}. View all uses`;
   }
   return `<button class="mapPlan ${kind}" data-route="${n}" data-from="${rb}" aria-label="${description}" title="${description}">
-    <span class="planMain">${label}</span>${sub?`<span class="planSub">${sub}</span>`:''}
+    <span class="planMain">${label}</span>${peak}${sub?`<span class="planSub">${sub}</span>`:''}
     </button>`;
 }
 function gameCard(rb,q){
@@ -2320,7 +2333,7 @@ function viewAll(){
       </div>
       ${q?`<div class="resultsLine">${shown.length} of ${all.length} rebirths · <button id="showFullMap">Show full cycle</button></div>`:''}
     </div>
-    ${help?`<section class="mapHints">In Grid, tap a grade icon to set what you own. Tap a name to tick it off. An outlined row with a solid tick is a droid you hold at that grade or better; a dashed outline means a fusion covers it. The arrow shows the next rebirth and grade. Crossed arrows mark a fusion and show the output grade. Tap a forecast for the full sequence. <b>Last use</b> means nothing later in the cycle asks for that droid, so it can go once that rebirth is done. <b>Sell after RB N</b> under a forecast is its last use. <b>Sell now</b> means you hold it and nothing needs it again. <button class="hgot" id="hideMapHelp">Got it</button></section>`:''}
+    ${help?`<section class="mapHints">In Grid, tap a grade icon to set what you own. Tap a name to tick it off. An outlined row with a solid tick is a droid you hold at that grade or better; a dashed outline means a fusion covers it. The arrow shows the next rebirth and grade, and <b>↑</b> the highest grade it will need, fusions included, so you can save chips for it. Crossed arrows mark a fusion and show the output grade. Tap a forecast for the full sequence. <b>Last use</b> means nothing later in the cycle asks for that droid, so it can go once that rebirth is done. <b>Sell after RB N</b> under a forecast is its last use. <b>Sell now</b> means you hold it and nothing needs it again. <button class="hgot" id="hideMapHelp">Got it</button></section>`:''}
     ${shown.length?`<div class="mapRows ${mapLayout}" id="mapRows" style="--nrows:${Math.ceil(shown.length/2)}">${shown.map(r=>gameCard(r,q)).join('')}</div>`:'<div class="empty">No matching droids in this cycle.</div>'}
     <div class="mapFoot"><span>${shown.length} rebirths · ${3*shown.length} requirements</span>${sellAllLine()}</div>
   `;

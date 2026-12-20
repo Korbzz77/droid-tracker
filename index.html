@@ -1154,7 +1154,18 @@ nav button i{font-size:20px}
 .mapReq .mapDroid{cursor:pointer}
 .mapCard .mapPlan.again .dest{font-variant-numeric:tabular-nums}
 .mapCard .mapPlan .rbWord{font-weight:600}
-.mapReq.have .ownedTick{color:var(--ok)}
+/* A droid you hold has to read at a glance, so the whole row is outlined and tinted, not only
+   ticked. Drawn behind the row, so it costs no width. Dashed means a fusion is covering it. */
+.mapReq.have{isolation:isolate}
+.mapReq.have:after{content:"";position:absolute;inset:2px 3px;z-index:-1;pointer-events:none;border-radius:9px;
+  border:1.5px solid var(--have,var(--ok));background:color-mix(in srgb,var(--have,var(--ok)) 17%,transparent)}
+.mapReq.byFusion:after{border-style:dashed}
+#v-all .mapReq.have:before,#v-all .mapReq.have+.mapReq:before{background:none}
+.compact .mapReq.have:after{inset:1px;border-radius:6px}
+.mapReq.have .ownedTick{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;
+  background:var(--have,var(--ok));color:#08130c;font-size:12px;vertical-align:1px}
+.mapReq.have .ownedTick .ic{stroke-width:3.4;vertical-align:0}
+.compact .mapReq.have .ownedTick{width:14px;height:14px;font-size:9px;margin-left:3px}
 .mapCard .mapPlan.recipe .planMain .ic{color:#d6b1ff}
 .mapCard .mapPlan .sellAfter span{white-space:nowrap}
 .mapCard .mapPlan .dest{white-space:nowrap}
@@ -1381,6 +1392,8 @@ function applyTheme(){
   const palette=THEME[cycle]||THEME[1];
   const style=document.documentElement.style;
   ["accent","pastHead","pastBg","focusBg","futureHead"].forEach((key,i)=>style.setProperty("--"+key,palette[i]));
+  /* Cycle 5 is green itself, so a held droid is marked in white there. */
+  style.setProperty("--have",cycle===5?"#ffffff":"var(--ok)");
   const meta=document.querySelector('meta[name="theme-color"]');
   if(meta)meta.setAttribute("content",palette[4]);
 }
@@ -2250,7 +2263,7 @@ function gameCard(rb,q){
     <div class="mapReqs">
     ${rb.reqs.map(([n,t,rar])=>{
       const have=has(n,t), by=via(n,t);
-      return `<div class="mapReq ${have?'have':''} ${q && n.includes(q)?'qmatch':''}">
+      return `<div class="mapReq ${have?'have':''} ${by?'byFusion':''} ${q && n.includes(q)?'qmatch':''}">
         ${qdot(n,t,'gdot')}
         <button class="mapDroid req" data-k="${key(n,t)}" aria-label="${n} · ${gradeName(t)} · ${rar}${by?' covered by '+by.f:''}" aria-pressed="${have}">
           <span class="dname">${n}${have?`<span class="ownedTick">${uiMap.ok}</span>`:''}</span>
@@ -2307,7 +2320,7 @@ function viewAll(){
       </div>
       ${q?`<div class="resultsLine">${shown.length} of ${all.length} rebirths · <button id="showFullMap">Show full cycle</button></div>`:''}
     </div>
-    ${help?`<section class="mapHints">In Grid, tap a grade icon to set what you own. Tap a name to tick it off. The arrow shows the next rebirth and grade. Crossed arrows mark a fusion and show the output grade. Tap a forecast for the full sequence. <b>Last use</b> means nothing later in the cycle asks for that droid, so it can go once that rebirth is done. <b>Sell after RB N</b> under a forecast is its last use. <b>Sell now</b> means you hold it and nothing needs it again. <button class="hgot" id="hideMapHelp">Got it</button></section>`:''}
+    ${help?`<section class="mapHints">In Grid, tap a grade icon to set what you own. Tap a name to tick it off. An outlined row with a solid tick is a droid you hold at that grade or better; a dashed outline means a fusion covers it. The arrow shows the next rebirth and grade. Crossed arrows mark a fusion and show the output grade. Tap a forecast for the full sequence. <b>Last use</b> means nothing later in the cycle asks for that droid, so it can go once that rebirth is done. <b>Sell after RB N</b> under a forecast is its last use. <b>Sell now</b> means you hold it and nothing needs it again. <button class="hgot" id="hideMapHelp">Got it</button></section>`:''}
     ${shown.length?`<div class="mapRows ${mapLayout}" id="mapRows" style="--nrows:${Math.ceil(shown.length/2)}">${shown.map(r=>gameCard(r,q)).join('')}</div>`:'<div class="empty">No matching droids in this cycle.</div>'}
     <div class="mapFoot"><span>${shown.length} rebirths · ${3*shown.length} requirements</span>${sellAllLine()}</div>
   `;

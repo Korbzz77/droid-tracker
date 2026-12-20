@@ -1007,6 +1007,10 @@ nav button i{font-size:20px}
 #v-all .mapCard.done .mapLevel{color:#f2f5ff}
 #v-all .mapCard.done .mapCount{color:#e1e9f1}
 #v-all .mapCard.done .mapReq:before{background:#ffffff17}
+/* Finished rebirths step back; badges and the Sell now pill keep full strength. Names keep 5:1 contrast; grades fade less, and rarity not at all, or it is too faint to read. */
+.mapReq.spent .dname,.mapReq.spent .gdot{opacity:.6}
+.mapReq.spent .mapGrade{opacity:.75}
+#v-all .mapCard.done .mapReq.spent:before{opacity:.5}
 #v-all .mapCard.done .meter i:not(.lit){background:#ffffff24}
 #v-all .mapCard.next{background:var(--focusBg);border-color:var(--accent)}
 #v-all .grid .mapCard.next{box-shadow:0 0 0 2px var(--accent),0 4px 18px #0003}
@@ -2325,8 +2329,11 @@ function gameCard(rb,q){
     </div>
     <div class="mapReqs">
     ${rb.reqs.map(([n,t,rar])=>{
-      const have=has(n,t), by=via(n,t);
-      return `<div class="mapReq ${have?'have':''} ${by?'byFusion':''} ${q && n.includes(q)?'qmatch':''}">
+      const have=has(n,t), by=via(n,t), match=q && n.includes(q);
+      /* Held rows and search matches stay bright. A Sell now row fades but its red pill does not:
+         keeping those names bright made finished cards look unfinished again. */
+      const spent=done && !have && !match;
+      return `<div class="mapReq ${have?'have':''} ${spent?'spent':''} ${by?'byFusion':''} ${match?'qmatch':''}">
         ${qdot(n,t,'gdot')}
         <button class="mapDroid req" data-k="${key(n,t)}" aria-label="${n} · ${gradeName(t)} · ${rar}${by?' covered by '+by.f:''}" aria-pressed="${have}">
           <span class="dname">${n}${have?`<span class="ownedTick">${uiMap.ok}</span>`:''}</span>

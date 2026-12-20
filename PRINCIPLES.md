@@ -20,6 +20,8 @@ A held droid on the Roadmap gets an outlined, tinted row and a solid tick.
 - **Why:** it is checked in a glance, mid game. A thin tick was tried in v95 and was too easy to miss.
 - **Keep:** never signal it with one small mark or colour alone. It must stand out in every cycle's
   palette. A droid covered by a fusion looks different from one you actually hold.
+- **Finished rebirths** fade the droids you don't hold, so done and still to come differ even without
+  ticks. Badges, "Sell now" and held rows never fade, and faded text must stay readable.
 
 ## 3. Show it, don't write it
 If an icon, colour, number or picture tells the story faster than words, use that instead of text.

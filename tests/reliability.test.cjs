@@ -285,7 +285,9 @@ test('All 416 last-use badges agree with Sell, including the 85 later fusion inp
     viewSell();
     assert.equal(row.includes('rbPair'),required,name);
     assert.equal(row.includes('Sell now'),!required,name);
-    assert.equal(get('v-sell').innerHTML.includes('>KEEP<'),required,name);
+    const sellPage=get('v-sell').innerHTML;
+    assert.equal(sellPage.includes('aria-label="Keep '+name),required,name);
+    assert.equal(sellPage.includes('data-sell="'+name+'"'),!required,name);
     total++;
     if(required)protectedCount++;
   }
@@ -723,4 +725,71 @@ test('A droid on its last rebirth reads Last use, never Sell after its own card'
     }
   }
   assert.ok(finals>300,String(finals));
+}));
+
+test('Tapping a kept droid opens its uses and never sells it. Sell it anyway sells and Undo restores',()=>boot()(()=>{
+  cycle=6;level=14;autofill(16);
+  const dialog=get('routeDetail'),widgets={};
+  dialog.showModal=()=>dialog.open=true;dialog.close=()=>dialog.open=false;
+  dialog.querySelector=id=>widgets[id]??={};
+  const kept=Object.keys(owned).filter(n=>usesAfter(n).length),before=JSON.stringify(owned);
+  assert.ok(kept.length>5);
+  viewSell();
+  for(const n of kept){
+    click('[data-uses]',{uses:n});
+    assert.equal(JSON.stringify(owned),before,n);
+    assert.ok(dialog.open);
+    assert.ok(dialog.innerHTML.indexOf('Keep it')<dialog.innerHTML.indexOf('Sell it anyway'));
+  }
+  const n=kept.at(-1);
+  click('[data-sell]',{sell:n});
+  assert.equal(owned[n],undefined);assert.ok(!dialog.open);
+  get('toast').last.onclick();
+  assert.equal(JSON.stringify(owned),JSON.stringify(JSON.parse(before)));
+}));
+
+test('Safe droids that stash recipes use are marked, with the recipe names, and selling leaves the stash alone',()=>boot()(()=>{
+  cycle=6;level=14;owned={MOUSE:'default',PIT:'default'};stash={MOUSE:{default:2}};
+  viewSell();
+  const row=n=>get('v-sell').innerHTML.split('data-uses="'+n+'"')[1].split('</button>')[0];
+  assert.match(row('MOUSE'),/Used in stash recipes/);
+  assert.equal(/Used in stash recipes/.test(row('PIT')),!!FUSE_OF.PIT);
+  const dialog=get('routeDetail');dialog.showModal=()=>{};dialog.querySelector=()=>({});
+  openRoute('MOUSE','sell');
+  for(const f of FUSE_OF.MOUSE)assert.ok(dialog.innerHTML.includes(f),f);
+  assert.doesNotMatch(dialog.innerHTML,/Sell it anyway/);
+  openRoute('MOUSE',3);assert.doesNotMatch(dialog.innerHTML,/Used in stash recipes/);
+  click('[data-sell]',{sell:'MOUSE'});
+  assert.equal(stTot('MOUSE'),2);
+}));
+
+test('A fusion that costs a later one is amber, names each droid once, and is never called safe',()=>boot()(()=>{
+  cycle=6;level=14;autofill(16);
+  stash={MOUSE:{default:2,gold:1},ID10:{gold:2,diamond:1},'2BB':{diamond:1},ARG:{gold:1},KX:{beskar:1},R7:{gold:1},
+    'BDX EXPLORER':{diamond:1},RIC:{rainbow:1},'A-LT':{gold:2}};
+  viewStash();
+  const cards=get('v-fuse').innerHTML.split('<div class="rCard ').slice(1);
+  assert.equal(cards.length,4);
+  let risky=0;
+  for(const c of cards){
+    const card=c.split('Fused it</button>')[0],warned=card.includes('planwarn');
+    assert.equal(card.startsWith('risky'),warned);
+    assert.equal(card.includes('Needed later'),warned);
+    assert.equal(card.includes('Can fuse'),!warned);
+    if(warned)risky++;
+  }
+  assert.equal(risky,2);
+  const axi=fusionPlans().get('AXI-POD').alerts;
+  assert.deepEqual(axi,['Save RIC for RIV-3T at RB 43','Save R7 for FUS-3 at RB 50']);
+}));
+
+test('The stash shows only qualities held, and names an exact colour without a plus',()=>boot()(()=>{
+  stash={'A-LT':{gold:2,kblue:1}};stashHave=true;viewStash();
+  const s=get('v-fuse').innerHTML;
+  assert.equal((s.match(/class="kCount"/g)||[]).length,2);
+  assert.match(s,/GOLD<b>2<\/b>/);assert.match(s,/KY-B<b>1<\/b>/);
+  const dialog=get('routeDetail');dialog.showModal=()=>{};dialog.querySelector=()=>({});
+  openPicker('A-LT');
+  assert.match(dialog.innerHTML,/>Kyber blue</);assert.doesNotMatch(dialog.innerHTML,/Kyber \w+\+/);
+  assert.equal((dialog.innerHTML.match(/data-pick=/g)||[]).length,STASH_Q.length);
 }));

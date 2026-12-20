@@ -42,6 +42,7 @@ If an icon, colour, number or picture tells the story faster than words, use tha
 - **Why:** it is the most expensive mistake the tracker could cause.
 - **Keep:** one rule decides it everywhere: later rebirths, fusions the droid goes into, and droids a
   fusion is covering. "Sell now" is only for a droid you hold that has no uses left.
+  Only a button that says Sell may sell. Tapping a kept droid used to sell it, which is how one gets lost.
 
 ## 7. Protect progress
 - **Why:** a save is weeks of play, and it lives only on the player's device.

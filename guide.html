@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#111119">
-<meta name="description" content="How to install and use the Droid Tycoon rebirth tracker: setup, the colour dot, the four screens, blueprint alerts and backups.">
+<meta name="description" content="How to install and use the Droid Tycoon rebirth tracker, check your next rebirth, set blueprint alerts and back up your progress.">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>How to use the Droid Tycoon rebirth tracker</title>
@@ -12,7 +12,7 @@
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Droid Tycoon Tracker">
 <meta property="og:title" content="How to use the Droid Tycoon rebirth tracker">
-<meta property="og:description" content="Install it, mark what you own, and read the five screens.">
+<meta property="og:description" content="Install it, mark what you own and explore all six screens.">
 <meta property="og:url" content="https://korbzz77.github.io/droid-tracker/guide.html">
 <meta property="og:image" content="https://korbzz77.github.io/droid-tracker/og.png">
 <meta property="og:image:width" content="1200">
@@ -137,7 +137,7 @@
   ol.steps strong{font-weight:600}
   ol.steps .sub{display:block;color:var(--ink-2);font-size:14.5px;margin-top:3px}
 
-  /* the four screens are parallel, not sequential, so they are labelled not numbered */
+  /* Screen reference */
   .screens{display:grid;grid-template-columns:1fr;gap:12px}
   @media(min-width:620px){.screens{grid-template-columns:1fr 1fr}}
   .screen{
@@ -281,14 +281,24 @@
 
   <section>
     <div class="section-head">
-      <span class="eyebrow">Five tabs in the header</span>
+      <span class="eyebrow">Six tabs in the header</span>
       <h2>The screens</h2>
     </div>
     <div class="screens">
       <div class="screen">
+        <span class="tab">HOME</span>
+        <h3>Your next rebirth</h3>
+        <p>The dial follows the RB number you set above. Check the cost and the three droids
+          you need next. Tap a colour dot to set what you own, or tap a missing fusion to see
+          its recipe. A covered droid can come from a fusion you already hold.</p>
+        <p>Tap a total to open its screen. Build counts distinct droids you still need this cycle.
+          Fusion counts recipes you could make individually from your stash. Recipes may share parts.
+          Tap any upcoming rebirth to jump to its card on the roadmap.</p>
+      </div>
+      <div class="screen">
         <span class="tab">ROADMAP</span>
         <h3>The whole cycle</h3>
-        <p>The same chart as in game, all 50 rebirths. Search it to find which rebirths want a
+        <p>Tap <strong>Go to RB</strong> to jump to your next card. Search all 50 rebirths for a
           particular droid. A bright card still wants something; one you already hold all three
           droids for goes dark with a coloured outline; a rebirth you've passed goes grey.</p>
         <p>After the last direct use, <strong>KEEP</strong> tells you which fusion or ingredient

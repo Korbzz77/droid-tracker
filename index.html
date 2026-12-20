@@ -35,7 +35,7 @@
   --card:#1b1b25; --card2:#22222e; --card3:#2b2b39;
   --line:#282834; --line2:#33333f;
   --txt:#e8e8ef; --dim:#9a9aab; --dim2:#71717f;
-  --accent:#ff7a18; --onAccent:#170a02;
+  --accent:#ff912e; --onAccent:#0c1420;
   --ok:#35d07f; --warn:#ffcc33; --bad:#ff5470;
   --t-default:#9aa0ae; --t-gold:#f0b429; --t-diamond:#4fc3f7;
   --t-beskar:#d8dbe2; --t-galactic:#a855f7; --t-stellar:#ffd23f;
@@ -186,96 +186,9 @@ nav button.on{background:var(--accent);color:var(--onAccent)}
    At two columns a card is ~472px and the widest strip in any cycle is five chips. */
 .bspace{flex:1}
 
-/* ---- in-game style rebirth chart ----
-   This screen is a chart, not a reading column, so it breaks out of the 980px measure the
-   rest of the app uses. Centring a wider child in a narrower parent means a negative margin
-   of (parent - child) / 2. That width is what buys the third and fourth column without
-   squeezing the droid names, which was the real reason it dropped to two. */
-.gwrap{display:grid;grid-template-columns:1fr;gap:12px}
-@media(min-width:700px){.gwrap{grid-template-columns:1fr 1fr}}
-@media(min-width:1040px){
-  .gwrap{grid-template-columns:repeat(3,minmax(0,1fr));
-    width:min(94vw,1560px);margin-left:calc((100% - min(94vw,1560px))/2)}
-}
-@media(min-width:1660px){.gwrap{grid-template-columns:repeat(4,minmax(0,1fr))}}
-/* min-width:0 or the grid tracks refuse to shrink below the rows' min-content width,
-   which pushes the whole grid wider than its container */
-/* Deliberately the loudest screen in the app: it mirrors the in-game rebirth chart, where a
-   saturated card carrying dark rows is the whole visual idea. */
-.gcard{background:var(--accent);border:2px solid transparent;border-radius:var(--r4);padding:10px;display:flex;gap:10px;
-  align-items:stretch;position:relative;box-shadow:var(--sh2);transition:box-shadow .2s;
-  min-width:0}
-@supports(background:color-mix(in srgb,red,blue)){
-  .gcard{background:linear-gradient(158deg,color-mix(in srgb,var(--accent) 86%,#fff),
-    var(--accent) 62%)}
-}
-.gcard.done{background:linear-gradient(158deg,#313143,#252533);border-color:transparent}
-.gcard.done .gcost{color:#bcbcca}
-.gcard.done .gnum{color:#d6d6e0}
-.gcard.done .gmade{background:rgba(0,0,0,.3);color:rgba(255,255,255,.62)}
-.gcard.next{box-shadow:0 0 0 3px rgba(255,255,255,.3),0 0 32px -4px var(--accent),var(--sh3)}
-/* A rebirth you already hold every droid for is finished work, whether or not you have
-   passed it, so it stops shouting alongside the ones that still want something. It keeps a
-   trace of the accent because it is still ahead of you, and the 3/3 badge still reads green.
-   The dimmer shadow is skipped on the next card, which would otherwise lose its ring. */
-/* Three states have to be told apart at a glance, and a dark accent tint was not enough:
-   at a muted accent it landed on the same dark as done. So the difference is not shade but
-   whether the accent is filled or outlined. Filled means work to do, outlined means you
-   hold everything and have not rebirthed yet, and done drops the accent entirely. That
-   holds for any cycle colour rather than only the bright ones. */
-.gcard.ready{background:#22222f;border-color:var(--accent)}
-@supports(background:color-mix(in srgb,red,blue)){
-  .gcard.ready{background:linear-gradient(158deg,
-    color-mix(in srgb,var(--accent) 15%,#23232f),
-    color-mix(in srgb,var(--accent) 7%,#1c1c27))}
-}
-.gcard.ready:not(.next){box-shadow:var(--sh1)}
-.gcard.ready .gnum{color:#fff}
-.gcard.ready .gcost{color:#d2cabf}
-.gleft{flex:0 0 62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
-.gnum{background:#0b0b12;font-family:var(--display);border-radius:15px;width:62px;height:62px;display:grid;place-items:center;
-  font-size:27px;font-weight:800;color:#fff;letter-spacing:-1px;
-  font-variant-numeric:tabular-nums}
-.gcost{font-size:var(--f0);font-family:var(--display);font-weight:700;color:#fff;letter-spacing:.3px;
-  font-variant-numeric:tabular-nums;text-shadow:0 1px 2px rgba(0,0,0,.35)}
-.grows{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;justify-content:center}
-.grow{display:flex;align-items:center;gap:8px;background:#0b0b12;border-radius:12px;
-  padding:8px;cursor:pointer;border:1.5px solid transparent;min-width:0;
-  transition:background .15s,border-color .15s,transform .1s}
-.grow.have{border-color:var(--have,var(--ok));background:var(--haveBg,#0c1c15);
-  box-shadow:0 0 0 2px rgba(0,0,0,.5)}
-.grow.qmatch{box-shadow:0 0 0 2px var(--accent),0 0 14px -4px var(--accent)}
-.grow:active{transform:scale(.98);background:#1b1b27}
+/* Shared grade controls and rebirth marks */
 .gdot{width:15px;height:15px;flex:0 0 15px;border-radius:50%;box-shadow:0 0 0 1.5px #0006 inset}
-/* the chart rows are the tightest place in the app, so the swatch keeps its 44px height but
-   gives back horizontal room; SENATE HOVERCAM is the name that decides this */
-.gcard .qbtn{min-width:32px;margin:-8px 0 -8px -5px}
-.gcard .gname{font-size:13.5px}
-.gmeta{flex:1;min-width:0;display:block}
-.gname{display:block;font-family:var(--display);font-size:var(--f3);font-weight:700;letter-spacing:.2px;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff}
-.gtags{display:block;font-size:10px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;
-  margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.gtags b{margin-right:6px;font-weight:600}
-/* The quality word is the instruction and the rarity is context, so the rarity is a shade
-   quieter. Both are coloured, and epic sits close to galactic, so weight does the separating
-   that hue on its own would not. */
-.gtags .grar{opacity:.82;font-weight:500}
-.gtags .gvia{color:#fff;opacity:.92;font-weight:700;white-space:nowrap}
-.gb{flex:0 0 auto;display:inline-flex;align-items:center;gap:3px;border-radius:9px;
-  padding:5px 9px;font-size:var(--f1);font-weight:600;letter-spacing:.2px}
 .gbi{font-style:normal;font-size:12px;opacity:.85;display:inline-flex;align-items:center}
-.gkeep{color:var(--warn);background:#302715;font-size:var(--f0);padding:5px 7px}
-.greason{display:block;font-size:10px;line-height:1.3;color:var(--warn);margin-top:2px}
-.gsell{background:#0b0b12;color:#fff;border:1.5px solid #33334a;font-size:var(--f0)}
-.gcheck{flex:0 0 auto;color:#08130c;background:var(--have,var(--ok));border-radius:50%;
-  font-weight:900;font-size:11px;width:0;height:18px;overflow:hidden;
-  display:inline-flex;align-items:center;justify-content:center;
-  box-shadow:0 0 0 2px rgba(0,0,0,.45);transition:width .16s}
-.grow.have .gcheck{width:18px}
-.gmade{font-size:10px;font-weight:700;color:rgba(0,0,0,.72);letter-spacing:.5px;
-  background:rgba(0,0,0,.2);border-radius:7px;padding:3px 8px;font-variant-numeric:tabular-nums}
-.gmade.ok{background:#0b3a24;color:#5cf0a8}
 .gear{font-size:17px;line-height:1;padding:9px 11px;cursor:pointer;background-image:none}
 .srow{display:flex;align-items:center;gap:12px;padding:14px 0;border-top:1px solid var(--line2)}
 .sname{font-weight:600;font-size:var(--f3);margin-bottom:4px}
@@ -759,7 +672,7 @@ to{opacity:1;transform:none}}
 
 /* pointer devices (Magic Keyboard / trackpad) get hover affordances */
 @media(hover:hover){
-  .req:hover,.grow:hover{border-color:var(--dim2)}
+  .req:hover{border-color:var(--dim2)}
 .chip:hover,.tchip:hover,.sel:hover{border-color:var(--dim2)}
 .btn:hover{filter:brightness(1.07)}
 nav button:hover{color:var(--txt)}
@@ -808,33 +721,587 @@ nav button:hover{color:var(--txt)}
 .revbuttons{display:flex;gap:8px;margin-top:16px}
 .revbuttons .btn{flex:1;min-height:44px;padding:9px}
 .revbuttons .btn:last-child{flex:1.6}
+
+/* Home and the six-screen navigation */
+:root{--dim:#b5b5c6;--dim2:#9797ac;--f0:12px;--f1:13px;--f2:14px}
+header{background:#101018f5;padding-top:calc(env(safe-area-inset-top) + 9px);padding-bottom:9px}
+.hrow,nav{max-width:952px}
+.logo{display:flex;align-items:center;letter-spacing:.6px;font-size:19px}
+.logo svg{width:28px;height:28px;margin-right:8px;color:var(--accent)}
+nav{border-radius:15px;background:#1b1b26;padding:4px;margin-top:8px}
+nav button{border-radius:11px;display:flex;align-items:center;justify-content:center;
+  min-height:44px;padding:0 4px;gap:7px;color:var(--dim);font:700 13px var(--display)}
+nav button i{font-size:18px;line-height:1;margin:0}
+nav button.on:hover{color:var(--onAccent)}
+.sel,.gear,.hbp,.sbtn,.qrow,.actfilter,.sxfuse,.planlink,.sttoggle,.stadd,.stsub,.xgroup,
+.revopt,.chip,.xn,.xc,.xf,.xw,#stopFusion{min-height:44px}
+.gear,.qbtn,.stsub,#stopFusion{min-width:44px}
+.gear{padding:0;font-size:19px}
+.chip{display:inline-flex;align-items:center;justify-content:center}
+.searchclr{width:40px;height:40px;right:4px;background:none;color:var(--txt);font-size:22px}
+h2.hh{font-size:16px;color:var(--txt);letter-spacing:.8px;margin-top:22px}
+.xnm{white-space:normal;overflow-wrap:anywhere}
+.xtable{width:100%;min-width:calc(274px + 44px * var(--cols));
+  grid-template-columns:180px repeat(var(--cols),minmax(44px,1fr)) 50px 44px}
+.xhdr .xc{font-size:11px;letter-spacing:0}
+.xscroll{scroll-padding-left:180px}
+.xn{min-width:156px}
+#v-build .btools{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding-bottom:10px}
+#v-build .btools .searchwrap{flex:1 0 100%;margin:0}
+#v-build .btools .chips{margin:0;gap:6px}
+.bcolhead{position:static}
+.jump{background:var(--card3);border:1px solid #ffffff21;color:var(--txt);
+  font:700 14px var(--display);min-height:44px;padding:0 14px;border-radius:12px;cursor:pointer}
+#v-home{animation:vin .22s ease}
+.homehero,.metrics,.ahead{display:grid;gap:14px;margin-top:16px}
+.homehero{grid-template-columns:32% 1fr;gap:0;overflow:hidden;background:var(--card);
+  border-radius:22px;border:1px solid var(--line2);box-shadow:var(--sh2);margin-top:22px}
+.dialbox{display:grid;place-items:center;align-content:center;gap:7px;position:relative;
+  background:radial-gradient(ellipse at center,#252534,transparent 70%),#15151f}
+.dialbox::before{position:absolute;inset:0;content:"";pointer-events:none;
+  background:radial-gradient(circle at 50% 49%,transparent 30%,color-mix(in srgb,var(--accent) 11%,transparent),transparent 74%),
+    linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(90deg,#ffffff08 1px,transparent 1px);
+  background-size:auto,24px 24px,24px 24px}
+.dial{display:grid;place-items:center;width:202px;aspect-ratio:1;position:relative}
+.dial svg,.dialtext{grid-area:1/1}
+.dial svg{width:100%;height:100%;overflow:visible;color:var(--accent)}
+.dialtext{text-align:center;font:700 17px var(--display);line-height:1.25}
+.dialtext strong{display:block;font-size:48px;line-height:1.1;letter-spacing:-1.8px;margin:4px 0}
+.dialtext small{font-size:21px;letter-spacing:0;color:var(--dim)}
+.dialtext span,.eyebrow{font:700 12px var(--display);text-transform:uppercase;letter-spacing:1.6px;color:var(--dim)}
+.dialtext span{color:var(--accent);color:color-mix(in srgb,var(--accent) 74%,white)}
+.dialbox p{margin:0;color:var(--dim);font-size:14px;position:relative}
+.dialbox p b{color:var(--txt)}
+.nextbox{align-self:center;min-width:0;padding:22px 26px}
+.homehead,.needrow,.needbtn,.metatop,.aheadhead,.aheadline{display:flex;align-items:center;gap:10px}
+.homehead{margin:4px 0 14px;flex-wrap:wrap;gap:6px 12px}
+.homehead h1{margin:0;font:700 28px/1.2 var(--display);letter-spacing:-.6px}
+.price{display:inline-flex;align-items:center;gap:6px;font:700 15px var(--display);color:#ffcf62}
+.price svg{width:17px;height:17px}
+.covered{font-size:14px;color:var(--dim);margin-left:auto}
+.oktext{color:var(--ok)}
+.needrow{border:1px solid var(--line2);background:var(--bg2);border-radius:13px;
+  padding:5px;gap:2px;margin-top:7px}
+.needrow .qbtn{margin:0;background:none}
+.needbtn{width:100%;text-align:left;min-width:0;padding:0 9px 0 2px;min-height:44px;
+  border:0;background:none;color:var(--txt);font:700 16px var(--display);cursor:pointer}
+.needbtn>span:first-child{overflow-wrap:anywhere;min-width:0}
+.needbtn small{display:block;font:600 13px/1.3 var(--display);margin-top:2px}
+.needbtn .nextact{margin:0 0 0 auto;flex-shrink:0;font:700 12px var(--display);letter-spacing:.6px}
+.needbtn .nextact.cover{color:var(--ok)}
+.arr{width:17px;height:17px;color:var(--dim);flex-shrink:0}
+.finish{font-size:15px;line-height:1.6;color:var(--dim)}
+.metrics{grid-template-columns:repeat(4,minmax(0,1fr))}
+.metric,.aheadcard{min-width:0;background:var(--card);color:var(--txt);border:1px solid var(--line2);
+  border-radius:17px;text-align:left;cursor:pointer;padding:16px 18px;box-shadow:var(--sh1)}
+.metatop{font:700 15px var(--display);gap:8px}
+.metatop .ic{color:var(--tone);font-size:20px}
+.metatop .arr{margin-left:auto}
+.metric strong{display:block;font:700 31px/1.15 var(--display);margin:12px 0 3px;letter-spacing:-.5px}
+.metric small{color:var(--dim);font-size:17px;letter-spacing:0}
+.metric>span:last-child,.aheadline{color:var(--dim);font-size:14px}
+.aheadhead{justify-content:space-between;margin-top:17px}
+.aheadhead h2{font:700 19px var(--display);text-transform:none;color:var(--txt);letter-spacing:0;margin:0}
+.textlink{display:flex;align-items:center;gap:6px;color:var(--txt);font-weight:600;
+  font-size:14px;min-height:44px;background:none;border:0;cursor:pointer;padding:0 2px}
+.textlink .arr{color:var(--accent)}
+.ahead{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:6px}
+.aheadcard .price,.aheadline b{margin-left:auto}
+.aheadcard .price{font-size:14px}
+.aheadcard .metatop{font-size:17px}
+.aheadline{margin:14px 0 10px;font-size:13px}
+.segments{display:flex;gap:5px}
+.segments i{flex:1;height:5px;background:#404050;border-radius:4px}
+.segments .filled{background:var(--ok)}
+@media(hover:hover){
+  .needrow:hover,.metric:hover,.aheadcard:hover,.jump:hover{border-color:var(--accent);background:var(--card2)}
+  .textlink:hover{color:var(--accent)}
+}
+@media(min-width:720px) and (max-width:900px){
+  .xtable{min-width:calc(232px + 44px * var(--cols));grid-template-columns:minmax(142px,1fr) repeat(var(--cols),44px) 46px 44px}
+  .xn{min-width:142px;padding-left:6px;gap:4px}
+  .metric{padding:14px}
+}
+@media(max-width:819px){
+  .hrow{gap:6px}
+  .logo{font-size:16px}
+  .logo svg{width:22px;margin-right:5px}
+  .hbp{padding:0 8px}
+  .nextbox{padding:18px}
+  .metric>span:last-child{font-size:13px}
+  .aheadcard{padding:14px}
+}
+@media(max-width:759px){
+  .hbps{margin-top:2px}
+  nav button{gap:4px;font-size:12px}
+  .dial{width:176px}
+  .dialtext strong{font-size:40px}
+  .dialtext{font-size:15px}
+  .metric,.aheadcard{padding:12px}
+  .metatop{gap:6px}
+}
+@media(max-width:679px){
+  .wrap{padding:0 10px 30px}
+  .btools{margin:0 -10px 4px;padding:8px 10px}
+  #v-build .btools,#v-index .btools{position:static}
+  .homehero{grid-template-columns:1fr;margin-top:12px}
+  .dialbox{display:flex;align-items:center;justify-content:center;gap:20px;padding:12px}
+  .dial{width:92px}
+  .dialtext{font-size:12px}
+  .dialtext strong{font-size:23px;letter-spacing:-1px;margin:0}
+  .dialtext small{font-size:13px}
+  .dialtext span{display:none}
+  .dialbox p{font-size:16px}
+  .nextbox{padding:14px}
+  .homehead h1{font-size:23px}
+  .covered{font-size:13px}
+  .metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:10px}
+  .metric strong{font-size:26px;margin:7px 0 2px}
+  .ahead{grid-template-columns:1fr;gap:8px}
+  .aheadline{margin:8px 0}
+  .needbtn{font-size:14px;gap:5px;padding-right:4px}
+  .needbtn .nextact{font-size:11px;max-width:74px;text-align:right}
+  .jump{padding:0 10px;font-size:13px}
+  nav button{flex-direction:column;gap:3px;padding:3px 0;letter-spacing:0;font-size:11px;text-transform:capitalize}
+  nav button i{font-size:17px}
+  .xtable{min-width:calc(220px + 44px * var(--cols));grid-template-columns:132px repeat(var(--cols),44px) 44px 44px}
+  .xscroll{scroll-padding-left:132px}
+  .xn{min-width:132px}
+  .xf{display:flex}
+}
+@media(max-width:520px){
+  .logo{font-size:14px}
+  .logo svg{display:none}
+  .sel{font-size:13px}
+  .hbp{min-height:44px}
+  .hbps{gap:5px}
+  .hrow{gap:4px}
+  .gear{font-size:18px}
+  nav{gap:1px;padding:3px}
+  nav button{font-size:10px}
+  .srow{flex-wrap:wrap}
+  .srow .fill{min-width:min(180px,100%)}
+}
+@media(max-width:379px){
+  .logo span{display:none}
+  .metric{padding:10px}
+  .metric .arr,.needbtn .arr{display:none}
+  .homehead h1{font-size:21px}
+  .nextbox{padding:10px}
+  .covered{font-size:12px}
+  nav button{font-size:9px}
+}
+@media(max-height:540px) and (orientation:landscape){
+  header,.btools{position:static}
+}
+/* Cycle navigation and rebirth roadmap */
+:root{--bg:#0c111a;--bg2:#101722;--card:#161f2b;--card2:#1b2636;--card3:#233248;--line:#243043;--line2:#2c3b50;--txt:#eff5ff;--dim:#a9bad0;--dim2:#96a9c0;--ok:#66e3b1;--pad:clamp(12px,2vw,32px);--panelW:1770px;--bar:72px}
+body{background:var(--bg)}
+#v-all button,#routeDetail button{cursor:pointer}
+#routeDetail button,.mapDroid,.mapSwitch button,.mapPlan{color:inherit}
+#cycleSel{background-color:var(--accent);color:var(--onAccent);border-color:var(--accent);font-weight:700;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'><path d='M2 4l4 4 4-4' stroke='%230c1420' stroke-width='1.8' fill='none'/></svg>")}
+#cycleSel option{background:var(--card);color:var(--txt)}
+
+header{background:var(--futureHead);border-color:var(--pastHead);padding:env(safe-area-inset-top) var(--pad) 0}
+.hrow,nav{max-width:var(--panelW)}
+.hrow{min-height:62px;padding:7px 0;border-bottom:1px solid #273445;gap:10px}
+.logo{letter-spacing:.6px;font-size:20px;font-weight:750}
+.logo svg{margin-right:10px}
+.sel{font-size:14px;font-weight:600;background-color:#182332;border-color:#2b394d;min-height:44px}
+.gear{font-size:20px}
+.hbps{gap:3px;margin-right:12px}
+.hbp{border-radius:7px;padding:0 13px;font-weight:500;font-size:14px;position:relative;color:#d0daed}
+.hbp:not(.soon):not(.armed){background:none}
+.hbp+.hbp:before{content:"";position:absolute;left:-3px;width:1px;height:16px;background:#344458}
+.hbp i{font-size:13px}.hbp span{font-family:Consolas,monospace;letter-spacing:.2px}
+nav{margin:0 auto;border:0;border-radius:0;padding:0;background:none;gap:3px;box-shadow:none}
+nav button{font:600 15px var(--display);border-radius:0;min-height:46px;gap:9px;position:relative;letter-spacing:.1px}
+nav button.on,nav button.on:hover{background:linear-gradient(0deg,color-mix(in srgb,var(--accent) 13%,transparent),transparent);color:var(--accent);box-shadow:none}
+nav button.on:after{content:"";position:absolute;bottom:0;left:1px;right:1px;height:3px;background:var(--accent);border-radius:4px}
+nav button i{font-size:20px}
+.wrap:has(#v-all:not(.hide)){max-width:calc(var(--panelW) + 2 * var(--pad));padding:0 var(--pad) 22px}
+#v-all{animation:none}
+#mapTools{position:sticky;top:var(--hh);z-index:12;background:var(--bg);margin:0 -2px;padding:0 2px}
+.mapBar{display:flex;gap:12px;align-items:center;height:var(--bar)}
+.mapTitle,.mapProgress,.mapSwitch,.mapBar .jump,.mapHead,.planMain,.mapCost,.mapCount,.dinfo,.dname,.mapFoot,.routeTop,.routeHeld,.mapSwitch button,.meter,.marks{display:flex;align-items:center}
+.mapTitle{gap:12px}
+.mapTitle h1{font:730 clamp(21px,1.75vw,27px)/1.2 var(--display);margin:0;letter-spacing:-.6px;white-space:nowrap}
+.mapTitle .hbtn{background:transparent;color:#98aec7}
+.mapProgress{gap:16px;flex:1;min-width:0;margin:0 16px 0 5px}
+.mapProgress strong{white-space:nowrap;color:#e2ecfb;font-size:15px;font-weight:650;font-variant-numeric:tabular-nums}
+.mapProgress strong span{color:var(--dim);font-weight:500}
+.marks{height:14px;flex:1;gap:2px;max-width:280px}
+.marks i{flex:1;height:11px;border-radius:2px;background:#2a3b50}
+.mapBar .searchwrap{margin:0 0 0 auto;width:clamp(180px,18vw,310px)}
+.mapBar .search{height:44px;background-color:#141c28;font-size:15px;font-weight:450;border-radius:10px;padding:0 36px 0 39px}
+.mapBar .si{font-size:19px;top:50%}
+.mapBar .jump,.mapSwitch{height:44px;min-height:44px;border:1px solid var(--line2);border-radius:10px;font-size:14px;white-space:nowrap}
+.mapSwitch{gap:2px;padding:3px;background:#131c29}
+.mapSwitch button{border:0;background:none;border-radius:7px;color:#9cacc4;gap:7px;font-weight:550;font-size:14px;padding:0 13px;height:100%;justify-content:center}
+.mapSwitch .ic{font-size:17px}
+.mapSwitch button[aria-pressed=true]{background:var(--pastHead);color:var(--txt);box-shadow:0 1px 3px #0002}
+.mapBar .jump{color:var(--txt);background:var(--focusBg);border-color:var(--pastHead);gap:9px;font-weight:600}
+.mapBar .jump .ic{font-size:16px}
+.resultsLine,.mapHints,.mapFoot{color:var(--dim);font:500 14px/1.5 var(--display)}
+.resultsLine{padding:0 0 10px}.resultsLine button{border:0;background:none;color:var(--accent);padding:0 3px}
+.mapHints{margin:0 0 12px;max-width:920px}.mapHints b{color:var(--txt)}
+.mapFoot{justify-content:space-between;padding:16px 0 0;gap:10px;flex-wrap:wrap}
+#v-all .sellline{margin:0;font-size:13px;font-weight:500;padding:10px 14px;width:auto}
+#v-all .sellline:not(.armed){color:#edabaf;border-color:#4e3541;background:none}
+.mapRows{display:grid;gap:12px}
+.mapRows.grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.mapCard{min-width:0;background:#151e2b;border:1px solid #2b394d;border-radius:15px;overflow:hidden;scroll-margin-top:calc(var(--hh) + var(--bar) + 1px);font-variant-numeric:tabular-nums}
+.mapCard:focus{outline:none}
+.mapCard:focus-visible,.mapCard:focus:not(.next){outline:2px solid var(--accent);outline-offset:1px}
+.mapCard button:focus-visible{outline-offset:-2px}
+.mapHead{position:relative;background:var(--futureHead);gap:13px;height:44px;padding:0 15px;border-bottom:1px solid #2b3a4d}
+.mapLevel{font:730 19px/1 var(--display);letter-spacing:-.45px;white-space:nowrap}
+.mapCost{font-size:14px;font-weight:650;gap:5px;color:#f1c875}
+.mapCost .ic{font-size:16px}.mapCost .ic path{fill:currentColor;stroke:none}
+.mapCount{margin-left:auto;font-weight:550;font-size:13px;gap:9px;color:#acbed4}
+.meter{gap:3px}.meter i{height:5px;border-radius:5px;width:16px;background:#394b62}
+.meter .lit{background:var(--ok)}
+.mapCount.ready{color:var(--ok)}
+.upNext{font:700 11px/1 var(--display);letter-spacing:1px;color:var(--onAccent);text-transform:uppercase;background:var(--accent);padding:4px 7px;border-radius:5px}
+.mapReq{display:flex;align-items:stretch;position:relative;min-width:0;padding:0 8px 0 2px;min-height:53px}
+.mapReq+.mapReq:before{content:"";height:1px;background:#273345;position:absolute;left:14px;right:14px;top:0}
+.mapReq button{background:none;border:0}
+.mapReq.qmatch{background:color-mix(in srgb,var(--accent) 12%,transparent);box-shadow:inset 3px 0 var(--accent)}
+.mapReq .qbtn{min-width:44px;margin:0;border-radius:8px;flex:none}
+.mapReq .gdot{width:15px;height:15px;flex-basis:15px;box-shadow:inset 0 0 0 1.5px #ffffff5e,0 0 0 4px #a0c5ff0b}
+.mapReq .gdot.kybr,.mapReq .gdot.stel{width:19px;height:19px;flex-basis:19px}
+.mapDroid{flex:1 1 auto;min-width:0;text-align:left;padding:6px 2px 6px 0;border-radius:7px}
+.dname{font:700 15px/1.18 var(--display);color:#eaf2fe;letter-spacing:.12px;overflow-wrap:anywhere;gap:6px;display:block}
+.ownedTick{font-size:15px;color:var(--ok);margin-left:5px}
+.ownedTick .ic{stroke-width:2.7}
+.dinfo{margin-top:3px;font-weight:600;font-size:12px;line-height:1.22;gap:7px;flex-wrap:wrap;row-gap:1px}
+.drar{color:var(--dim);font-weight:400;text-transform:capitalize}
+.drar:before{content:"·";margin-right:6px;color:#6f839d}
+.mapGrade{font-weight:600}
+.mapPlan{border-radius:7px;margin:0 0 0 2px;flex:none;text-align:right;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;padding:5px 6px;gap:3px;line-height:1.18;min-width:44px}
+.planMain{font-size:13px;gap:5px;font-weight:650;white-space:nowrap;color:#e1edff}
+.planMain .ic{font-size:15px;color:#9db6d3}
+.planMain .mapGrade:before{content:"·";margin-right:5px;color:#7a91ad}
+.planSub{color:#b3c3d7;font-size:12px;font-weight:450;white-space:nowrap}
+.recipe .planSub,.recipe .ic{color:#d2b0ff}
+.mapPlan.final .planMain,.mapPlan.now .planMain{color:#ffacb7;gap:0;font-weight:550}
+.mapPlan.final .ic,.mapPlan.now .ic{margin-right:6px;color:inherit}
+.mapPlan.now .planMain{color:#ffb4c0;background:#482835;padding:5px 9px;border-radius:7px}
+.sellAfter{margin-left:.29em}
+.past .planMain,.through .planMain{color:var(--dim);font-weight:450}
+@media(hover:hover){
+  .mapReq .qbtn:hover,.mapDroid:hover,.mapPlan:hover,.mapSwitch button:hover,.routeClose:hover,.event:hover{background-color:#ffffff0d}
+  .mapBar .jump:hover,.seeMap:hover{filter:brightness(1.22)}
+  .mapPlan:hover .planMain{text-decoration:underline;text-underline-offset:3px}
+}
+@media(max-width:1460px){.mapRows.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:1080px){.mapRows.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.marks{display:none}.mapProgress{margin-right:0}.mapSwitch button{padding:0 10px}}
+@media(max-width:900px){.mapSwitch button span{display:none}.mapSwitch button{padding:0 11px}.hbp{padding:0 7px;gap:5px}.hbps{margin-right:0}.logo{font-size:16px}.hrow{gap:6px}.mapBar{gap:9px}.mapHead{gap:10px}.meter i{width:12px}.mapGrade{white-space:nowrap}}
+@media(max-width:699px){.mapRows.grid{grid-template-columns:1fr}}
+/* A complete rebirth on one horizontal line with its price and three droids. */
+.mapRows.compact{grid-template-columns:minmax(0,1fr);gap:0;--rowH:48px}
+.compact .mapCard{display:grid;grid-template-columns:106px repeat(3,minmax(0,1fr));border-radius:0;border:0;box-shadow:inset 0 -1px #283648;min-height:var(--rowH);background:#151e2b}
+.compact .mapCard:nth-child(even){background:#121b28}
+.compact .mapHead{height:100%;gap:3px;padding:0 10px;justify-content:center;align-items:flex-start;flex-direction:column;border:0;background:#1b293d}
+.compact .mapReqs{display:contents}
+.compact .mapReq{border-left:1px solid #283649;min-height:var(--rowH);padding:0 6px 0 0;min-width:0;align-items:stretch}
+.compact .mapReq+.mapReq:before,.compact .meter,.compact .mapCost .ic,.compact .upNext{display:none}
+.compact .mapHead .mapLevel{font-size:15px;letter-spacing:0}
+.compact .mapCost,.compact .mapCount{font-size:12px;line-height:1}
+.compact .mapCount{position:absolute;right:10px;top:calc(50% - 6px)}
+.compact .mapCard:focus{outline-offset:-2px}
+.compact .mapDroid{padding:2px 0}
+.compact .dname{font-size:14px}
+.compact .dinfo{margin-top:1px}
+.compact .mapPlan{gap:2px;padding:3px 5px}
+@media(min-width:1420px),(min-width:700px) and (max-width:1010px){
+  .compact .mapCard{grid-template-columns:62px repeat(3,minmax(0,1fr))}
+  .compact .mapHead{align-items:center;gap:1px;padding:0 2px;box-shadow:inset 0 -1px #293749}
+  .compact .mapHead .mapLevel{font-size:13px}
+  .compact .mapCost{font-size:11px}
+  .compact .mapCount,.compact .drar,.compact .planSub,.compact .sellAfter span,.compact .planMain .mapGrade:before{display:none}
+  .compact .mapReq{padding:0 4px}
+  .compact .mapReq .qbtn{min-width:28px;min-height:0}
+  .compact .mapDroid,.compact .mapPlan{padding:1px 3px;gap:1px}
+  .compact .mapDroid .dname{font-size:12px;line-height:1.1;letter-spacing:0}
+  .compact .dinfo,.compact .planMain .mapGrade{font-size:11px;line-height:1.1}
+  .compact .planMain{font-size:12px;line-height:1.05;display:block;align-self:flex-end}
+  .compact .planMain .ic{font-size:13px;margin-right:4px}
+  .compact .sellAfter,.compact .planMain .mapGrade{display:block;margin-top:1px}
+  .compact .ownedTick{font-size:12px;margin-left:3px}
+  .compact .mapPlan.now .planMain{font-size:11px;background:none;padding:0}
+  .compact .mapPlan.now .ic{display:none}
+  .compact .mapPlan.past .planMain{font-size:11px;white-space:normal;max-width:60px}
+  .compact .mapPlan.through .planMain{white-space:normal;max-width:64px;font-size:11px}
+  .compact .mapReq .gdot{width:12px;height:12px;flex-basis:12px}
+  .compact .mapReq .gdot.stel,.compact .mapReq .gdot.kybr{width:15px;height:15px;flex-basis:15px}
+}
+@media(min-width:1420px){
+ .mapRows.compact{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:column;grid-template-rows:repeat(var(--nrows),auto);column-gap:14px;--rowH:clamp(32px,calc((100dvh - var(--hh) - var(--bar) - 6px) / 25),46px)}
+}
+@media(pointer:coarse) and (min-width:700px){.mapRows.compact{--rowH:48px}.compact .mapReq .qbtn{min-width:38px}}
+@media(max-width:840px){
+ .mapProgress,.mapTitle .hbtn{display:none}
+ .mapBar .jump{padding:0 10px;gap:6px;font-size:13px}
+ .hbp{padding:0 5px;font-size:13px}
+ .mapPlan{padding-right:3px}
+ .dinfo{gap:4px}.drar:before{margin-right:4px}
+}
+@media(max-width:759px){
+ :root{--bar:100px}
+ .hrow{min-height:0;padding:6px 0 0;gap:5px}
+ .hrow .sel{font-size:13px;min-height:42px;padding:6px 25px 6px 9px}
+ .hrow .gear{padding:0;min-width:38px;font-size:18px}
+ .hrow .logo{font-size:16px;margin-right:auto}
+ .logo svg{width:24px;height:24px;margin-right:6px}
+ .hbps{margin:0;gap:0}.hbp{min-height:32px;padding:0;font-size:13px}
+ .spacer{display:none}
+ nav button{min-height:44px;font-size:13px;gap:5px}
+ nav button i{font-size:17px}
+ .mapBar{display:grid;grid-template-columns:1fr auto;gap:5px 10px;align-content:center}
+ .mapTitle{grid-column:1;grid-row:1;gap:10px}
+ .mapTitle h1{font-size:21px}
+ .mapTitle .hbtn{display:grid}
+ .mapBar .searchwrap{grid-column:1;grid-row:2;width:100%;min-width:0}
+ .mapBar .search,.mapBar .jump,.mapSwitch{height:38px;min-height:42px}
+ .mapBar .search{font-size:16px}
+ .mapSwitch{grid-column:2;grid-row:1;width:100%;justify-content:stretch;padding:2px;height:35px;min-height:35px}
+ .mapSwitch button{flex:1}
+ .mapBar .jump{justify-content:center;min-width:117px}
+ .mapRows.grid{gap:10px}
+}
+@media(max-width:699px){
+ .compact .mapCard{grid-template-columns:55px repeat(3,minmax(0,1fr))}
+ .compact .mapHead{gap:5px;align-items:center;padding:0 1px;box-shadow:inset 0 -1px #293749}
+ .compact .mapHead .mapLevel{font-size:14px}
+ .compact .mapCost{font-size:11px}
+ .compact .mapCount{font-size:10.5px;position:static;margin:0}
+ .compact .mapReq{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;gap:1px;padding:4px 0;text-align:center}
+ .compact .qbtn,.compact .drar,.compact .planSub,.compact .planMain .mapGrade:before,.compact .sellAfter span,.compact .rbWord{display:none}
+ .compact .mapPlan,.compact .mapDroid{padding:2px 1px;margin:0;text-align:center;align-items:center}
+ .compact .dinfo,.compact .planMain{justify-content:center;font-size:11.5px;gap:3px}
+ .compact .dname{font-size:12.5px;line-height:1.15;letter-spacing:0}
+ .compact .planMain{white-space:normal}
+ .compact .planMain .ic{font-size:12px;margin-right:0}
+ .compact .planMain .mapGrade{white-space:normal}
+ .compact .mapPlan.now .planMain{background:none;padding:0}
+ .compact .mapPlan.final .ic,.compact .mapPlan.now .ic{margin-right:4px}
+ .compact .ownedTick{font-size:12px;margin-left:3px}
+}
+@media(max-width:549px){
+ :root{--pad:10px}
+ nav button{font-size:11.5px;gap:3px;flex-direction:column;line-height:1;min-height:47px}
+ .mapReq{min-height:55px}
+ .mapCost{font-size:13px}
+ .mapHead{height:42px}
+ .compact .mapCard{grid-template-columns:45px repeat(3,minmax(0,1fr))}
+ .compact .mapHead .mapLevel{font-size:16px}
+ .compact .mapLevel span{display:none}
+ .compact .dname{font-size:12px}
+ .compact .mapPlan{min-height:24px}
+ .compact .dinfo,.compact .planMain{font-size:11px}
+ .compact .mapReq{padding:4px 0 2px}
+}
+@media(max-width:419px){
+ .logo span{display:none}
+ .mapTitle h1{font-size:19px}
+ .mapHead{gap:10px;padding:0 11px}
+ .meter i{width:11px}.mapCount{gap:5px}
+ .mapReq .qbtn{min-width:38px}
+ .mapReq{padding-left:0}
+ .drar{display:none}
+ .dname{font-size:14px}
+ .planMain{font-size:12px}
+ .planSub{font-size:11px}
+ .mapBar .jump{min-width:103px}.mapBar .jump .ic{display:none}
+ .compact .mapCard{grid-template-columns:40px repeat(3,minmax(0,1fr))}
+}
+@media(max-width:365px){.mapTitle .hbtn,.meter,.hrow .logo span{display:none}.mapTitle h1{font-size:17px}.mapBar .jump{font-size:12px}.mapReq .qbtn{min-width:32px}.planMain{gap:3px}.mapPlan{padding-right:1px}.compact .mapPlan .ic{display:none}.mapReq .mapGrade{white-space:normal}.mapHead{gap:7px}}
+@media(max-height:520px) and (orientation:landscape){#mapTools{position:static}.mapCard{scroll-margin-top:0}}
+#routeDetail{width:min(440px,94vw);margin:auto;background:#151f2e;color:var(--txt);border-radius:20px;border:1px solid #374863;padding:20px;box-shadow:0 20px 90px #000a;max-height:90dvh;overflow-y:auto}
+#routeDetail::backdrop{background:#050912aa;backdrop-filter:blur(4px)}
+.routeTop,.routeHeld{justify-content:space-between}
+.routeCycle,.routeHeld{font-size:13px;color:#a7bacf}
+.routeTop h2{font-size:24px;text-transform:none;letter-spacing:0;margin:3px 0;color:var(--txt)}
+.routeClose{background:transparent;padding:8px;color:#a5bad3;font-size:22px;border:0;border-radius:7px}
+.routeHeld{padding:10px 0 15px;display:flex;flex-wrap:wrap;gap:4px}
+.routeLog{border-top:1px solid #304058}
+.event{display:grid;width:100%;align-items:center;grid-template-columns:58px 1fr auto 20px;gap:6px;text-align:left;min-height:48px;padding:8px 6px;font-size:13px;background:none;border:0;border-bottom:1px solid #304058}
+.event small{display:block;text-align:right;color:var(--dim)}
+.event .ic{margin-left:auto;font-size:16px;color:var(--dim)}
+.event.old{color:#a2afc2}.event.origin{background:var(--focusBg);box-shadow:inset 3px 0 var(--accent)}
+.advice{display:flex;align-items:flex-start;gap:10px;margin:18px 0;font-size:15px}
+.advice .ic{color:#ffacb7;font-size:18px;margin-top:2px}
+.advice p{margin:4px 0 0;font-size:13px;line-height:1.5;color:var(--dim)}
+.seeMap{width:100%;border-radius:10px;background:var(--focusBg);color:var(--txt);border:1px solid var(--pastHead);min-height:44px;font-weight:600;font-size:14px}
+
+/* The rebirth state comes from the selected RB. A droid tick only records inventory. */
+
+#v-all .mapCard.done{background:var(--pastBg);border-color:var(--pastHead)}
+#v-all .mapCard.done .mapHead{background:var(--pastHead);border-color:var(--pastHead)}
+#v-all .mapCard.done .mapLevel{color:#f2f5ff}
+#v-all .mapCard.done .mapCount{color:#e1e9f1}
+#v-all .mapCard.done .mapReq:before{background:#ffffff17}
+#v-all .mapCard.done .meter i:not(.lit){background:#ffffff24}
+#v-all .mapCard.next{background:var(--focusBg);border-color:var(--accent)}
+#v-all .grid .mapCard.next{box-shadow:0 0 0 2px var(--accent),0 4px 18px #0003}
+#v-all .mapCard.next .mapHead{background:var(--accent);border-color:var(--accent)}
+#v-all .mapCard.next .mapHead>*{color:var(--onAccent)}
+#v-all .mapCard.next .mapReq:before{background:#ffffff24}
+#v-all .mapCard.next .meter i{background:#ffffff80}
+#v-all .mapCard.next .meter i.lit{background:var(--onAccent)}
+#v-all .mapCard.next .planSub,#v-all .mapCard.next .drar{color:#c5d8ef}
+#v-all .mapCard.next .recipe .planSub{color:#ebd2ff}
+#v-all .mapCard.next .final .planMain{color:#ffbfca}
+#v-all .grid .upNext{display:inline-flex;gap:4px;align-items:center;border-radius:6px;font-weight:750;letter-spacing:.6px;line-height:1;padding:4px 7px}
+#v-all .grid .upNext .ic,.compact .mapLevel .ic{font-size:14px;stroke-width:2.7}
+#v-all .grid .done .upNext{background:#090f19b8;color:var(--accent)}
+#v-all .grid .next .upNext{background:var(--onAccent);color:white}
+#v-all .mapCard.ready{border-color:#455d7e}
+#v-all .mapCard.ready .upNext{background:#304563;color:#deebff}
+#v-all .mapCard.ready .mapLevel{color:var(--txt)}
+.grid .mapLevel .ic,.shortProgress{display:none}
+#v-all .compact .mapCard.done{box-shadow:inset 0 -1px #ffffff15}
+
+#v-all .compact .mapCard.done .mapReq{border-left-color:#ffffff14}
+#v-all .compact .mapCard.done .mapHead{box-shadow:inset 0 -1px #0004}
+#v-all .compact .mapCard.next{box-shadow:inset 0 2px var(--accent),inset 0 -2px var(--accent)}
+#v-all .compact .mapCard.next .mapReq{border-left-color:#ffffff27}
+.compact .mapLevel .ic{margin-right:3px}
+.compact .done .mapLevel .ic{color:var(--accent)}
+.mapProgress strong{color:var(--accent)}
+.marks .here{height:18px;min-width:5px;background:var(--txt)}
+
+#v-all .mapRows.grid .mapPlan{max-width:52%;min-width:0}
+.grid .planMain{white-space:normal;flex-wrap:wrap;justify-content:flex-end;row-gap:2px}
+.grid .planMain .dest,.grid .planMain .mapGrade,.grid .planMain .sellAfter{white-space:nowrap}
+.grid .planSub{white-space:normal;overflow-wrap:anywhere;line-height:1.25}
+.grid .mapDroid .dname{overflow-wrap:anywhere}
+.grid .mapDroid .dinfo .mapGrade{white-space:normal}
+@media(min-width:760px) and (max-width:1160px){.marks{display:none}.mapProgress{margin:0 2px}.mapSwitch button{padding:0 9px}}
+@media(min-width:760px) and (max-width:978px){.mapSwitch button span{display:none}.mapBar .searchwrap{width:164px}.mapProgress{display:none}.mapTitle .hbtn{display:grid}}
+@media(max-width:759px){
+ .shortProgress{display:block;color:var(--accent);margin-top:3px;font-size:12px;line-height:1.05;font-weight:600}
+ .mapTitle h1{font-size:19px;line-height:1.1}
+ .mapBar{grid-template-columns:minmax(0,1fr) auto;gap:6px 10px}
+ .mapSwitch{height:40px}.mapSwitch button{position:relative}.mapSwitch button:after{content:"";position:absolute;inset:-5px 0}
+ .mapBar .searchwrap,.mapBar input{min-width:0}
+ .mapBar .jump{font-size:13px;min-width:113px;height:42px}
+ .mapBar .search{height:42px}
+ .mapTitle .hbtn{display:none}
+ .mapHead{padding:0 12px;gap:10px}
+ .mapHead .mapLevel{font-size:18px}
+  .mapCard .mapHead .mapCost{font-size:13px}
+ .grid .mapReq{min-height:59px;padding:0 7px 0 0}
+ .grid .mapReq .qbtn{min-width:44px}
+ .grid .dname{font-size:15px}
+ .grid .dinfo{font-size:13px}
+ .grid .mapPlan .planMain{font-size:14px}
+ .grid .mapPlan .planSub{font-size:12.5px}
+ .grid .mapPlan{padding:6px 3px 6px 1px;margin-left:4px}
+ .grid .planMain .mapGrade:before{display:none}
+ .grid .mapPlan .dest{margin-right:2px}
+ .grid .drar{display:none}
+ .compact .mapHead .mapLevel{font-size:14px}
+}
+@media(max-width:699px){
+ .compact .mapLevel .ic{display:block;margin:0 auto 2px}
+ .compact .mapHead{gap:3px}
+ .compact .mapHead .mapLevel span{display:none}
+ .compact .mapDroid{min-height:44px}
+ .compact .mapPlan{min-height:32px}
+ .compact .mapPlan .planMain,.compact .mapDroid .dinfo{font-size:12px;line-height:1.18}
+ .compact .mapPlan .planMain{flex-wrap:wrap;row-gap:1px}
+ .compact .mapPlan.final .planMain{white-space:nowrap}
+ .compact .mapPlan .mapGrade{min-width:0;white-space:normal}
+ .compact .mapPlan .ic{flex:none}
+ .compact  .mapCard .mapHead .mapCost{font-size:11px}
+ .compact .mapDroid .dinfo .mapGrade{white-space:normal}
+}
+@media(max-width:419px){
+ .mapBar .jump{padding:0 9px}
+ .grid .mapCount .meter{display:none}
+ .grid .mapReq .planMain{font-size:13px}
+ .grid .planMain .ic{font-size:14px}
+ .grid .mapHead .upNext{font-size:11px}
+}
+@media(max-width:365px){
+ .mapTitle h1{font-size:17px}
+ .grid .mapHead{gap:7px;padding:0 9px}
+ .grid .mapLevel{font-size:16px}
+ .grid .mapReq .qbtn{min-width:40px}
+ .grid .mapPlan.final .ic{display:none}
+ .grid .mapReq .dname{font-size:14px}
+ .grid .planMain .mapGrade{white-space:normal}
+ .grid .planSub{font-size:12px}
+ .mapBar .jump{min-width:103px}
+ .compact .mapPlan.final .planMain{white-space:normal}
+}
+
+.grid .done .meter,.compact .done .mapCount{display:none}
+.grid .done .mapCount{white-space:nowrap}
+@media(max-width:365px){.grid .done .mapCount{font-size:12px}.grid  .mapCard .mapHead .mapCost .ic{display:none}}
+@media(min-width:1420px),(min-width:700px) and (max-width:1010px){.compact .mapReq .mapPlan{max-width:48%;min-width:0}.compact .mapHead .mapLevel{font-size:12px}.compact .mapHead .mapLevel .ic{width:12px}}
+.grid .done .mapHead .mapCount{font-size:12px}
+
+/* Do not give the grade or chip controls a competing cycle colour. */
+.mapReq .qbtn,.mapDroid,.mapPlan,.mapSwitch button,.routeClose{appearance:none;-webkit-appearance:none}
+.mapReq .mapDroid,.mapReq .mapPlan,.mapSwitch button{font-family:inherit}
+.mapReq .mapDroid{cursor:pointer}
+.mapCard .mapPlan.again .dest{font-variant-numeric:tabular-nums}
+.mapCard .mapPlan .rbWord{font-weight:600}
+.mapReq.have .ownedTick{color:var(--ok)}
+.mapCard .mapPlan.recipe .planMain .ic{color:#d6b1ff}
+.mapCard .mapPlan .sellAfter span{white-space:nowrap}
+.mapCard .mapPlan .dest{white-space:nowrap}
+.mapSwitch,.mapBar .search,.mapBar .jump{min-height:44px}
+@media(max-width:759px){
+  #v-all .mapBar{min-height:108px;height:auto}
+  .mapTitle .hbtn{display:grid}
+  #v-all{--bar:108px}
+  .mapSwitch button:after{inset:-2px 0}
+}
+@media(max-width:365px){
+ .mapTitle .hbtn{display:none}
+ .mapBar .jump{min-width:98px}
+ .hrow .logo{font-size:14px}
+}
+@media(max-width:699px){
+ .compact .mapPlan.final .ic{display:none}
+ .compact .mapPlan.final .sellAfter{margin-left:.2em}
+ .compact .mapPlan{min-height:36px}
+ .compact .mapPlan .planMain{max-width:100%}
+}
+@media(max-height:540px) and (orientation:landscape){#mapTools{position:static}.mapCard{scroll-margin-top:6px}}
 </style>
 </head>
 <body>
 
 <header>
   <div class="hrow">
-    <div class="logo">DROID<span>TYCOON</span></div>
+    <div class="logo"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M10 5a10 10 0 1 0 10 1" fill="none" stroke="currentColor" stroke-width="4"/><path d="M19 0l7 7-11 2z" fill="currentColor"/><circle cx="14" cy="15" r="3" fill="#ffd23f"/></svg>DROID<span>TYCOON</span></div>
     <div class="spacer"></div>
     <div class="hbps" id="hbps"></div>
-    <select class="sel" id="cycleSel"></select>
-    <select class="sel" id="lvlSel" title="Rebirth you are on"></select>
+    <select class="sel" id="cycleSel" aria-label="Cycle"></select>
+    <select class="sel" id="lvlSel" aria-label="Current rebirth" title="Rebirth you are on"></select>
     <button class="sel gear" id="gearBtn" title="Settings" aria-label="Settings"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h9M15.5 6H17M3 14h1.5M8 14h9"/><circle cx="13.7" cy="6" r="2"/><circle cx="6.3" cy="14" r="2"/></svg></button>
   </div>
-  <nav>
-  <button class="on" data-v="all"><i><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h9"/></svg></i>ROADMAP</button>
-  <button data-v="build"><i><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M12.2 3.6 16.4 7.8 14.3 9.9 10.1 5.7z"/><path d="M10.1 5.7 3.6 12.2v4.2h4.2l6.5-6.5"/></svg></i>BUILD</button>
-  <button data-v="sell"><i><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M10.2 2.8H17v6.8l-7.4 7.4a1.4 1.4 0 0 1-2 0l-4.8-4.8a1.4 1.4 0 0 1 0-2z"/><circle cx="13.6" cy="6.4" r="1.15"/></svg></i>SELL</button>
-  <button data-v="fuse"><i><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 4.5h2.2c1.5 0 2.9.8 3.7 2.1l1.2 2c.8 1.3 2.2 2.1 3.7 2.1h2.2"/><path d="M3.5 15.5h2.2c1.5 0 2.9-.8 3.7-2.1l.5-.9"/><path d="M14.2 8.1 16.5 10.7 14.2 13.3"/></svg></i>FUSION</button>
-  <button data-v="index"><i><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="3" width="6" height="6" rx="1.4"/><rect x="11" y="3" width="6" height="6" rx="1.4"/><rect x="3" y="11" width="6" height="6" rx="1.4"/><rect x="11" y="11" width="6" height="6" rx="1.4"/></svg></i>INDEX</button>
+  <nav aria-label="Tracker">
+  <button class="on" data-v="home"><i><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 9l8-7 8 7M4 8v9h4v-6h4v6h4V8"/></svg></i>Home</button>
+  <button data-v="all"><i><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 4l5.5-2 5 2 5.5-2v14l-5.5 2-5-2L2 18zM7.5 2v14M12.5 4v14"/></svg></i>Roadmap</button>
+  <button data-v="build"><i><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M12.2 3.6 16.4 7.8 14.3 9.9 10.1 5.7z"/><path d="M10.1 5.7 3.6 12.2v4.2h4.2l6.5-6.5"/></svg></i>Build</button>
+  <button data-v="sell"><i><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M10.2 2.8H17v6.8l-7.4 7.4a1.4 1.4 0 0 1-2 0l-4.8-4.8a1.4 1.4 0 0 1 0-2z"/><circle cx="13.6" cy="6.4" r="1.15"/></svg></i>Sell</button>
+  <button data-v="fuse"><i><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 4.5h2.2c1.5 0 2.9.8 3.7 2.1l1.2 2c.8 1.3 2.2 2.1 3.7 2.1h2.2"/><path d="M3.5 15.5h2.2c1.5 0 2.9-.8 3.7-2.1l.5-.9"/><path d="M14.2 8.1 16.5 10.7 14.2 13.3"/></svg></i>Fusion</button>
+  <button data-v="index"><i><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="3" width="6" height="6" rx="1.4"/><rect x="11" y="3" width="6" height="6" rx="1.4"/><rect x="3" y="11" width="6" height="6" rx="1.4"/><rect x="11" y="11" width="6" height="6" rx="1.4"/></svg></i>Droidex</button>
 </nav>
 </header>
 
 <div class="wrap">
   <div id="testNotice" class="note hide" role="status"><strong>Test mode</strong> &middot; Changes stay in this tab. Your regular saves are separate.</div>
   <div id="saveWarning" class="note hide" role="alert">Some changes could not be saved on this device. Save a backup in Settings before closing the tracker.</div>
-  <div id="settings" class="hide"></div>
-  <div id="v-all"></div>
+  <div id="v-home"></div>
+  <div id="v-all" class="hide"></div>
   <div id="v-build" class="hide"></div>
   <div id="v-sell" class="hide"></div>
   <div id="v-fuse" class="hide"></div>
@@ -843,6 +1310,7 @@ nav button:hover{color:var(--txt)}
 
 <div class="bpalert" id="bpAlert"></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<dialog id="routeDetail" aria-labelledby="routeTitle"></dialog>
 <dialog id="fusionReview" aria-labelledby="fusionTitle"></dialog>
 <div class="sheetbg" id="sheetBg"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Droid quality"></div>
@@ -912,17 +1380,23 @@ const DCLASS={
   "HAUL-R":"battle","LNG-SHOT":"battle","B2-RP":"battle","CYCLO-GRAV":"battle",
   "OPTI-STRK":"battle","IG":"battle","KX":"battle"};
 const CLS_LABEL={all:"All",worker:"Worker",astromech:"Astromech",battle:"Battle",protocol:"Protocol"};
-const THEME={1:["#ff7a18","#170a02"],2:["#2fe0c0","#04231d"],3:["#ff2d78","#fff"],
-  4:["#8b5cf6","#fff"],5:["#35d94a","#04240b"],6:["#4aa8ff","#041426"]};
-/* cycles whose accent lands too close to --ok for a green marker to read on top of it */
-const HAVE_CLASH={2:1,5:1};
-function applyTheme(){const [a,on]=THEME[cycle]||THEME[1];
-  document.documentElement.style.setProperty("--accent",a);
-  document.documentElement.style.setProperty("--onAccent",on);
-  const clash=HAVE_CLASH[cycle];
-  document.documentElement.style.setProperty("--have",clash?"#ffffff":"var(--ok)");
-  document.documentElement.style.setProperty("--haveBg",clash?"#16402b":"#0c1c15");
-  const m=document.querySelector('meta[name="theme-color"]'); if(m)m.setAttribute("content","#0b0b12");}
+/* Accent, completed header and body, next body and future header.
+   Keep the same grade colours across all cycles. */
+const THEME={
+  1:["#ff912e","#70452b","#30241f","#462a1a","#36281e"],
+  2:["#24daf7","#155365","#102c35","#0b3849","#12313e"],
+  3:["#ff639c","#69344e","#30202b","#432039","#362335"],
+  4:["#b08aff","#493e70","#25223b","#30234c","#2a2543"],
+  5:["#57df65","#295934","#162d21","#153c25","#193426"],
+  6:["#60b6ff","#244e73","#14293b","#14375d","#1a3047"]
+};
+function applyTheme(){
+  const palette=THEME[cycle]||THEME[1];
+  const style=document.documentElement.style;
+  ["accent","pastHead","pastBg","focusBg","futureHead"].forEach((key,i)=>style.setProperty("--"+key,palette[i]));
+  const meta=document.querySelector('meta[name="theme-color"]');
+  if(meta)meta.setAttribute("content",palette[4]);
+}
 
 /* ---- DATA: cycle 1 transcribed from the in-game rebirth chart ---- */
 const DATA={"1":{"rebirths":[{"level":1,"cost":"10K","reqs":[["CB","default","common",null],["PIT","default","common",null],["DRK-1 PROBE","default","common",null]]},{"level":2,"cost":"150K","reqs":[["BDX EXPLORER","default","rare",36],["2BB","default","rare",36],["BAL-CORE","default","rare",null]]},{"level":3,"cost":"975K","reqs":[["A-LT","default","rare",6],["B-U4D","default","rare",5],["R9","gold","rare",5]]},{"level":4,"cost":"2.95M","reqs":[["ARG","gold","rare",6],["B1 SECURITY","gold","rare",7],["GROUNDMECH","default","epic",6]]},{"level":5,"cost":"5.35M","reqs":[["B-U4D","gold","rare",7],["HOV-R","gold","rare",8],["R9","diamond","rare",null]]},{"level":6,"cost":"9.85M","reqs":[["A-LT","diamond","rare",36],["ARG","diamond","rare",null],["GROUNDMECH","gold","epic",9]]},{"level":7,"cost":"14.5M","reqs":[["B-U4D","diamond","rare",null],["B1 SECURITY","diamond","rare",null],["BB","gold","epic",21]]},{"level":8,"cost":"36M","reqs":[["HOV-R","diamond","rare",null],["LO","gold","epic",10],["UTIL-TEC","gold","epic",48]]},{"level":9,"cost":"89M","reqs":[["TRAK-R","gold","epic",49],["R6","gold","epic",38],["GROUNDMECH","rainbow","epic",21]]},{"level":10,"cost":"220M","reqs":[["STRIKE-ORB","gold","epic",47],["HAUL-R","rainbow","epic",45],["LO","rainbow","epic",null]]},{"level":11,"cost":"550M","reqs":[["AMP WALKER","rainbow","epic",22],["B1 HEAVY","rainbow","epic",22],["BB9","default","legendary",15]]},{"level":12,"cost":"1.36B","reqs":[["PROTO-ROLLER","gold","legendary",16],["MECHA-DROID","default","legendary",14],["MONO-WLKR","default","legendary",14]]},{"level":13,"cost":"3.4B","reqs":[["R7","default","legendary",15],["CYCLO-GRAV","default","legendary",17],["B2-RP","default","legendary",15]]},{"level":14,"cost":"8.45B","reqs":[["OPTI-STRK","default","legendary",16],["MONO-WLKR","gold","legendary",16],["MECHA-DROID","gold","legendary",17]]},{"level":15,"cost":"21B","reqs":[["B2-RP","gold","legendary",17],["BB9","gold","legendary",18],["R7","gold","legendary",18]]},{"level":16,"cost":"52B","reqs":[["OPTI-STRK","gold","legendary",20],["MONO-WLKR","diamond","legendary",18],["PROTO-ROLLER","diamond","legendary",19]]},{"level":17,"cost":"130B","reqs":[["B2-RP","diamond","legendary",19],["CYCLO-GRAV","diamond","legendary",19],["MECHA-DROID","diamond","legendary",20]]},{"level":18,"cost":"325B","reqs":[["BB9","diamond","legendary",24],["R7","diamond","legendary",20],["MONO-WLKR","rainbow","legendary",23]]},{"level":19,"cost":"810B","reqs":[["B2-RP","rainbow","legendary",25],["CYCLO-GRAV","rainbow","legendary",24],["PROTO-ROLLER","rainbow","legendary",22]]},{"level":20,"cost":"2T","reqs":[["R7","rainbow","legendary",23],["OPTI-STRK","rainbow","legendary",23],["MECHA-DROID","rainbow","legendary",29]]},{"level":21,"cost":"3T","reqs":[["BB","beskar","epic",34],["ORB-WALKER","beskar","epic",32],["GROUNDMECH","beskar","epic",34]]},{"level":22,"cost":"4.5T","reqs":[["AMP WALKER","beskar","epic",null],["B1 HEAVY","beskar","epic",33],["PROTO-ROLLER","beskar","legendary",28]]},{"level":23,"cost":"6T","reqs":[["OPTI-STRK","beskar","legendary",null],["MONO-WLKR","beskar","legendary",29],["R7","beskar","legendary",39]]},{"level":24,"cost":"9T","reqs":[["BB9","beskar","legendary",35],["CYCLO-GRAV","beskar","legendary",33],["MO-TRAK","default","mythic",28]]},{"level":25,"cost":"13.5T","reqs":[["B2-RP","beskar","legendary",30],["IG","default","mythic",29],["DRFT-R","gold","mythic",28]]},{"level":26,"cost":"21T","reqs":[["CYCLENS","gold","mythic",30],["LOADLIFTER","diamond","mythic",30],["RIC-1200","rainbow","mythic",50]]},{"level":27,"cost":"32T","reqs":[["KX","diamond","mythic",31],["TRI-TEK","rainbow","mythic",47],["SNOW MOUSE","beskar","mythic",35]]},{"level":28,"cost":"45T","reqs":[["PROTO-ROLLER","galactic","legendary",31],["MO-TRAK","rainbow","mythic",null],["DRFT-R","beskar","mythic",33]]},{"level":29,"cost":"68T","reqs":[["MONO-WLKR","galactic","legendary",null],["MECHA-DROID","galactic","legendary",null],["IG","beskar","mythic",35]]},{"level":30,"cost":"100T","reqs":[["B2-RP","galactic","legendary",null],["CYCLENS","beskar","mythic",34],["LOADLIFTER","galactic","mythic",null]]},{"level":31,"cost":"150T","reqs":[["SEN-TRI","stellar","epic",41],["PROTO-ROLLER","beskar","legendary",39],["KX","beskar","mythic",null]]},{"level":32,"cost":"230T","reqs":[["ORB-WALKER","galactic","epic",null],["OPTI-POD","galactic","epic",null],["RIC","beskar","mythic",null]]},{"level":33,"cost":"345T","reqs":[["B1 HEAVY","stellar","epic",37],["CYCLO-GRAV","galactic","legendary",null],["DRFT-R","galactic","mythic",40]]},{"level":34,"cost":"520T","reqs":[["GROUNDMECH","stellar","epic",37],["BB","stellar","epic",37],["CYCLENS","galactic","mythic",40]]},{"level":35,"cost":"778T","reqs":[["BB9","stellar","legendary",38],["IG","stellar","mythic",39],["SNOW MOUSE","stellar","mythic",40]]},{"level":36,"cost":"1.2Q","reqs":[["BDX EXPLORER","kyber","rare",null],["2BB","kyber","rare",null],["A-LT","kyber","rare",null]]},{"level":37,"cost":"2.5Q","reqs":[["B1 HEAVY","kyber","epic",null],["GROUNDMECH","kyber","epic",null],["BB","kyber","epic",null]]},{"level":38,"cost":"4.5Q","reqs":[["R2","kyber","epic",null],["R6","kyber","epic",null],["BB9","kyber","legendary",null]]},{"level":39,"cost":"8Q","reqs":[["R7","kyber","legendary",null],["PROTO-ROLLER","kyber","legendary",null],["IG","kyber","mythic",null]]},{"level":40,"cost":"15Q","reqs":[["SNOW MOUSE","kyber","mythic",null],["DRFT-R","kyber","mythic",null],["CYCLENS","kyber","mythic",null]]},{"level":41,"cost":"25Q","reqs":[["SEN-TRI","galactic","epic",48],["SKM-MR","stellar","mythic",null],["TDA","kyber","mythic",null]]},{"level":42,"cost":"42Q","reqs":[["HV-EE","stellar","legendary",null],["PLNK","kyber","legendary",null],["LNG-SHOT","kyber","epic",null]]},{"level":43,"cost":"70Q","reqs":[["ARM-CORE","stellar","epic",null],["GUNRUNNER","kyber","epic",null],["ECG","kblue","mythic",null]]},{"level":44,"cost":"115Q","reqs":[["FUS-3","kyber","legendary",null],["EGL","kblue","epic",null],["LEP","kblue","mythic",null]]},{"level":45,"cost":"190Q","reqs":[["SRV-O","stellar","mythic",null],["B2 HEAVY","kblue","epic",null],["HAUL-R","kpurple","epic",null]]},{"level":46,"cost":"310Q","reqs":[["RO-TOR","kyber","legendary",null],["PZ","kblue","legendary",null],["MPH","kpurple","epic",null]]},{"level":47,"cost":"500Q","reqs":[["BI-BIT","kblue","epic",null],["TRI-TEK","kpurple","mythic",null],["STRIKE-ORB","kpurple","epic",null]]},{"level":48,"cost":"800Q","reqs":[["STRD-3","kblue","epic",null],["UTIL-TEC","kpurple","epic",null],["SEN-TRI","kyellow","epic",null]]},{"level":49,"cost":"1.3Qi","reqs":[["OPT-AR","kpurple","epic",null],["B2 SUPER","kpurple","epic",null],["TRAK-R","kyellow","epic",null]]},{"level":50,"cost":"2.1Qi","reqs":[["N-UL","kpurple","epic",null],["RIC-1200","kyellow","mythic",null],["JO9-4MN","kyellow","legendary",null]]}]},"2":{"rebirths":[{"level":1,"cost":"10K","reqs":[["ID10","default","common",null],["MOUSE","default","common",null],["GONK","default","common",null]]},{"level":2,"cost":"150K","reqs":[["ROLL-R","default","rare",7],["SENATE HOVERCAM","default","rare",null],["NAV-EX","default","rare",5]]},{"level":3,"cost":"975K","reqs":[["R4","default","rare",5],["VECT-ARM","default","rare",5],["BDX EXPLORER","gold","rare",7]]},{"level":4,"cost":"2.95M","reqs":[["2BB","gold","rare",6],["BAL-CORE","gold","rare",6],["ORB-WALKER","default","epic",12]]},{"level":5,"cost":"5.35M","reqs":[["R4","gold","rare",8],["VECT-ARM","gold","rare",10],["NAV-EX","gold","rare",9]]},{"level":6,"cost":"9.85M","reqs":[["GUNRUNNER","default","epic",8],["2BB","diamond","rare",null],["BAL-CORE","diamond","rare",11]]},{"level":7,"cost":"14.5M","reqs":[["ROLL-R","diamond","rare",null],["BDX EXPLORER","diamond","rare",null],["R2","gold","epic",10]]},{"level":8,"cost":"36M","reqs":[["R4","diamond","rare",36],["B2 SUPER","gold","epic",10],["GUNRUNNER","gold","epic",32]]},{"level":9,"cost":"89M","reqs":[["NAV-EX","rainbow","rare",null],["STRIKE-ORB","gold","epic",11],["AMP WALKER","gold","epic",16]]},{"level":10,"cost":"220M","reqs":[["VECT-ARM","rainbow","rare",null],["R2","diamond","epic",12],["B2 SUPER","diamond","epic",13]]},{"level":11,"cost":"550M","reqs":[["BAL-CORE","rainbow","rare",null],["STRIKE-ORB","diamond","epic",15],["B2 HEAVY","diamond","epic",14]]},{"level":12,"cost":"1.36B","reqs":[["ORB-WALKER","rainbow","epic",37],["R2","rainbow","epic",33],["BB9","default","legendary",15]]},{"level":13,"cost":"3.4B","reqs":[["B2 SUPER","rainbow","epic",31],["MECHA-DROID","default","legendary",16],["PROTO-ROLLER","default","legendary",15]]},{"level":14,"cost":"8.45B","reqs":[["B2 HEAVY","rainbow","epic",38],["B2-RP","default","legendary",16],["R7","gold","legendary",17]]},{"level":15,"cost":"21B","reqs":[["STRIKE-ORB","rainbow","epic",22],["BB9","gold","legendary",18],["PROTO-ROLLER","gold","legendary",18]]},{"level":16,"cost":"52B","reqs":[["AMP WALKER","rainbow","epic",null],["MECHA-DROID","gold","legendary",19],["B2-RP","diamond","legendary",19]]},{"level":17,"cost":"130B","reqs":[["OPTI-POD","rainbow","epic",49],["MONO-WLKR","gold","legendary",20],["R7","diamond","legendary",19]]},{"level":18,"cost":"325B","reqs":[["UTIL-TEC","rainbow","epic",50],["BB9","diamond","legendary",23],["PROTO-ROLLER","diamond","legendary",22]]},{"level":19,"cost":"810B","reqs":[["MECHA-DROID","diamond","legendary",28],["R7","rainbow","legendary",29],["B2-RP","rainbow","legendary",23]]},{"level":20,"cost":"2T","reqs":[["MONO-WLKR","rainbow","legendary",25],["OPTI-STRK","rainbow","legendary",24],["CYCLO-GRAV","rainbow","legendary",23]]},{"level":21,"cost":"3T","reqs":[["LO","beskar","epic",34],["R6","beskar","epic",34],["HAUL-R","beskar","epic",46]]},{"level":22,"cost":"4.5T","reqs":[["SEN-TRI","beskar","epic",44],["STRIKE-ORB","beskar","epic",null],["PROTO-ROLLER","beskar","legendary",null]]},{"level":23,"cost":"6T","reqs":[["BB9","beskar","legendary",null],["CYCLO-GRAV","beskar","legendary",29],["B2-RP","beskar","legendary",24]]},{"level":24,"cost":"9T","reqs":[["OPTI-STRK","beskar","legendary",30],["B2-RP","beskar","legendary",31],["SNOW MOUSE","default","mythic",28]]},{"level":25,"cost":"13.5T","reqs":[["MONO-WLKR","beskar","legendary",null],["TRI-TEK","gold","mythic",28],["RIC-1200","default","mythic",47]]},{"level":26,"cost":"21T","reqs":[["KX","gold","mythic",30],["DRFT-R","diamond","mythic",30],["IG","rainbow","mythic",48]]},{"level":27,"cost":"32T","reqs":[["LEP","diamond","mythic",32],["LOADLIFTER","rainbow","mythic",31],["MO-TRAK","beskar","mythic",47]]},{"level":28,"cost":"45T","reqs":[["MECHA-DROID","galactic","legendary",39],["SNOW MOUSE","rainbow","mythic",null],["TRI-TEK","beskar","mythic",null]]},{"level":29,"cost":"68T","reqs":[["CYCLO-GRAV","galactic","legendary",39],["R7","galactic","legendary",35],["RIC","beskar","mythic",34]]},{"level":30,"cost":"100T","reqs":[["OPTI-STRK","galactic","legendary",33],["KX","beskar","mythic",33],["DRFT-R","galactic","mythic",35]]},{"level":31,"cost":"150T","reqs":[["B2 SUPER","stellar","epic",38],["B2-RP","beskar","legendary",38],["LOADLIFTER","beskar","mythic",40]]},{"level":32,"cost":"230T","reqs":[["GUNRUNNER","galactic","epic",null],["B1 HEAVY","galactic","epic",49],["LEP","beskar","mythic",40]]},{"level":33,"cost":"345T","reqs":[["R2","stellar","epic",null],["OPTI-STRK","galactic","legendary",null],["KX","galactic","mythic",39]]},{"level":34,"cost":"520T","reqs":[["R6","stellar","epic",null],["LO","stellar","epic",37],["RIC","galactic","mythic",40]]},{"level":35,"cost":"778T","reqs":[["R7","stellar","legendary",null],["DRFT-R","stellar","mythic",null],["CYCLENS","stellar","mythic",45]]},{"level":36,"cost":"1.2Q","reqs":[["B1 SECURITY","kyber","rare",null],["R4","kyber","rare",null],["R9","kyber","rare",null]]},{"level":37,"cost":"2.5Q","reqs":[["LO","kyber","epic",null],["TRAK-R","kyber","epic",null],["ORB-WALKER","kyber","epic",null]]},{"level":38,"cost":"4.5Q","reqs":[["B2 SUPER","kyber","epic",null],["B2 HEAVY","kyber","epic",null],["B2-RP","kyber","legendary",null]]},{"level":39,"cost":"8Q","reqs":[["MECHA-DROID","kyber","legendary",null],["CYCLO-GRAV","kyber","legendary",null],["KX","kyber","mythic",null]]},{"level":40,"cost":"15Q","reqs":[["RIC","kyber","mythic",null],["LOADLIFTER","kyber","mythic",null],["LEP","kyber","mythic",null]]},{"level":41,"cost":"25Q","reqs":[["X-ONK","galactic","mythic",null],["LNG-SHOT","stellar","epic",43],["LOM","kyber","epic",null]]},{"level":42,"cost":"42Q","reqs":[["QIK-BIT","stellar","legendary",null],["JO9-4MN","kyber","legendary",null],["EGL","kyber","epic",null]]},{"level":43,"cost":"70Q","reqs":[["OPT-AR","stellar","epic",null],["BB","kyber","epic",null],["LNG-SHOT","kblue","epic",null]]},{"level":44,"cost":"115Q","reqs":[["BI-BIT","kyber","epic",null],["SEN-TRI","kblue","epic",null],["KT","kblue","epic",null]]},{"level":45,"cost":"190Q","reqs":[["LOW-MO","stellar","mythic",null],["PLNK","kblue","legendary",null],["CYCLENS","kpurple","mythic",null]]},{"level":46,"cost":"310Q","reqs":[["KL-NK","kyber","mythic",null],["HAUL-R","kblue","epic",null],["ECG","kpurple","mythic",null]]},{"level":47,"cost":"500Q","reqs":[["N-UL","kblue","epic",null],["MO-TRAK","kpurple","mythic",null],["RIC-1200","kpurple","mythic",null]]},{"level":48,"cost":"800Q","reqs":[["AX-L","kblue","mythic",null],["GROUNDMECH","kpurple","epic",null],["IG","kyellow","mythic",null]]},{"level":49,"cost":"1.3Qi","reqs":[["STRD-3","kpurple","epic",null],["OPTI-POD","kpurple","epic",null],["B1 HEAVY","kyellow","epic",null]]},{"level":50,"cost":"2.1Qi","reqs":[["RO-TOR","kpurple","legendary",null],["UTIL-TEC","kyellow","epic",null],["MPH","kyellow","epic",null]]}]},"3":{"rebirths":[{"level":1,"cost":"10K","reqs":[["MOUSE","default","common",null],["PIT","default","common",null],["GONK","default","common",null]]},{"level":2,"cost":"150K","reqs":[["R3","default","common",5],["2BB","default","rare",5],["SENATE HOVERCAM","default","rare",5]]},{"level":3,"cost":"975K","reqs":[["R8","default","common",7],["R5","default","common",6],["R4","default","rare",6]]},{"level":4,"cost":"2.95M","reqs":[["B1 BATTLE","gold","common",7],["R9","gold","rare",7],["B1 SECURITY","gold","rare",8]]},{"level":5,"cost":"5.35M","reqs":[["R3","gold","common",8],["2BB","gold","rare",8],["SENATE HOVERCAM","gold","rare",10]]},{"level":6,"cost":"9.85M","reqs":[["R5","diamond","common",9],["R4","diamond","rare",9],["BDX EXPLORER","diamond","rare",9]]},{"level":7,"cost":"14.5M","reqs":[["R8","diamond","common",null],["B1 BATTLE","diamond","common",null],["R9","diamond","rare",null]]},{"level":8,"cost":"36M","reqs":[["R3","rainbow","common",null],["2BB","rainbow","rare",null],["B1 SECURITY","rainbow","rare",null]]},{"level":9,"cost":"89M","reqs":[["R5","rainbow","common",null],["R4","rainbow","rare",null],["BDX EXPLORER","rainbow","rare",null]]},{"level":10,"cost":"220M","reqs":[["SENATE HOVERCAM","rainbow","rare",36],["GROUNDMECH","default","epic",12],["TRAK-R","default","epic",12]]},{"level":11,"cost":"550M","reqs":[["B2 HEAVY","default","epic",14],["B2 SUPER","default","epic",13],["UTIL-TEC","default","epic",18]]},{"level":12,"cost":"1.36B","reqs":[["BAL-CORE","rainbow","rare",null],["GROUNDMECH","gold","epic",32],["TRAK-R","gold","epic",33]]},{"level":13,"cost":"3.4B","reqs":[["B2 SUPER","rainbow","epic",21],["MECHA-DROID","default","legendary",16],["PROTO-ROLLER","default","legendary",15]]},{"level":14,"cost":"8.45B","reqs":[["B2 HEAVY","rainbow","epic",31],["B2-RP","default","legendary",16],["R7","gold","legendary",17]]},{"level":15,"cost":"21B","reqs":[["STRIKE-ORB","rainbow","epic",37],["BB9","gold","legendary",18],["PROTO-ROLLER","gold","legendary",18]]},{"level":16,"cost":"52B","reqs":[["AMP WALKER","rainbow","epic",37],["MECHA-DROID","gold","legendary",19],["B2-RP","diamond","legendary",19]]},{"level":17,"cost":"130B","reqs":[["OPTI-POD","rainbow","epic",21],["MONO-WLKR","gold","legendary",20],["R7","diamond","legendary",19]]},{"level":18,"cost":"325B","reqs":[["UTIL-TEC","rainbow","epic",37],["BB9","diamond","legendary",24],["PROTO-ROLLER","diamond","legendary",25]]},{"level":19,"cost":"810B","reqs":[["MECHA-DROID","diamond","legendary",23],["R7","rainbow","legendary",30],["B2-RP","rainbow","legendary",22]]},{"level":20,"cost":"2T","reqs":[["MONO-WLKR","rainbow","legendary",23],["OPTI-STRK","rainbow","legendary",29],["CYCLO-GRAV","rainbow","legendary",23]]},{"level":21,"cost":"3T","reqs":[["B2 SUPER","beskar","epic",34],["OPTI-POD","beskar","epic",44],["R2","beskar","epic",46]]},{"level":22,"cost":"4.5T","reqs":[["GUNRUNNER","beskar","epic",45],["LNG-SHOT","beskar","epic",38],["B2-RP","beskar","legendary",24]]},{"level":23,"cost":"6T","reqs":[["MONO-WLKR","beskar","legendary",33],["CYCLO-GRAV","beskar","legendary",null],["MECHA-DROID","beskar","legendary",29]]},{"level":24,"cost":"9T","reqs":[["BB9","beskar","legendary",28],["B2-RP","beskar","legendary",null],["RIC","default","mythic",28]]},{"level":25,"cost":"13.5T","reqs":[["PROTO-ROLLER","beskar","legendary",35],["LOADLIFTER","default","mythic",33],["MO-TRAK","gold","mythic",28]]},{"level":26,"cost":"21T","reqs":[["LEP","gold","mythic",30],["TRI-TEK","diamond","mythic",40],["SNOW MOUSE","rainbow","mythic",47]]},{"level":27,"cost":"32T","reqs":[["RIC-1200","diamond","mythic",31],["IG","rainbow","mythic",29],["DRFT-R","beskar","mythic",30]]},{"level":28,"cost":"45T","reqs":[["BB9","galactic","legendary",39],["RIC","rainbow","mythic",35],["MO-TRAK","beskar","mythic",32]]},{"level":29,"cost":"68T","reqs":[["MECHA-DROID","galactic","legendary",31],["OPTI-STRK","galactic","legendary",38],["IG","beskar","mythic",40]]},{"level":30,"cost":"100T","reqs":[["R7","galactic","legendary",null],["LEP","beskar","mythic",34],["DRFT-R","galactic","mythic",null]]},{"level":31,"cost":"150T","reqs":[["B2 HEAVY","stellar","epic",null],["MECHA-DROID","beskar","legendary",null],["RIC-1200","beskar","mythic",39]]},{"level":32,"cost":"230T","reqs":[["GROUNDMECH","galactic","epic",null],["BB","galactic","epic",50],["MO-TRAK","beskar","mythic",40]]},{"level":33,"cost":"345T","reqs":[["TRAK-R","stellar","epic",null],["MONO-WLKR","galactic","legendary",39],["LOADLIFTER","galactic","mythic",null]]},{"level":34,"cost":"520T","reqs":[["ORB-WALKER","stellar","epic",49],["B2 SUPER","stellar","epic",null],["LEP","galactic","mythic",null]]},{"level":35,"cost":"778T","reqs":[["PROTO-ROLLER","stellar","legendary",null],["KX","stellar","mythic",50],["RIC","stellar","mythic",null]]},{"level":36,"cost":"1.2Q","reqs":[["ARG","kyber","rare",null],["SENATE HOVERCAM","kyber","rare",null],["B-U4D","kyber","rare",null]]},{"level":37,"cost":"2.5Q","reqs":[["STRIKE-ORB","kyber","epic",null],["AMP WALKER","kyber","epic",null],["UTIL-TEC","kyber","epic",null]]},{"level":38,"cost":"4.5Q","reqs":[["HAUL-R","kyber","epic",null],["LNG-SHOT","kyber","epic",null],["OPTI-STRK","kyber","legendary",null]]},{"level":39,"cost":"8Q","reqs":[["MONO-WLKR","kyber","legendary",null],["BB9","kyber","legendary",null],["RIC-1200","kyber","mythic",null]]},{"level":40,"cost":"15Q","reqs":[["MO-TRAK","kyber","mythic",null],["TRI-TEK","kyber","mythic",null],["IG","kyber","mythic",null]]},{"level":41,"cost":"25Q","reqs":[["AXI-POD","galactic","mythic",null],["SEN-TRI","stellar","epic",null],["TDA","kyber","mythic",null]]},{"level":42,"cost":"42Q","reqs":[["STRD-3","stellar","epic",null],["R6","kyber","epic",null],["LO","kyber","epic",null]]},{"level":43,"cost":"70Q","reqs":[["SCRP-R","stellar","epic",null],["B1 HEAVY","kyber","epic",null],["JO9-4MN","kblue","legendary",null]]},{"level":44,"cost":"115Q","reqs":[["SRV-O","kyber","mythic",null],["MPH","kblue","epic",null],["OPTI-POD","kblue","epic",null]]},{"level":45,"cost":"190Q","reqs":[["FUS-3","stellar","legendary",null],["EGL","kblue","epic",null],["GUNRUNNER","kpurple","epic",null]]},{"level":46,"cost":"310Q","reqs":[["ORB-XL","kyber","legendary",null],["KT","kblue","epic",null],["R2","kpurple","epic",null]]},{"level":47,"cost":"500Q","reqs":[["RIV-3T","kblue","mythic",null],["SNOW MOUSE","kpurple","mythic",null],["CYCLENS","kpurple","mythic",null]]},{"level":48,"cost":"800Q","reqs":[["MO-TRO","kblue","mythic",null],["PLNK","kpurple","legendary",null],["PZ","kyellow","legendary",null]]},{"level":49,"cost":"1.3Qi","reqs":[["LOW-MO","kpurple","mythic",null],["ORB-WALKER","kpurple","epic",null],["ECG","kyellow","mythic",null]]},{"level":50,"cost":"2.1Qi","reqs":[["HV-EE","kpurple","legendary",null],["KX","kyellow","mythic",null],["BB","kyellow","epic",null]]}]},"4":{"rebirths":[{"level":1,"cost":"10K","reqs":[["ID10","default","common",null],["PIT","default","common",null],["DRK-1 PROBE","default","common",null]]},{"level":2,"cost":"150K","reqs":[["R3","default","common",5],["2BB","default","rare",5],["SENATE HOVERCAM","default","rare",5]]},{"level":3,"cost":"975K","reqs":[["R5","gold","common",6],["R8","gold","common",7],["R4","default","rare",6]]},{"level":4,"cost":"2.95M","reqs":[["B1 BATTLE","gold","common",7],["R9","gold","rare",7],["B1 SECURITY","gold","rare",8]]},{"level":5,"cost":"5.35M","reqs":[["R3","gold","common",8],["2BB","gold","rare",8],["SENATE HOVERCAM","gold","rare",10]]},{"level":6,"cost":"9.85M","reqs":[["R5","diamond","common",9],["R4","diamond","rare",9],["BDX EXPLORER","diamond","rare",9]]},{"level":7,"cost":"14.5M","reqs":[["R8","diamond","common",null],["B1 BATTLE","diamond","common",null],["R9","diamond","rare",null]]},{"level":8,"cost":"36M","reqs":[["R3","rainbow","common",null],["B1 SECURITY","rainbow","rare",null],["2BB","rainbow","rare",null]]},{"level":9,"cost":"89M","reqs":[["R5","rainbow","common",null],["R4","rainbow","rare",null],["BDX EXPLORER","rainbow","rare",null]]},{"level":10,"cost":"220M","reqs":[["SENATE HOVERCAM","rainbow","rare",null],["GROUNDMECH","default","epic",12],["TRAK-R","default","epic",12]]},{"level":11,"cost":"550M","reqs":[["B2 HEAVY","default","epic",15],["B2 SUPER","default","epic",13],["UTIL-TEC","default","epic",16]]},{"level":12,"cost":"1.36B","reqs":[["BAL-CORE","rainbow","rare",14],["GROUNDMECH","gold","epic",14],["TRAK-R","gold","epic",14]]},{"level":13,"cost":"3.4B","reqs":[["B2 SUPER","rainbow","epic",15],["MECHA-DROID","default","legendary",17],["PROTO-ROLLER","default","legendary",24]]},{"level":14,"cost":"8.45B","reqs":[["BAL-CORE","diamond","rare",36],["GROUNDMECH","diamond","epic",21],["TRAK-R","rainbow","epic",31]]},{"level":15,"cost":"21B","reqs":[["B2 HEAVY","diamond","epic",33],["B2 SUPER","rainbow","epic",22],["B2-RP","default","legendary",18]]},{"level":16,"cost":"52B","reqs":[["UTIL-TEC","rainbow","epic",42],["BB9","default","legendary",18],["R7","gold","legendary",18]]},{"level":17,"cost":"130B","reqs":[["OPTI-STRK","default","legendary",20],["CYCLO-GRAV","gold","legendary",20],["MECHA-DROID","gold","legendary",19]]},{"level":18,"cost":"325B","reqs":[["B2-RP","gold","legendary",19],["BB9","gold","legendary",29],["R7","diamond","legendary",19]]},{"level":19,"cost":"810B","reqs":[["MECHA-DROID","diamond","legendary",24],["R7","rainbow","legendary",29],["B2-RP","rainbow","legendary",23]]},{"level":20,"cost":"2T","reqs":[["MONO-WLKR","rainbow","legendary",23],["OPTI-STRK","rainbow","legendary",25],["CYCLO-GRAV","rainbow","legendary",23]]},{"level":21,"cost":"3T","reqs":[["AMP WALKER","beskar","epic",34],["GROUNDMECH","beskar","epic",38],["HAUL-R","beskar","epic",49]]},{"level":22,"cost":"4.5T","reqs":[["GUNRUNNER","beskar","epic",37],["STRIKE-ORB","beskar","epic",34],["B2 SUPER","beskar","epic",null]]},{"level":23,"cost":"6T","reqs":[["MONO-WLKR","beskar","legendary",30],["CYCLO-GRAV","beskar","legendary",31],["B2-RP","beskar","legendary",35]]},{"level":24,"cost":"9T","reqs":[["MECHA-DROID","beskar","legendary",null],["PROTO-ROLLER","beskar","legendary",39],["MO-TRAK","default","mythic",26]]},{"level":25,"cost":"13.5T","reqs":[["OPTI-STRK","beskar","legendary",28],["TRI-TEK","default","mythic",29],["DRFT-R","gold","mythic",40]]},{"level":26,"cost":"21T","reqs":[["CYCLENS","gold","mythic",30],["LEP","diamond","mythic",35],["MO-TRAK","rainbow","mythic",34]]},{"level":27,"cost":"32T","reqs":[["RIC-1200","diamond","mythic",33],["SNOW MOUSE","rainbow","mythic",39],["LOADLIFTER","beskar","mythic",35]]},{"level":28,"cost":"45T","reqs":[["OPTI-STRK","galactic","legendary",null],["IG","rainbow","mythic",30],["KX","beskar","mythic",40]]},{"level":29,"cost":"68T","reqs":[["BB9","galactic","legendary",33],["R7","galactic","legendary",38],["TRI-TEK","beskar","mythic",31]]},{"level":30,"cost":"100T","reqs":[["MONO-WLKR","galactic","legendary",null],["CYCLENS","beskar","mythic",40],["IG","galactic","mythic",32]]},{"level":31,"cost":"150T","reqs":[["TRAK-R","stellar","epic",null],["CYCLO-GRAV","beskar","legendary",null],["TRI-TEK","beskar","mythic",null]]},{"level":32,"cost":"230T","reqs":[["R2","galactic","epic",48],["R6","galactic","epic",46],["IG","beskar","mythic",null]]},{"level":33,"cost":"345T","reqs":[["B2 HEAVY","stellar","epic",null],["BB9","galactic","legendary",null],["RIC-1200","galactic","mythic",null]]},{"level":34,"cost":"520T","reqs":[["STRIKE-ORB","stellar","epic",50],["AMP WALKER","stellar","epic",46],["MO-TRAK","galactic","mythic",null]]},{"level":35,"cost":"778T","reqs":[["B2-RP","stellar","legendary",39],["LOADLIFTER","stellar","mythic",50],["LEP","stellar","mythic",null]]},{"level":36,"cost":"1.2Q","reqs":[["NAV-EX","kyber","rare",null],["BAL-CORE","kyber","rare",null],["VECT-ARM","kyber","rare",null]]},{"level":37,"cost":"2.5Q","reqs":[["SEN-TRI","kyber","epic",null],["OPTI-POD","kyber","epic",null],["GUNRUNNER","kyber","epic",null]]},{"level":38,"cost":"4.5Q","reqs":[["B1 HEAVY","kyber","epic",null],["GROUNDMECH","kyber","epic",null],["R7","kyber","legendary",null]]},{"level":39,"cost":"8Q","reqs":[["PROTO-ROLLER","kyber","legendary",null],["B2-RP","kyber","legendary",null],["SNOW MOUSE","kyber","mythic",null]]},{"level":40,"cost":"15Q","reqs":[["DRFT-R","kyber","mythic",null],["CYCLENS","kyber","mythic",null],["KX","kyber","mythic",null]]},{"level":41,"cost":"25Q","reqs":[["LUG-G","galactic","mythic",null],["PZ","stellar","legendary",null],["LNG-SHOT","kyber","epic",null]]},{"level":42,"cost":"42Q","reqs":[["ORB-XL","stellar","legendary",null],["ORB-WALKER","kyber","epic",null],["UTIL-TEC","kyber","epic",null]]},{"level":43,"cost":"70Q","reqs":[["TOR-Q","stellar","legendary",null],["RIC","kyber","mythic",null],["PLNK","kblue","legendary",null]]},{"level":44,"cost":"115Q","reqs":[["SCRP-R","kyber","epic",null],["ECG","kblue","mythic",null],["LO","kblue","epic",null]]},{"level":45,"cost":"190Q","reqs":[["AXI-POD","stellar","mythic",null],["BB","kblue","epic",null],["JO9-4MN","kpurple","legendary",null]]},{"level":46,"cost":"310Q","reqs":[["MO-TRO","kyber","mythic",null],["R6","kblue","epic",null],["AMP WALKER","kpurple","epic",null]]},{"level":47,"cost":"500Q","reqs":[["X-ONK","kblue","mythic",null],["EGL","kpurple","epic",null],["MPH","kpurple","epic",null]]},{"level":48,"cost":"800Q","reqs":[["BI-BIT","kblue","epic",null],["R2","kpurple","epic",null],["KT","kyellow","epic",null]]},{"level":49,"cost":"1.3Qi","reqs":[["SRV-O","kpurple","mythic",null],["TDA","kpurple","mythic",null],["HAUL-R","kyellow","epic",null]]},{"level":50,"cost":"2.1Qi","reqs":[["SKM-MR","kpurple","mythic",null],["LOADLIFTER","kyellow","mythic",null],["STRIKE-ORB","kyellow","epic",null]]}]},"5":{"rebirths":[{"level":1,"cost":"10K","reqs":[["ID10","default","common",null],["MOUSE","default","common",36],["GONK","default","common",null]]},{"level":2,"cost":"150K","reqs":[["IMPERIAL PROBE","gold","common",10],["2BB","default","rare",6],["ROLL-R","default","rare",7]]},{"level":3,"cost":"975K","reqs":[["R4","default","rare",5],["VECT-ARM","default","rare",null],["BDX EXPLORER","gold","rare",6]]},{"level":4,"cost":"2.95M","reqs":[["B1 BATTLE","gold","common",8],["R9","gold","rare",null],["B1 SECURITY","gold","rare",null]]},{"level":5,"cost":"5.35M","reqs":[["R3","gold","common",null],["BAL-CORE","gold","rare",12],["R4","gold","rare",null]]},{"level":6,"cost":"9.85M","reqs":[["2BB","diamond","rare",null],["BDX EXPLORER","diamond","rare",null],["GUNRUNNER","default","epic",22]]},{"level":7,"cost":"14.5M","reqs":[["R5","diamond","common",null],["ROLL-R","diamond","rare",36],["R2","gold","epic",13]]},{"level":8,"cost":"36M","reqs":[["R8","diamond","common",null],["B1 BATTLE","diamond","common",null],["B2 SUPER","gold","epic",11]]},{"level":9,"cost":"89M","reqs":[["NAV-EX","rainbow","rare",null],["STRIKE-ORB","gold","epic",21],["AMP WALKER","gold","epic",31]]},{"level":10,"cost":"220M","reqs":[["IMPERIAL PROBE","beskar","common",null],["GROUNDMECH","default","epic",12],["TRAK-R","default","epic",12]]},{"level":11,"cost":"550M","reqs":[["B2 HEAVY","default","epic",13],["B2 SUPER","default","epic",13],["UTIL-TEC","default","epic",14]]},{"level":12,"cost":"1.36B","reqs":[["BAL-CORE","rainbow","rare",null],["GROUNDMECH","gold","epic",14],["TRAK-R","gold","epic",14]]},{"level":13,"cost":"3.4B","reqs":[["B2 SUPER","gold","epic",15],["B2 HEAVY","gold","epic",15],["R2","diamond","epic",37]]},{"level":14,"cost":"8.45B","reqs":[["GROUNDMECH","diamond","epic",null],["TRAK-R","diamond","epic",32],["UTIL-TEC","rainbow","epic",33]]},{"level":15,"cost":"21B","reqs":[["B2 HEAVY","diamond","epic",null],["B2 SUPER","diamond","epic",null],["B2-RP","default","legendary",18]]},{"level":16,"cost":"52B","reqs":[["BB9","default","legendary",18],["R7","gold","legendary",18],["PROTO-ROLLER","gold","legendary",null]]},{"level":17,"cost":"130B","reqs":[["OPTI-STRK","default","legendary",19],["CYCLO-GRAV","gold","legendary",19],["MECHA-DROID","gold","legendary",19]]},{"level":18,"cost":"325B","reqs":[["BB9","gold","legendary",20],["B2-RP","gold","legendary",20],["R7","diamond","legendary",20]]},{"level":19,"cost":"810B","reqs":[["OPTI-STRK","diamond","legendary",24],["CYCLO-GRAV","diamond","legendary",23],["MECHA-DROID","rainbow","legendary",25]]},{"level":20,"cost":"2T","reqs":[["B2-RP","rainbow","legendary",23],["BB9","rainbow","legendary",23],["R7","rainbow","legendary",30]]},{"level":21,"cost":"3T","reqs":[["LO","beskar","epic",32],["STRIKE-ORB","beskar","epic",null],["HAUL-R","beskar","epic",34]]},{"level":22,"cost":"4.5T","reqs":[["SEN-TRI","beskar","epic",45],["R6","beskar","epic",37],["GUNRUNNER","beskar","epic",45]]},{"level":23,"cost":"6T","reqs":[["BB9","beskar","legendary",28],["CYCLO-GRAV","beskar","legendary",39],["B2-RP","beskar","legendary",null]]},{"level":24,"cost":"9T","reqs":[["MONO-WLKR","beskar","legendary",48],["OPTI-STRK","beskar","legendary",29],["MO-TRAK","default","mythic",28]]},{"level":25,"cost":"13.5T","reqs":[["MECHA-DROID","beskar","legendary",29],["RIC","default","mythic",28],["TRI-TEK","gold","mythic",33]]},{"level":26,"cost":"21T","reqs":[["CYCLENS","gold","mythic",30],["LEP","diamond","mythic",30],["SNOW MOUSE","rainbow","mythic",31]]},{"level":27,"cost":"32T","reqs":[["RIC-1200","diamond","mythic",35],["IG","rainbow","mythic",29],["LOADLIFTER","beskar","mythic",40]]},{"level":28,"cost":"45T","reqs":[["BB9","galactic","legendary",null],["RIC","rainbow","mythic",39],["MO-TRAK","beskar","mythic",35]]},{"level":29,"cost":"68T","reqs":[["MECHA-DROID","galactic","legendary",35],["OPTI-STRK","galactic","legendary",31],["IG","beskar","mythic",34]]},{"level":30,"cost":"100T","reqs":[["R7","galactic","legendary",33],["LEP","beskar","mythic",40],["CYCLENS","galactic","mythic",null]]},{"level":31,"cost":"150T","reqs":[["AMP WALKER","stellar","epic",48],["OPTI-STRK","beskar","legendary",39],["SNOW MOUSE","beskar","mythic",50]]},{"level":32,"cost":"230T","reqs":[["LO","galactic","epic",38],["TRAK-R","galactic","epic",38],["DRFT-R","beskar","mythic",47]]},{"level":33,"cost":"345T","reqs":[["UTIL-TEC","stellar","epic",null],["R7","galactic","legendary",null],["TRI-TEK","galactic","mythic",null]]},{"level":34,"cost":"520T","reqs":[["HAUL-R","stellar","epic",null],["LNG-SHOT","stellar","epic",49],["IG","galactic","mythic",null]]},{"level":35,"cost":"778T","reqs":[["MECHA-DROID","stellar","legendary",38],["RIC-1200","stellar","mythic",40],["MO-TRAK","stellar","mythic",null]]},{"level":36,"cost":"1.2Q","reqs":[["ROLL-R","kyber","rare",null],["HOV-R","kyber","rare",null],["MOUSE","kyber","common",null]]},{"level":37,"cost":"2.5Q","reqs":[["BB","kyber","epic",null],["R2","kyber","epic",null],["R6","kyber","epic",null]]},{"level":38,"cost":"4.5Q","reqs":[["LO","kyber","epic",null],["TRAK-R","kyber","epic",null],["MECHA-DROID","kyber","legendary",null]]},{"level":39,"cost":"8Q","reqs":[["CYCLO-GRAV","kyber","legendary",null],["OPTI-STRK","kyber","legendary",null],["RIC","kyber","mythic",null]]},{"level":40,"cost":"15Q","reqs":[["LOADLIFTER","kyber","mythic",null],["LEP","kyber","mythic",null],["RIC-1200","kyber","mythic",null]]},{"level":41,"cost":"25Q","reqs":[["RO-TOR","galactic","legendary",null],["OPTI-POD","stellar","epic",46],["ECG","kyber","mythic",null]]},{"level":42,"cost":"42Q","reqs":[["N-UL","stellar","epic",null],["KT","kyber","epic",null],["MPH","kyber","epic",null]]},{"level":43,"cost":"70Q","reqs":[["LOW-MO","stellar","mythic",null],["ORB-WALKER","kyber","epic",null],["KX","kblue","mythic",null]]},{"level":44,"cost":"115Q","reqs":[["LUG-G","kyber","mythic",null],["PZ","kblue","legendary",null],["B1 HEAVY","kblue","epic",null]]},{"level":45,"cost":"190Q","reqs":[["SCRP-R","stellar","epic",null],["SEN-TRI","kblue","epic",null],["GUNRUNNER","kpurple","epic",null]]},{"level":46,"cost":"310Q","reqs":[["QIK-BIT","kyber","legendary",null],["LOM","kblue","epic",null],["OPTI-POD","kpurple","epic",null]]},{"level":47,"cost":"500Q","reqs":[["ARM-CORE","kblue","epic",null],["DRFT-R","kpurple","mythic",null],["JO9-4MN","kpurple","legendary",null]]},{"level":48,"cost":"800Q","reqs":[["AXI-POD","kblue","mythic",null],["MONO-WLKR","kpurple","legendary",null],["AMP WALKER","kyellow","epic",null]]},{"level":49,"cost":"1.3Qi","reqs":[["ORB-XL","kpurple","legendary",null],["LNG-SHOT","kpurple","epic",null],["PLNK","kyellow","legendary",null]]},{"level":50,"cost":"2.1Qi","reqs":[["TOR-Q","kpurple","legendary",null],["EGL","kyellow","epic",null],["SNOW MOUSE","kyellow","mythic",null]]}]},"6":{"rebirths":[{"level":1,"cost":"10K","reqs":[["GONK","default","common",5],["MOUSE","default","common",null],["ID10","default","common",null]]},{"level":2,"cost":"150K","reqs":[["PIT","default","common",null],["EG-58","default","rare",4],["2BB","default","rare",6]]},{"level":3,"cost":"975K","reqs":[["R3","default","common",null],["R4","default","rare",7],["ROLL-R","default","rare",36]]},{"level":4,"cost":"2.95M","reqs":[["EG-58","gold","rare",6],["R9","gold","rare",7],["B1 SECURITY","gold","rare",8]]},{"level":5,"cost":"5.35M","reqs":[["GONK","gold","common",9],["R5","gold","common",null],["VECT-ARM","gold","rare",null]]},{"level":6,"cost":"9.85M","reqs":[["EGL","default","epic",9],["EG-58","diamond","rare",31],["2BB","diamond","rare",null]]},{"level":7,"cost":"14.5M","reqs":[["KT","default","epic",13],["R4","diamond","rare",null],["R9","diamond","rare",null]]},{"level":8,"cost":"36M","reqs":[["MPH","default","epic",13],["B1 SECURITY","diamond","rare",null],["NAV-EX","diamond","rare",null]]},{"level":9,"cost":"89M","reqs":[["GONK","diamond","common",12],["EGL","gold","epic",14],["STRIKE-ORB","gold","epic",null]]},{"level":10,"cost":"220M","reqs":[["GROUNDMECH","default","epic",12],["TRAK-R","default","epic",12],["AMP WALKER","default","epic",null]]},{"level":11,"cost":"550M","reqs":[["B2 SUPER","default","epic",14],["HAUL-R","default","epic",21],["R2","default","epic",22]]},{"level":12,"cost":"1.36B","reqs":[["GONK","rainbow","common",21],["GROUNDMECH","gold","epic",22],["TRAK-R","gold","epic",32]]},{"level":13,"cost":"3.4B","reqs":[["KT","gold","epic",15],["MPH","gold","epic",15],["PROTO-ROLLER","default","legendary",19]]},{"level":14,"cost":"8.45B","reqs":[["EGL","diamond","epic",17],["B2 SUPER","gold","epic",37],["B2-RP","default","legendary",20]]},{"level":15,"cost":"21B","reqs":[["JO9-4MN","default","legendary",17],["KT","diamond","epic",18],["MPH","diamond","epic",18]]},{"level":16,"cost":"52B","reqs":[["PLNK","default","legendary",18],["BB9","default","legendary",23],["R7","gold","legendary",19]]},{"level":17,"cost":"130B","reqs":[["EGL","rainbow","epic",21],["JO9-4MN","gold","legendary",19],["MECHA-DROID","default","legendary",20]]},{"level":18,"cost":"325B","reqs":[["KT","rainbow","epic",22],["MPH","rainbow","epic",23],["PLNK","gold","legendary",20]]},{"level":19,"cost":"810B","reqs":[["JO9-4MN","diamond","legendary",23],["PROTO-ROLLER","gold","legendary",24],["R7","diamond","legendary",25]]},{"level":20,"cost":"2T","reqs":[["PLNK","rainbow","legendary",24],["MECHA-DROID","rainbow","legendary",null],["B2-RP","rainbow","legendary",30]]},{"level":21,"cost":"3T","reqs":[["GONK","beskar","common",36],["EGL","beskar","epic",28],["HAUL-R","beskar","epic",34]]},{"level":22,"cost":"4.5T","reqs":[["KT","beskar","epic",29],["GROUNDMECH","beskar","epic",null],["R2","beskar","epic",37]]},{"level":23,"cost":"6T","reqs":[["MPH","beskar","epic",30],["JO9-4MN","beskar","legendary",28],["BB9","beskar","legendary",28]]},{"level":24,"cost":"9T","reqs":[["PLNK","beskar","legendary",29],["PROTO-ROLLER","beskar","legendary",null],["ECG","default","mythic",26]]},{"level":25,"cost":"13.5T","reqs":[["R7","beskar","legendary",null],["IG","default","mythic",29],["LOADLIFTER","default","mythic",47]]},{"level":26,"cost":"21T","reqs":[["MO-TRAK","gold","mythic",null],["ECG","gold","mythic",32],["DRFT-R","diamond","mythic",30]]},{"level":27,"cost":"32T","reqs":[["CYCLENS","rainbow","mythic",32],["SNOW MOUSE","rainbow","mythic",31],["TRI-TEK","beskar","mythic",33]]},{"level":28,"cost":"45T","reqs":[["EGL","galactic","epic",31],["JO9-4MN","galactic","legendary",35],["BB9","galactic","legendary",null]]},{"level":29,"cost":"68T","reqs":[["KT","galactic","epic",33],["PLNK","galactic","legendary",35],["IG","beskar","mythic",34]]},{"level":30,"cost":"100T","reqs":[["MPH","galactic","epic",34],["B2-RP","galactic","legendary",null],["DRFT-R","galactic","mythic",40]]},{"level":31,"cost":"150T","reqs":[["EGL","stellar","epic",37],["EG-58","beskar","rare",36],["SNOW MOUSE","beskar","mythic",38]]},{"level":32,"cost":"230T","reqs":[["ECG","galactic","mythic",35],["TRAK-R","galactic","epic",null],["CYCLENS","beskar","mythic",null]]},{"level":33,"cost":"345T","reqs":[["KT","stellar","epic",38],["CYCLO-GRAV","galactic","legendary",39],["TRI-TEK","galactic","mythic",39]]},{"level":34,"cost":"520T","reqs":[["MPH","stellar","epic",38],["HAUL-R","stellar","epic",42],["IG","galactic","mythic",null]]},{"level":35,"cost":"778T","reqs":[["JO9-4MN","stellar","legendary",39],["PLNK","stellar","legendary",40],["ECG","stellar","mythic",40]]},{"level":36,"cost":"1.2Q","reqs":[["GONK","kyber","common",null],["EG-58","kyber","rare",null],["ROLL-R","kyber","rare",null]]},{"level":37,"cost":"2.5Q","reqs":[["EGL","kyber","epic",null],["R2","kyber","epic",null],["B2 SUPER","kyber","epic",null]]},{"level":38,"cost":"4.5Q","reqs":[["KT","kyber","epic",null],["MPH","kyber","epic",null],["SNOW MOUSE","kyber","mythic",null]]},{"level":39,"cost":"8Q","reqs":[["JO9-4MN","kyber","legendary",null],["CYCLO-GRAV","kyber","legendary",null],["TRI-TEK","kyber","mythic",null]]},{"level":40,"cost":"15Q","reqs":[["PLNK","kyber","legendary",null],["ECG","kyber","mythic",null],["DRFT-R","kyber","mythic",null]]},{"level":41,"cost":"25Q","reqs":[["MO-TRO","galactic","mythic",null],["BB","stellar","epic",null],["B1 HEAVY","kyber","epic",null]]},{"level":42,"cost":"42Q","reqs":[["AX-L","stellar","mythic",null],["HAUL-R","kyber","epic",null],["TDA","kyber","mythic",null]]},{"level":43,"cost":"70Q","reqs":[["RIV-3T","stellar","mythic",null],["SEN-TRI","kyber","epic",null],["OPTI-POD","kblue","epic",null]]},{"level":44,"cost":"115Q","reqs":[["OPT-AR","kyber","epic",null],["RIC-1200","kblue","mythic",null],["UTIL-TEC","kblue","epic",null]]},{"level":45,"cost":"190Q","reqs":[["SKM-MR","stellar","mythic",null],["R6","kblue","epic",null],["KX","kpurple","mythic",null]]},{"level":46,"cost":"310Q","reqs":[["TOR-Q","kyber","legendary",null],["RIC","kblue","mythic",null],["ORB-WALKER","kpurple","epic",null]]},{"level":47,"cost":"500Q","reqs":[["HV-EE","kblue","legendary",null],["LNG-SHOT","kpurple","epic",null],["LOADLIFTER","kpurple","mythic",null]]},{"level":48,"cost":"800Q","reqs":[["ARM-CORE","kblue","epic",null],["LEP","kpurple","mythic",null],["LO","kyellow","epic",null]]},{"level":49,"cost":"1.3Qi","reqs":[["QIK-BIT","kpurple","legendary",null],["GUNRUNNER","kpurple","epic",null],["B2 HEAVY","kyellow","epic",null]]},{"level":50,"cost":"2.1Qi","reqs":[["FUS-3","kpurple","legendary",null],["LOM","kyellow","epic",null],["OPTI-STRK","kyellow","legendary",null]]}]}};
@@ -968,7 +1442,7 @@ let level=savedLevel(cycle);
 /* Rebirth level and inventory belong to a cycle. The index and stash are shared. */
 migrateOwnership();
 let owned=loadOwnership(cycle);
-let view="all", lookahead=3, showOwned=false, settingsOpen=false, pending=null;
+let view="home", lookahead=3, showOwned=false, settingsOpen=false, pending=null;
 /* filled in from the service worker's cache name near the end of the script */
 let appVersion="";
 /* Two ways to read the same list. By rebirth answers "what is next", by rarity answers
@@ -1332,6 +1806,109 @@ function buildAction(x,plan){
 }
 let buildFilter="all";
 const buildLabels={all:"All",buy:"Buy",upgrade:"Upgrade",fuse:"Fuse",keep:"Keep",sell:"Sell"};
+function actionLabel(n,action,plan){
+  if(plan?.book)return action==="buy"?"Buy parts":action==="upgrade"?"Upgrade parts":
+    readyForTarget(plan)?"Fuse":plan.alerts.length?"Check risk":"Check stash";
+  return action==="buy"&&PROTOCOLS.some(d=>d.n===n)?"World mission":buildLabels[action];
+}
+
+/* Home is a projection of the current save. All edits go through existing screens. */
+const arrowIcon='<svg class="arr" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m7 4 6 6-6 6"/></svg>';
+const priceTag=cost=>`<span class="price" aria-label="Cost ${cost}"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M10 5l4 5-4 5-4-5z" fill="currentColor" stroke="none"/></svg>${cost}</span>`;
+function cycleDial(total){
+  const pct=Math.round(100*level/total);
+  // Each mark represents one completed rebirth, independent of current ownership.
+  const ticks=Array.from({length:total},(_,i)=>
+    `<path transform="rotate(${(i+.5)*360/total} 100 100)" d="M100 7v${i%5===0?13:9}" stroke="${i<level?"currentColor":"#505062"}"/>`).join("");
+  return `<div class="dialbox">
+    <div class="dial">
+      <svg viewBox="0 0 200 200" fill="none" aria-hidden="true">
+        <circle cx="100" cy="100" r="75" fill="#181822" stroke="#ffffff18"/>
+        <circle cx="100" cy="100" r="79" stroke="currentColor" pathLength="${total}" stroke-dasharray="${level} ${total}" stroke-width="3" transform="rotate(-90 100 100)"/>
+        <g stroke-width="5">${ticks}</g>
+      </svg>
+      <div class="dialtext">Cycle ${cycle}<strong>${level}<small> / ${total}</small></strong><span>${pct}% complete</span></div>
+    </div>
+    <p><b>${Object.keys(owned).length}</b> ${Object.keys(owned).length===1?"droid":"droids"} held</p>
+  </div>`;
+}
+function nextRequirement([n,t],plans){
+  const have=has(n,t),by=via(n,t),plan=plans.get(n);
+  const action=have?"cover":buildAction(droidInfo(n),plan);
+  const label=have?"Covered":actionLabel(n,action,plan);
+  const recipe=!have&&plan?.book;
+  return `<div class="needrow">
+    ${qdot(n,t,"gdot")}
+    <button class="needbtn" ${recipe?'data-recipe="'+n+'"':'data-q="'+n+'"'}
+      aria-label="${n} · ${TNAME[t]||t} · ${label} · ${recipe?"View recipe":"Set quality"}">
+      <span>${n}<small style="color:${TXT[t]}">${TNAME[t]||t}${by?" via "+by.f:""}</small></span>
+      <span class="nextact ${action}">${label}</span>${arrowIcon}
+    </button></div>`;
+}
+const coveredCount=rb=>rb.reqs.filter(([n,t])=>has(n,t)).length;
+function upcomingCard(rb){
+  const count=coveredCount(rb),total=rb.reqs.length;
+  return `<button class="aheadcard" data-rb="${rb.level}">
+    <span class="metatop">RB ${rb.level}${priceTag(rb.cost)}${arrowIcon}</span>
+    <span class="aheadline">${count===total?"All covered":"Droids covered"}<b>${count} / ${total}</b></span>
+    <span class="segments" aria-hidden="true">${rb.reqs.map((_,i)=>i<count?'<i class="filled"></i>':'<i></i>').join("")}</span>
+  </button>`;
+}
+function viewHome(){
+  const total=lastRb(cycle),future=rbs().filter(rb=>rb.level>level);
+  const [next,...later]=future,covered=next?coveredCount(next):0;
+  const plans=fusionPlans(),dex=indexEntries();
+  const needed=new Set(future.flatMap(rb=>rb.reqs.filter(([n,t])=>!has(n,t)).map(([n])=>n)));
+  const canSell=Object.keys(owned).filter(n=>!usesAfter(n).length).length;
+  const canFuse=[...plans.values()].filter(a=>a.p).length;
+  const entries=dex.filter(e=>craftedHas(e.n,e.q)).length;
+  const metric=(target,title,value,detail,tone,path)=>`<button class="metric" data-open="${target}" style="--tone:${tone}">
+    <span class="metatop"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="${path}"/></svg>${title}${arrowIcon}</span>
+    <strong>${value}</strong><span>${detail}</span></button>`;
+  document.getElementById("v-home").innerHTML=`
+    <section class="homehero" aria-label="Cycle progress">
+      ${cycleDial(total)}
+      <div class="nextbox">
+        <div class="eyebrow">${next?"Up next":"All rebirths complete"}</div>
+        ${next?`<div class="homehead"><h1>Rebirth ${next.level}</h1>${priceTag(next.cost)}
+          <span class="covered ${covered===next.reqs.length?"oktext":""}">${covered} / ${next.reqs.length} covered</span></div>
+          ${next.reqs.map(r=>nextRequirement(r,plans)).join("")}`
+        :`<div class="homehead"><h1>Cycle ${cycle} complete</h1></div>
+          <p class="finish">${cycle===CYCLES.at(-1)?"You’ve reached the last tracked rebirth. Check your Droidex for any missing entries.":"After your super rebirth in game, choose Cycle "+(cycle+1)+" above. Each cycle keeps its own inventory."}</p>
+          <button class="jump" data-rb="${total}">View final rebirth</button>`}
+      </div>
+    </section>
+    <div class="metrics">
+      ${metric("build","Build",needed.size,"Droids still needed","#75cfff","M3 17v-4L13 3l4 4L7 17z M10 6l4 4")}
+      ${metric("sell","Sell",canSell,"No future uses","#ff91a1","M2 11l9-9h7v7l-9 9z M14 6h.1")}
+      ${metric("fuse","Fusion",canFuse+"<small> / "+FUSIONS.length+"</small>","Recipes from stash","#c9a4ff","M2 5h3c5 0 5 10 10 10h3m-3-3 3 3-3 3M2 15h3l2-1m6-8 2-1h3m-3-3 3 3-3 3")}
+      ${metric("index","Droidex",entries+"<small> / "+dex.length.toLocaleString("en-AU")+"</small>","Entries collected","#50dfae","M3 3h5v5H3z M12 3h5v5h-5z M3 12h5v5H3z M12 12h5v5h-5z")}
+    </div>
+    ${next?`<div class="aheadhead"><h2>${later.length?"Coming up":"Final rebirth"}</h2>
+      <button class="textlink" data-rb="${next.level}">Roadmap · RB ${next.level}${arrowIcon}</button></div>
+      ${later.length?`<div class="ahead">${later.slice(0,3).map(upcomingCard).join("")}</div>`:""}`:""}`;
+}
+function navigate(target){
+  view=target;settingsOpen=false;pending=null;
+  render();window.scrollTo(0,0);
+  if(view==="all"&&!roadQ)positionMap(Math.min(level+1,lastRb(cycle)));
+}
+function openSummary(target){
+  if(target==="build"){searchQ="";buildFilter="all";showOwned=false}
+  if(target==="fuse"){fuseSrc="stash";fuseQ=""}
+  if(target==="index"){idxCls="all";idxQ="";idxHideDone=false;idxGaps=false}
+  navigate(target);
+}
+function jumpToRebirth(rb){
+  roadQ="";
+  view="all";settingsOpen=false;pending=null;render();
+  const card=document.getElementById("rb-"+rb);
+  if(card){
+    card.focus({preventScroll:true});
+    positionMap(rb);
+  }
+}
+
 function viewBuild(){
   const byRar=buildGroup==="rarity";
   const deep=lastRb(cycle);
@@ -1435,9 +2012,7 @@ function viewBuild(){
           rbMark(x.nextNeed.t)}${x.nextNeed.lvl}</span>${ceiling}</span>`
       : `<span class="cneed done">${x.action==="keep"?"KEEP":x.action==="sell"?"SELL":"DONE"}</span>`;
     const recipe=x.plan?.book, action=x.action;
-    const label=recipe?(action==="buy"?"Buy parts":action==="upgrade"?"Upgrade parts":
-      readyForTarget(x.plan)?"Fuse":x.plan.alerts.length?"Check risk":"Check stash"):
-      action==="buy"&&PROTOCOLS.some(d=>d.n===x.n)?"World mission":buildLabels[action];
+    const label=actionLabel(x.n,action,x.plan);
     const reason=action==="keep"?usesAfter(x.n)[0]:null;
     const next=reason?`<span class="cchip">${reason.for?"For "+reason.for:reason.n?"Covers "+reason.n:"Needed"} at RB ${reason.lvl}</span>`:"";
     return `<div class="crow ${x.nextNeed?(x.held?"owned":""):(x.maxed?"done":"")} ${later?"later":""} ${recipe?"fchain":""}">
@@ -1483,11 +2058,11 @@ function viewBuild(){
         <button class="searchclr ${searchQ?"on":""}" id="dclear" aria-label="Clear search">&times;</button>
       </div>
       <div class="chips">
-        <div class="chip ${byRar?"":"on"}" data-bgrp="level">By rebirth</div>
-        <div class="chip ${byRar?"on":""}" data-bgrp="rarity">By rarity</div></div>
+        <button class="chip ${byRar?"":"on"}" data-bgrp="level">By rebirth</button>
+        <button class="chip ${byRar?"on":""}" data-bgrp="rarity">By rarity</button></div>
       ${byRar?"":`<div class="chips">${[3,10].map(n=>
-        `<div class="chip ${lookahead===n?"on":""}" data-la="${n}">Next ${n}</div>`).join("")}
-        <div class="chip ${lookahead>=deep?"on":""}" data-la="${deep}">Rest of cycle</div></div>`}
+        `<button class="chip ${lookahead===n?"on":""}" data-la="${n}">Next ${n}</button>`).join("")}
+        <button class="chip ${lookahead>=deep?"on":""}" data-la="${deep}">Rest of cycle</button></div>`}
     </div>
     <div class="actionbar" role="group" aria-label="Filter by next action">${actions}</div>
     ${showHeld?`<div class="chipline">${buildFilter==="keep"?"Already covered. Keep these droids for later requirements.":"No remaining uses in this cycle. Use the Sell tab to record a sale."}</div>`:chipLine}
@@ -1607,11 +2182,7 @@ function viewSell(){
   bindSellAll("v-sell");
 }
 
-/* tier a droid is required at, at a given rebirth level */
-function tierAt(name,lvl){
-  const rb=rbs().find(r=>r.level===lvl); if(!rb) return null;
-  const r=rb.reqs.find(x=>x[0]===name); return r?r[1]:null;
-}
+
 /* a badge cannot be star shaped while it holds a number, so the rebirth mark gives way to a
    sparkle on stellar and carries the same signal the swatches do */
 function rbMark(t){
@@ -1619,90 +2190,194 @@ function rbMark(t){
     ? `<span class="gbi gspark">&#10038;</span>`
     : `<span class="gbi"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M16 10a6 6 0 1 1-1.9-4.4"/><path d="M16.4 3.6V7h-3.4"/></svg></span>`;
 }
-function tierPill(t,label){
-  const dark = t==="default"||t==="galactic"||t==="kpurple"||t==="scourge";
-  return `<span class="gb" style="background:${TC[t]};color:${dark?'#fff':'#14141c'}">
-    ${rbMark(t)}${label}</span>`;
+/* Roadmap. Both layouts render the complete sequence and share one forecast. */
+let mapLayout = store.get("dt_map_layout","grid")==="compact"?"compact":"grid";
+const mapIcon = (d, extra='')=>`<svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="${d}"/>${extra}</svg>`;
+const uiMap = {
+  arrow:mapIcon('M3 10h13M11 5l5 5-5 5'),
+  fuse:mapIcon('M2 4h2c5 0 7 12 12 12h2m-3-3 3 3-3 3M2 16h2c2 0 3.5-2 4.5-3.5M12 7c1-2 2.8-3 4-3h2m-3-3 3 3-3 3'),
+  sell:mapIcon('M2.5 10.5 11 2h7v7l-8.5 8.5q-1 1-2 0l-5-5q-1-1 0-2z','<circle cx="14" cy="6" r="1"/>'),
+  grid:mapIcon('M2 2h6v6H2zM12 2h6v6h-6zM2 12h6v6H2zM12 12h6v6h-6z'),
+  compact:mapIcon('M3 4h14M3 8h14M3 12h14M3 16h14'),
+  coin:mapIcon('M10 5l3.7 5-3.7 5-3.7-5Z','<circle cx="10" cy="10" r="8.5"/>'),
+  ok:mapIcon('M3.5 10l4.2 4.2L16.5 5.5'),
+  search:mapIcon('M13.3 13.3 18 18','<circle cx="8.6" cy="8.6" r="6.1"/>'),
+  close:mapIcon('M5 5l10 10M5 15 15 5'),
+};
+function gradeName(t){
+  return ({kblue:'Kyber blue+',kpurple:'Kyber purple+',kyellow:'Kyber yellow+'})[t]||t.slice(0,1).toUpperCase()+t.slice(1);
+}
+const mapColour={...TXT,default:'#b9c9da',galactic:'#cf9bff',stellar:'#ffcf68',kyber:'#69e9b1',diamond:'#68ceff',gold:'#ffc261',kpurple:'#d299ff',kblue:'#7ac9ff',kyellow:'#ffe276',rainbow:'#ff94c2'};
+const gradeText=t=>`<span class="mapGrade" style="color:${mapColour[t]}">${gradeName(t)}</span>`;
+const mapReason=u=>u.for?'For '+u.for+' at RB '+u.lvl:u.n?'Covers '+u.n+' at RB '+u.lvl:'RB '+u.lvl;
+function roadmapPlan(n,rb){
+  // Past rows refer to what is left today. A future row forecasts from that rebirth.
+  const uses=usesAfter(n,Math.max(level,rb));
+  const next=uses[0], final=uses.at(-1);
+  const sellNow=!next && rb<=level && !!ownedTier(n);
+  return {next,sellNow,release:final?final.lvl:rb};
+}
+function planButton(n,rb,t){
+  const {next,sellNow,release}=roadmapPlan(n,rb);
+  const viaName=via(n,t)?.f;
+  const indirect=next && (next.for||next.n);
+  let label,sub,description,kind;
+  if(next){
+    kind=indirect?'recipe':'again';
+    label=`${indirect?uiMap.fuse:uiMap.arrow}<span class="dest"><span class="rbWord">RB </span>${next.lvl}</span>${gradeText(next.tier)}`;
+    const purpose=next.for?'For '+next.for:next.n?'Covers '+next.n:'';
+    sub=purpose?`${purpose} · Keep to ${release}`:`Sell after RB ${release}`;
+    description=`${mapReason(next)} · ${gradeName(next.tier)}${next.for?' fusion':''}. ${release>next.lvl?'Last use at RB '+release+'. ':''}View all uses of ${n}`;
+  }else{
+    const through=viaName&&!ownedTier(n);
+    const past=rb<=level;
+    kind=through?'through':sellNow?'now':past?'past':'final';
+    label=through?`${uiMap.ok}Via ${viaName}`:sellNow?`${uiMap.sell}Sell now`:past?'No more uses':`${uiMap.sell}Sell<span class="sellAfter"> after <span>RB </span>${rb}</span>`;
+    sub='';
+    description=`${n} · ${through?'Covered by '+viaName:sellNow?'Safe to sell now':past?'No more uses this cycle':'Sell after RB '+rb}. View all uses`;
+  }
+  return `<button class="mapPlan ${kind}" data-route="${n}" data-from="${rb}" aria-label="${description}" title="${description}">
+    <span class="planMain">${label}</span>${sub?`<span class="planSub">${sub}</span>`:''}
+    </button>`;
 }
 function gameCard(rb,q){
-  const m=rb.reqs.filter(x=>has(x[0],x[1])).length;
-  /* next and ready are not alternatives: the rebirth you are about to do can also be one
-     you already hold every droid for, and it should still say it is next. */
-  const done=rb.level<=level;
-  const state=[done?"done":"", !done&&rb.level===level+1?"next":"",
-               !done&&m===rb.reqs.length?"ready":""].filter(Boolean).join(" ");
-  return `<div class="gcard ${state}">
-    <div class="gleft">
-      <div class="gnum">${rb.level}</div>
-      <div class="gcost">${rb.cost}</div>
-      <div class="gmade ${m===3?'ok':''}">${m}/3</div>
+  const m=coveredCount(rb);
+  const done=rb.level<=level, next=rb.level===level+1;
+  const state=done?'done':next?'next':m===3?'ready':'';
+  return `<section id="rb-${rb.level}" class="mapCard ${state}" tabindex="-1" aria-label="Rebirth ${rb.level}, ${rb.cost}, ${m} of 3 ${done?'held':'covered'}${done?', completed':next?', next':', upcoming'}">
+    <div class="mapHead">
+      <strong class="mapLevel">${done?uiMap.ok:next?uiMap.arrow:''}<span>RB </span>${rb.level}</strong>
+      ${done?`<span class="upNext">${uiMap.ok} Done</span>`:next?`<span class="upNext">${uiMap.arrow} Next</span>`:m===3?'<span class="upNext">Ready</span>':''}
+      <span class="mapCost">${uiMap.coin}${rb.cost}</span>
+      <span class="mapCount ${m===3?'ready':''}"><span class="meter">${[1,2,3].map(i=>`<i class="${i<=m?'lit':''}"></i>`).join('')}</span>${m}/3${done?' held':''}</span>
     </div>
-    <div class="grows">
-      ${rb.reqs.map(([n,t,rar,nx])=>{
-        const have=has(n,t), by=via(n,t);
-        const keep=nx?null:usesAfter(n,Math.max(level,rb.level))[0];
-        const reason=keep?(keep.for?"For "+keep.for:"Covers "+keep.n)+" at RB "+keep.lvl:"";
-        const badge = nx
-          ? tierPill(tierAt(n,nx)||t, nx)
-          : keep ? `<span class="gb gkeep">KEEP</span>`
-          : `<span class="gb gsell"><span class="gbi"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M10.2 3.4H16v5.8l-6.3 6.3a1.2 1.2 0 0 1-1.7 0l-4.1-4.1a1.2 1.2 0 0 1 0-1.7z"/></svg></span>SELL</span>`;
-        return `<div class="grow req ${have?'have':''} ${q&&n.indexOf(q)>-1?'qmatch':''}" data-k="${key(n,t)}">
-          ${qdot(n,t,"gdot")}
-          <span class="gmeta">
-            <span class="gname">${n}</span>
-            <span class="gtags"><b style="color:${TXT[t]}">${TNAME[t]||t}</b>
-              <b class="grar" style="color:${RARC[rar]}">${rar}</b>${by?`<b class="gvia">via ${by.f}</b>`:""}</span>
-            ${reason?`<span class="greason">${reason}</span>`:""}
-          </span>
-          ${badge}
-          <span class="gcheck">&#10003;</span>
-        </div>`}).join("")}
+    <div class="mapReqs">
+    ${rb.reqs.map(([n,t,rar])=>{
+      const have=has(n,t), by=via(n,t);
+      return `<div class="mapReq ${have?'have':''} ${q && n.includes(q)?'qmatch':''}">
+        ${qdot(n,t,'gdot')}
+        <button class="mapDroid req" data-k="${key(n,t)}" aria-label="${n} · ${gradeName(t)} · ${rar}${by?' covered by '+by.f:''}" aria-pressed="${have}">
+          <span class="dname">${n}${have?`<span class="ownedTick">${uiMap.ok}</span>`:''}</span>
+          <span class="dinfo">${gradeText(t)}<span class="drar">${by?'via '+by.f:rar}</span></span>
+        </button>
+        ${planButton(n,rb.level,t)}
+      </div>`;
+    }).join('')}
     </div>
-  </div>`;
+  </section>`;
+}
+function positionMap(num){
+  const card=document.getElementById('rb-'+num);
+  if(!card)return;
+  if(!card.getBoundingClientRect){card.scrollIntoView({block:"start"});return}
+  if(mapLayout==='compact'&&document.getElementById('mapRows').offsetHeight<=
+      window.innerHeight-document.getElementById('mapTools').getBoundingClientRect().bottom+4){
+    window.scrollTo(0,0);
+  }else {
+    const bar=document.getElementById('mapTools');
+    const top=(document.querySelector('header')?.offsetHeight||0)+(bar?.offsetHeight||0);
+    const free=window.innerHeight-top;
+    const row=card.getBoundingClientRect();
+    const buffer=Math.max(0,Math.min(free-row.height-12,mapLayout==='compact'?row.height*2:row.height+12));
+    window.scrollTo(0,Math.max(0,window.scrollY+row.top-top-buffer-2));
+  }
+}
+function focusLevel(){
+  const tools=document.getElementById('mapTools');
+  const edge=tools?.getBoundingClientRect().bottom||0;
+  const rows=[...document.querySelectorAll('.mapCard')];
+  const target=document.getElementById('rb-'+Math.min(level+1,lastRb(cycle)));
+  if(target && target.getBoundingClientRect().top>=edge-2 && target.getBoundingClientRect().top<window.innerHeight)return Math.min(level+1,lastRb(cycle));
+  const card=rows.find(x=>x.getBoundingClientRect().bottom>edge+10);
+  return card?+card.id.slice(3):1;
 }
 function viewAll(){
-  const q=roadQ.trim().toUpperCase();
-  const all=rbs();
-  /* searching the roadmap answers "which rebirths want this droid", so keep whole cards
-     rather than filtering rows: the other two requirements are the context you need */
-  const shown=q?all.filter(rb=>rb.reqs.some(r=>r[0].indexOf(q)>-1)):all;
-  const esc=s=>s.replace(/</g,"&lt;");
-  document.getElementById("v-all").innerHTML=`
-    ${helpHead("all",`Cycle ${cycle} roadmap`,`Tap a droid's <b class="hi">colour dot</b> to set the quality you own.
-      Everything at or below it ticks itself, everywhere cycle ${cycle} asks for that droid.
-      Tap the name to toggle that requirement. KEEP flags a later fusion or a droid it covers.`)}
-    <div class="btools">
-      <div class="searchwrap">
-        <span class="si"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.6" cy="8.6" r="5.1"/><path d="M12.4 12.4 16.8 16.8"/></svg></span>
-        <input class="search" id="rsearch" type="search" inputmode="search"
-          placeholder="Find a droid, e.g. R7 or WLKR" value="${roadQ.replace(/"/g,"&quot;")}"
-          autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false">
-        <button class="searchclr ${roadQ?"on":""}" id="rclear" aria-label="Clear search">&times;</button>
+  const q=roadQ.trim().toUpperCase(), all=rbs();
+  const shown=q?all.filter(rb=>rb.reqs.some(([n])=>n.includes(q))):all;
+  const goal=Math.min(level+1,lastRb(cycle)),help=!!helpOpen.all;
+  const modeButton=(id,title)=>`<button data-map-layout="${id}" aria-label="${title} view" title="${title} view" aria-pressed="${mapLayout===id}">${uiMap[id]}<span>${title}</span></button>`;
+  const root=document.getElementById('v-all');
+  root.innerHTML=`
+    <div id="mapTools">
+      <div class="mapBar">
+        <div class="mapTitle"><div><h1>Cycle ${cycle} roadmap</h1><div class="shortProgress">${level} of ${all.length} done</div></div><button id="mapHelp" aria-label="Roadmap help" class="hbtn" aria-expanded="${help}">?</button></div>
+        <div class="mapProgress"><strong>${level}<span> / ${all.length} done</span></strong><div class="marks" aria-hidden="true">${all.map(r=>`<i class="${r.level<=level?'past':r.level===goal?'here':''}"></i>`).join('')}</div></div>
+        <div class="searchwrap"><span class="si">${uiMap.search}</span>
+          <input type="search" id="rsearch" class="search" aria-label="Find a droid" placeholder="Find a droid" autocomplete="off" autocorrect="off" spellcheck="false">
+          <button class="searchclr ${roadQ?'on':''}" id="rclear" aria-label="Clear search">&times;</button>
+        </div>
+        <div class="mapSwitch" role="group" aria-label="Roadmap layout">${modeButton('grid','Grid')}${modeButton('compact','Compact')}</div>
+        <button class="jump" data-rb="${goal}" aria-label="Go to RB ${goal}">${level===goal?'Complete':('Next · RB '+goal)} ${level===goal?uiMap.ok:uiMap.arrow}</button>
       </div>
-      ${q?`<div class="mini countline">${shown.length} of ${all.length}
-        rebirths need a droid matching &ldquo;${esc(roadQ)}&rdquo;</div>`:""}
+      ${q?`<div class="resultsLine">${shown.length} of ${all.length} rebirths · <button id="showFullMap">Show full cycle</button></div>`:''}
     </div>
-    ${sellAllLine()}
-    ${shown.length
-      ? `<div class="gwrap">${shown.map(rb=>gameCard(rb,q)).join("")}</div>`
-      : `<div class="empty">Nothing in cycle ${cycle} needs a droid matching
-           &ldquo;${esc(roadQ)}&rdquo;.<br>It may belong to one of the other cycles.</div>`}
-`;
-  bindSellAll("v-all");
-  const si=document.getElementById("rsearch");
-  if(si) si.oninput=e=>{
-    const pos=e.target.selectionStart;
-    roadQ=e.target.value;
-    viewAll();
-    const n=document.getElementById("rsearch");
-    if(n){ n.focus(); try{ n.setSelectionRange(pos,pos) }catch(err){} }
+    ${help?`<section class="mapHints">In Grid, tap a grade icon to set what you own. Tap a name to tick it off. The arrow shows the next rebirth and grade. Crossed arrows mark a fusion and show the output grade. Tap a forecast for the full sequence. <b>Sell after</b> means finish that rebirth first. <b>Sell now</b> means there are no uses left this cycle. <button class="hgot" id="hideMapHelp">Got it</button></section>`:''}
+    ${shown.length?`<div class="mapRows ${mapLayout}" id="mapRows" style="--nrows:${Math.ceil(shown.length/2)}">${shown.map(r=>gameCard(r,q)).join('')}</div>`:'<div class="empty">No matching droids in this cycle.</div>'}
+    <div class="mapFoot"><span>${shown.length} rebirths · ${3*shown.length} requirements</span>${sellAllLine()}</div>
+  `;
+  bindSellAll('v-all');
+  const helpButton=document.getElementById('mapHelp');
+  helpButton.onclick=()=>{
+    helpOpen.all=!help;
+    viewAll();window.scrollTo(0,0);
+    document.getElementById("mapHelp").focus({preventScroll:true});
   };
-  const cb=document.getElementById("rclear");
-  if(cb) cb.onclick=()=>{ roadQ=""; viewAll();
-    const n=document.getElementById("rsearch"); if(n) n.focus(); };
+  if(help)document.getElementById('hideMapHelp').onclick=helpButton.onclick;
+  const input=document.getElementById('rsearch');
+  input.value=roadQ;
+  const reset=()=>{roadQ='';viewAll();window.scrollTo(0,0);document.getElementById('rsearch').focus({preventScroll:true})};
+  document.getElementById('rclear').onclick=reset;
+  const full=document.getElementById('showFullMap'); if(full) full.onclick=reset;
+  input.oninput=e=>{
+    const pos=e.target.selectionStart;
+    roadQ=e.target.value;viewAll();window.scrollTo(0,0);
+    const item=document.getElementById('rsearch');item.focus({preventScroll:true});
+    try{item.setSelectionRange(pos,pos)}catch{}
+  };
+  root.querySelectorAll('[data-map-layout]').forEach(b=>b.onclick=()=>{
+    if(mapLayout===b.dataset.mapLayout)return;
+    const anchor=focusLevel();
+    mapLayout=b.dataset.mapLayout;
+    store.set("dt_map_layout",mapLayout);
+    viewAll();positionMap(anchor);
+    root.querySelector('[data-map-layout="'+mapLayout+'"]')?.focus({preventScroll:true});
+  });
+  root.querySelectorAll('[data-route]').forEach(b=>b.onclick=()=>openRoute(b.dataset.route,+b.dataset.from));
   tickBlueprints();
 }
-
+/* Full chain, including all outstanding ingredient requirements and any
+   substitutions. It uses the same inventory rules as the Sell screen. */
+function openRoute(n,from){
+  const dialog=document.getElementById('routeDetail');
+  const future=usesAfter(n);
+  const events=[...futureNeeds(n,0).filter(u=>u.lvl<=level),...future];
+  const last=future.at(-1);
+  const current=ownedTier(n);
+  const status=last?`Sell after RB ${last.lvl}`:current?'Safe to sell now':'No more uses';
+  const explanation=last
+    ?(last.for?`Keep for the ${last.for} fusion. If you make it sooner, the forecast updates. `:last.n?`It covers ${last.n} at RB ${last.lvl}. `:`RB ${last.lvl} is the final requirement this cycle. `)
+    :'There are no outstanding requirements or fusions this cycle.';
+  dialog.innerHTML=`<div class="routeTop">
+      <div><div class="routeCycle">Cycle ${cycle} · All uses</div><h2 id="routeTitle">${n}</h2></div>
+      <button class="routeClose" aria-label="Close" autofocus>${uiMap.close}</button>
+    </div>
+    <div class="routeHeld">${current?'Holding '+gradeText(current):'Not held separately'}<span>Current RB ${level}</span></div>
+    <div class="routeLog">${events.map(u=>{
+      const due=u.lvl>level;
+      const copies=u.for?fusionOf(u.for).ins.filter(x=>x===n).length:0;
+      const reason=u.for?`Fuse ${u.for}${copies>1?' · '+copies+'× '+n:''}`:u.n?'Covers '+u.n:'Rebirth';
+      return `<button data-visit="${u.lvl}" class="event ${due?'':'old'} ${u.lvl===from?'origin':''}"><b>RB ${u.lvl}</b>
+        <span>${reason}</span><span>${gradeText(u.tier)}${u.for?'<small>output</small>':''}</span>${uiMap.arrow}</button>`
+    }).join('')}</div>
+    <div class="advice">${uiMap.sell}<div><strong>${status}</strong><p>${explanation}</p></div></div>
+    <button class="seeMap">Back to roadmap</button>`;
+  const close=()=>dialog.close();
+  dialog.querySelector('.routeClose').onclick=close;
+  dialog.querySelector('.seeMap').onclick=close;
+  dialog.querySelectorAll('[data-visit]').forEach(b=>b.onclick=()=>{close();jumpToRebirth(+b.dataset.visit)});
+  dialog.onclick=e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)close()}};
+  dialog.showModal();
+}
 
 /* ---- the droidex ----
    The in-game index counts 79 regular droids at every quality plus 8 iconic
@@ -2513,6 +3188,8 @@ function idxDroids(){
 }
 
 function viewIndex(){
+  // Ticking a quality rebuilds the grid. Keep the same column under the finger.
+  const offset=document.querySelector("#v-index .xscroll")?.scrollLeft||0;
   const all=indexEntries();
   const droids=idxDroids();
   const q=idxQ.trim().toUpperCase();
@@ -2546,7 +3223,7 @@ function viewIndex(){
         if(d.qs.indexOf(qq)<0) return `<div class="xc none" style="${st}">&middot;</div>`;
         const got=craftedHas(d.n,qq);
         return `<button class="xc ${got?"got":""}" data-x="${d.n.replace(/"/g,"&quot;")}|${qq}"
-          style="${st}" aria-label="${d.n} ${ABBR[qq]}"></button>`;
+          style="${st}" aria-pressed="${got}" aria-label="${d.n} ${ABBR[qq]}"></button>`;
       }).join("")}
       <div class="xf ${d.qs.length-rowDone(d)===1?"close":""}">${rowDone(d)}/${d.qs.length}</div>
       ${d.qs.length<DEX_Q.length
@@ -2598,9 +3275,9 @@ function viewIndex(){
         <button class="searchclr ${idxQ?"on":""}" id="xclear" aria-label="Clear search">&times;</button>
       </div>
       <div class="chips">${["all","worker","astromech","battle","protocol"].map(v=>
-        `<div class="chip ${idxCls===v?"on":""} ${nCls(v)?"":"done"}" data-xc="${v}">${CLS_LABEL[v]}<b>${nCls(v)}</b></div>`).join("")}
-        <div class="chip ${idxHideDone?"on":""}" id="xhide">Hide finished</div>
-        <div class="chip ${idxGaps?"on":""}" id="xgap">Show gaps</div></div>
+        `<button class="chip ${idxCls===v?"on":""} ${nCls(v)?"":"done"}" data-xc="${v}">${CLS_LABEL[v]}<b>${nCls(v)}</b></button>`).join("")}
+        <button class="chip ${idxHideDone?"on":""}" id="xhide">Hide finished</button>
+        <button class="chip ${idxGaps?"on":""}" id="xgap">Show gaps</button></div>
     </div>
 
     ${visible.length?`
@@ -2615,6 +3292,8 @@ function viewIndex(){
       </div></div>`
       :`<div class="empty">No droid matches those filters.</div>`}`;
 
+  const scroller=document.querySelector("#v-index .xscroll");
+  if(scroller)scroller.scrollLeft=offset;
   const si=document.getElementById("xsearch");
   if(si) si.oninput=e=>{
     const pos=e.target.selectionStart;
@@ -2966,8 +3645,14 @@ function render(){
      wrong value parks it away from the header edge. render() runs on every view and state
      change, and the cost is one offsetHeight read. */
   syncHeaderH();
-  ["all","build","sell","fuse","index"].forEach(v=>document.getElementById("v-"+v).classList.toggle("hide",v!==view));
-  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===view));
+  ["home","all","build","sell","fuse","index"].forEach(v=>document.getElementById("v-"+v).classList.toggle("hide",v!==view));
+  document.querySelectorAll("nav button").forEach(b=>{
+    const current=b.dataset.v===view;
+    b.classList.toggle("on",current);
+    b.setAttribute("aria-current",current?"page":"false");
+  });
+  document.getElementById("gearBtn").setAttribute("aria-expanded",String(settingsOpen));
+  if(view==="home")viewHome();
   if(view==="all")viewAll(); if(view==="build")viewBuild();
   if(view==="sell")viewSell(); if(view==="fuse")viewFuse();
   if(view==="index")viewIndex();
@@ -2975,16 +3660,20 @@ function render(){
 }
 
 /* ---- events ---- */
-document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{view=b.dataset.v;settingsOpen=false;pending=null;render();window.scrollTo(0,0)});
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>navigate(b.dataset.v));
 document.getElementById("gearBtn").onclick=()=>{settingsOpen=!settingsOpen;pending=null;render();window.scrollTo(0,0)};
 document.getElementById("bpAlert").onclick=hideBpAlert;
 document.body.addEventListener("click",e=>{
+  const jump=e.target.closest("[data-rb]");
+  if(jump){ jumpToRebirth(+jump.dataset.rb); return }
+  const summary=e.target.closest("[data-open]");
+  if(summary){ openSummary(summary.dataset.open); return }
   if(e.target.closest("[data-shop]")){ toggleShop(); return }
   const hp=e.target.closest("[data-help]");
   if(hp){ toggleHelp(hp.dataset.help); return }
   const bpb=e.target.closest("[data-bp]");
   if(bpb){ toggleAlert(bpb.dataset.bp); return }
-  const qb=e.target.closest(".qbtn");
+  const qb=e.target.closest("[data-q]");
   if(qb){ e.stopPropagation(); openSheet(qb.dataset.q); return }
   const req=e.target.closest(".req");
   if(req){
@@ -3049,7 +3738,9 @@ document.getElementById("cycleSel").onchange=e=>{
   cancelActions(); cycle=+e.target.value;
   level=savedLevel(cycle);
   owned=loadOwnership(cycle);
-  showOwned=false; buildFilter="all"; searchQ=""; roadQ=""; fuseQ=""; applyTheme(); buildLvlSel(); save(); render(); window.scrollTo(0,0)};
+  showOwned=false; buildFilter="all"; searchQ=""; roadQ=""; fuseQ=""; applyTheme(); buildLvlSel(); save(); render(); window.scrollTo(0,0);
+  if(view==="all")positionMap(Math.min(level+1,lastRb(cycle)));
+};
 document.getElementById("lvlSel").onchange=e=>{
   cancelActions();
   const prev={...owned};
@@ -3061,6 +3752,7 @@ document.getElementById("lvlSel").onchange=e=>{
       "Undo",()=>{ owned=prev; save(); render() });
   }
   save(); render();
+  if(view==="all"&&!roadQ)positionMap(Math.min(level+1,lastRb(cycle)));
 };
 /* the sticky filter bar sits directly under the header, whose height moves with the
    safe-area inset and on rotation, so measure it rather than hard-coding a number */

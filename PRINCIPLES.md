@@ -21,36 +21,44 @@ A held droid on the Roadmap gets an outlined, tinted row and a solid tick.
 - **Keep:** never signal it with one small mark or colour alone. It must stand out in every cycle's
   palette. A droid covered by a fusion looks different from one you actually hold.
 
-## 3. Soonest first, grouped by rarity then class
+## 3. Show it, don't write it
+If an icon, colour, number or picture tells the story faster than words, use that instead of text.
+- **Why:** a gold 14 is read in a glance. "RB 14 · Gold, Sell after RB 44" has to be read, and repeated
+  down a list it buries the answer.
+- **Keep:** before adding text to a row, ask whether a badge or icon could say it. Each icon means one
+  thing everywhere, with a small key or help note for new players and a label for screen readers.
+- **Use words when** an icon would leave someone guessing, or a mistake would cost them, like "Sell now".
+
+## 4. Soonest first, grouped by rarity then class
 - **Why:** that is how you scan the conveyor: look for epics, take the ones needed first.
 - **Keep:** Build is a shopping list. Fusion ingredients belong on it, even ones no rebirth asks for.
 
-## 4. Only say what we know
+## 5. Only say what we know
 - **Why:** a confident wrong answer costs a droid or a pile of chips.
 - **Keep:** a cycle tracks one copy per droid, so "x more needed" comes only from the stash, which counts
   copies. Otherwise say "check copies". Unknown chip prices say "at least" or "unknown", never a guess.
 
-## 5. Never tell you to sell something you still need
+## 6. Never tell you to sell something you still need
 - **Why:** it is the most expensive mistake the tracker could cause.
 - **Keep:** one rule decides it everywhere: later rebirths, fusions the droid goes into, and droids a
   fusion is covering. "Sell now" is only for a droid you hold that has no uses left.
 
-## 6. Protect progress
+## 7. Protect progress
 - **Why:** a save is weeks of play, and it lives only on the player's device.
 - **Keep:** old saves and backups must always open. Big actions offer Undo or a recovery copy first. An
   update must never touch a save. Test upgrading from the previous release, not just a fresh start.
 
-## 7. The game is the source of truth
+## 8. The game is the source of truth
 - **Why:** other sites have been wrong. One had every cycle 6 rebirth wrong.
 - **Keep:** check chart data against the game with screenshots, not by comparing one website with another.
 
-## 8. Simple to look at, full detail one tap away
-- **Why:** the screen is small and attention is short. A gold 14 says "gold at RB 14" faster than the words do.
-- **How:** use a number and a colour before a sentence. Last use and reasons sit behind a tap.
+## 9. Simple to look at, full detail one tap away
+- **Why:** the screen is small and attention is short.
+- **How:** last use and reasons sit behind a tap.
 - **Keep:** the same colour, word or icon means the same thing on every screen. Show the decision first,
   and put full recipes, every use and explanations behind a tap. Test at phone and iPad sizes.
 
-## 9. Free, offline and no account
+## 10. Free, offline and no account
 - **Why:** it should open instantly and keep working when the connection does not.
 - **Keep:** no sign in, no server to depend on, and progress stays on the device.
 

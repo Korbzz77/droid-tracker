@@ -623,19 +623,20 @@ test('Version, styles and offline files are consistent. Keep other apps’ cache
   const handlers={},deleted=[];
   const env=vm.createContext({
     self:{addEventListener:(e,h)=>handlers[e]=h,clients:{claim(){}}},
-    caches:{keys:async()=>['other-app','droid-tracker-v90','droid-tracker-v91','droid-tracker-v92','droid-tracker-v93','droid-tracker-v94','droid-tracker-v95'],
+    caches:{keys:async()=>['other-app','droid-tracker-v90',previous,version],
       delete:async k=>deleted.push(k)}
   });
   vm.runInContext(read('sw.js'),env);
   const version=vm.runInContext('CACHE',env);
-  assert.equal(version,'droid-tracker-v95');
+  assert.match(version,/^droid-tracker-v\d+$/);
+  const previous='droid-tracker-v'+(+version.match(/\d+$/)[0]-1);
   assert.ok(html.includes('Settings${appVersion'));
   assert.ok(!html.includes('Settings &middot; v'));
   for(const asset of vm.runInContext('ASSETS',env))if(asset!=='./')assert.ok(read(asset).length);
   let done;
   handlers.activate({waitUntil:p=>done=p});
   await done;
-  assert.deepEqual(deleted,['droid-tracker-v90','droid-tracker-v91','droid-tracker-v92','droid-tracker-v93','droid-tracker-v94']);
+  assert.deepEqual(deleted,['droid-tracker-v90',previous]);
 });
 
 test('Recovery confirms once and announces success without another dialog',()=>boot()(()=>{

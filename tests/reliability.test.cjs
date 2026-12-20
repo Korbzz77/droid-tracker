@@ -206,11 +206,11 @@ test('All 416 last-use badges agree with Sell, including the 85 later fusion inp
     if(next)continue;
     level=rb.level;
     owned={[name]:t};
-    const row=gameCard(rb,'').split('data-k="'+key(name,t)+'"')[1].split('gcheck')[0];
+    const row=gameCard(rb,'').split('data-k="'+key(name,t)+'"')[1].split('class="mapReq')[0];
     const required=rbs().some(r=>r.level>level&&r.reqs.some(([fo])=>fusionOf(fo)?.ins.includes(name)));
     viewSell();
-    assert.equal(row.includes('>KEEP<'),required,name);
-    assert.equal(row.includes('>SELL<'),!required,name);
+    assert.equal(row.includes('Keep to'),required,name);
+    assert.equal(row.includes('Sell now'),!required,name);
     assert.equal(get('v-sell').innerHTML.includes('>KEEP<'),required,name);
     total++;
     if(required)protectedCount++;
@@ -549,7 +549,7 @@ test('Generated screens have balanced markup and defined styles across all cycle
 test('Version, styles and offline files are consistent. Keep other apps’ caches',async()=>{
   const css=html.split('<style>')[1].split('</style>')[0];
   assert.equal(css.split('{').length,css.split('}').length);
-  for(const cls of ['gkeep','greason','chipline','fhave','mt14'])assert.ok(css.includes('.'+cls));
+  for(const cls of ['mapPlan','planSub','chipline','fhave','mt14'])assert.ok(css.includes('.'+cls));
   const handlers={},deleted=[];
   const env=vm.createContext({
     self:{addEventListener:(e,h)=>handlers[e]=h,clients:{claim(){}}},
@@ -607,3 +607,31 @@ test('Live test mode isolates all progress, including undo and recovery after re
   assert.deepEqual(regular,previous);
   boot(regular)(()=>{assert.equal(owned.PIT,'kyellow');assert.equal(owned.R2,undefined)});
 });
+
+// v95 shipped once without its Settings container: render() threw on start-up, which stopped
+// the timers, the Settings panel and the service worker. The vm DOM above makes any element on
+// demand, so check the real markup: every element the script looks up must exist in the page
+// or be written by one of its templates.
+test('Every element the script looks up exists in the page or a template',()=>{
+  const body=html.split('<body')[1];
+  const script=body.split('<script>')[1].split('</script>')[0];
+  const markup=body.replace(/<script>[\s\S]*?<\/script>/g,'');
+  const made=new Set([...markup.matchAll(/id="([\w-]+)"/g),...script.matchAll(/id="([\w-]+)"/g)].map(m=>m[1]));
+  const wanted=new Set([...script.matchAll(/getElementById\(["']([\w-]+)["']\)/g)].map(m=>m[1]));
+  const missing=[...wanted].filter(id=>!made.has(id));
+  assert.deepEqual(missing,[]);
+  assert.ok(markup.includes('<div id="settings"'));
+});
+
+test('A droid on its last rebirth reads Last use, never Sell after its own card',()=>boot()(()=>{
+  let finals=0;
+  for(cycle of CYCLES){
+    level=0; owned={};
+    for(const rb of rbs()){
+      const card=gameCard(rb,'');
+      assert.ok(!card.includes('Sell<span class="sellAfter"> after <span>RB </span>'+rb.level+'<'),'RB '+rb.level);
+      finals+=(card.match(/>Last use</g)||[]).length;
+    }
+  }
+  assert.ok(finals>300,String(finals));
+}));

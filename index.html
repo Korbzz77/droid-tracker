@@ -870,8 +870,10 @@ h2.hh{font-size:16px;color:var(--txt);letter-spacing:.8px;margin-top:22px}
   .xf{display:flex}
 }
 @media(max-width:520px){
-  .logo{font-size:14px}
-  .logo svg{display:none}
+  /* There is no room for the wordmark beside the cycle and rebirth pickers, and it was being
+     clipped to "DROID". Show the icon alone; the text stays for screen readers. */
+  header .hrow .logo{font-size:0}
+  header .hrow .logo svg{display:block;width:26px;height:26px;margin-right:0}
   .sel{font-size:13px}
   .hbp{min-height:44px}
   .hbps{gap:5px}
@@ -985,7 +987,9 @@ nav button i{font-size:20px}
 .planMain .mapGrade:before{content:"·";margin-right:5px;color:#7a91ad}
 .planSub{color:#b3c3d7;font-size:12px;font-weight:450;white-space:nowrap}
 .recipe .planSub,.recipe .ic{color:#d2b0ff}
-.mapPlan.final .planMain,.mapPlan.now .planMain{color:#ffacb7;gap:0;font-weight:550}
+.mapPlan.now .planMain{color:#ffacb7;gap:0;font-weight:550}
+.mapPlan.final .planMain{color:#b4c2d4;gap:0;font-weight:550}
+.mapPlan.final .planSub{color:#8796aa}
 .mapPlan.final .ic,.mapPlan.now .ic{margin-right:6px;color:inherit}
 .mapPlan.now .planMain{color:#ffb4c0;background:#482835;padding:5px 9px;border-radius:7px}
 .sellAfter{margin-left:.29em}
@@ -1110,7 +1114,7 @@ nav button i{font-size:20px}
  .meter i{width:11px}.mapCount{gap:5px}
  .mapReq .qbtn{min-width:38px}
  .mapReq{padding-left:0}
- .drar{display:none}
+ .drar{font-size:11.5px}
  .dname{font-size:14px}
  .planMain{font-size:12px}
  .planSub{font-size:11px}
@@ -1153,7 +1157,7 @@ nav button i{font-size:20px}
 #v-all .mapCard.next .meter i.lit{background:var(--onAccent)}
 #v-all .mapCard.next .planSub,#v-all .mapCard.next .drar{color:#c5d8ef}
 #v-all .mapCard.next .recipe .planSub{color:#ebd2ff}
-#v-all .mapCard.next .final .planMain{color:#ffbfca}
+#v-all .mapCard.next .final .planMain{color:#dce7f5}
 #v-all .grid .upNext{display:inline-flex;gap:4px;align-items:center;border-radius:6px;font-weight:750;letter-spacing:.6px;line-height:1;padding:4px 7px}
 #v-all .grid .upNext .ic,.compact .mapLevel .ic{font-size:14px;stroke-width:2.7}
 #v-all .grid .done .upNext{background:#090f19b8;color:var(--accent)}
@@ -1202,7 +1206,7 @@ nav button i{font-size:20px}
  .grid .mapPlan{padding:6px 3px 6px 1px;margin-left:4px}
  .grid .planMain .mapGrade:before{display:none}
  .grid .mapPlan .dest{margin-right:2px}
- .grid .drar{display:none}
+ .grid .drar{font-size:12px}
  .compact .mapHead .mapLevel{font-size:14px}
 }
 @media(max-width:699px){
@@ -1298,6 +1302,7 @@ nav button i{font-size:20px}
 </header>
 
 <div class="wrap">
+  <div id="settings" class="hide"></div>
   <div id="testNotice" class="note hide" role="status"><strong>Test mode</strong> &middot; Changes stay in this tab. Your regular saves are separate.</div>
   <div id="saveWarning" class="note hide" role="alert">Some changes could not be saved on this device. Save a backup in Settings before closing the tracker.</div>
   <div id="v-home"></div>
@@ -2232,9 +2237,12 @@ function planButton(n,rb,t){
     const through=viaName&&!ownedTier(n);
     const past=rb<=level;
     kind=through?'through':sellNow?'now':past?'past':'final';
-    label=through?`${uiMap.ok}Via ${viaName}`:sellNow?`${uiMap.sell}Sell now`:past?'No more uses':`${uiMap.sell}Sell<span class="sellAfter"> after <span>RB </span>${rb}</span>`;
-    sub='';
-    description=`${n} · ${through?'Covered by '+viaName:sellNow?'Safe to sell now':past?'No more uses this cycle':'Sell after RB '+rb}. View all uses`;
+    /* On its last rebirth a droid used to read "Sell after RB <this card>" on every row, which
+       repeated the card's own number and filled the end of the cycle with red. "Last use" says
+       the same thing quietly; the red pill stays for droids you hold and can sell now. */
+    label=through?`${uiMap.ok}Via ${viaName}`:sellNow?`${uiMap.sell}Sell now`:past?'No more uses':'Last use';
+    sub=kind==='final'?'then sell':'';
+    description=`${n} · ${through?'Covered by '+viaName:sellNow?'Safe to sell now':past?'No more uses this cycle':'Last use this cycle, sell after RB '+rb}. View all uses`;
   }
   return `<button class="mapPlan ${kind}" data-route="${n}" data-from="${rb}" aria-label="${description}" title="${description}">
     <span class="planMain">${label}</span>${sub?`<span class="planSub">${sub}</span>`:''}
@@ -2258,7 +2266,7 @@ function gameCard(rb,q){
         ${qdot(n,t,'gdot')}
         <button class="mapDroid req" data-k="${key(n,t)}" aria-label="${n} · ${gradeName(t)} · ${rar}${by?' covered by '+by.f:''}" aria-pressed="${have}">
           <span class="dname">${n}${have?`<span class="ownedTick">${uiMap.ok}</span>`:''}</span>
-          <span class="dinfo">${gradeText(t)}<span class="drar">${by?'via '+by.f:rar}</span></span>
+          <span class="dinfo">${gradeText(t)}<span class="drar"${by?'':` style="color:${RARC[rar]}"`}>${by?'via '+by.f:rar}</span></span>
         </button>
         ${planButton(n,rb.level,t)}
       </div>`;
@@ -2311,7 +2319,7 @@ function viewAll(){
       </div>
       ${q?`<div class="resultsLine">${shown.length} of ${all.length} rebirths · <button id="showFullMap">Show full cycle</button></div>`:''}
     </div>
-    ${help?`<section class="mapHints">In Grid, tap a grade icon to set what you own. Tap a name to tick it off. The arrow shows the next rebirth and grade. Crossed arrows mark a fusion and show the output grade. Tap a forecast for the full sequence. <b>Sell after</b> means finish that rebirth first. <b>Sell now</b> means there are no uses left this cycle. <button class="hgot" id="hideMapHelp">Got it</button></section>`:''}
+    ${help?`<section class="mapHints">In Grid, tap a grade icon to set what you own. Tap a name to tick it off. The arrow shows the next rebirth and grade. Crossed arrows mark a fusion and show the output grade. Tap a forecast for the full sequence. <b>Last use</b> means nothing later in the cycle asks for that droid, so it can go once that rebirth is done. <b>Sell after RB N</b> under a forecast is its last use. <b>Sell now</b> means you hold it and nothing needs it again. <button class="hgot" id="hideMapHelp">Got it</button></section>`:''}
     ${shown.length?`<div class="mapRows ${mapLayout}" id="mapRows" style="--nrows:${Math.ceil(shown.length/2)}">${shown.map(r=>gameCard(r,q)).join('')}</div>`:'<div class="empty">No matching droids in this cycle.</div>'}
     <div class="mapFoot"><span>${shown.length} rebirths · ${3*shown.length} requirements</span>${sellAllLine()}</div>
   `;

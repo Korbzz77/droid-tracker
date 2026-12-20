@@ -403,81 +403,10 @@ a.sbtn{text-decoration:none;display:inline-flex;align-items:center}
   .stname span{max-width:100%}
 }
 
-/* compact build rows, grouped into a column per droid class */
-.bcols{display:grid;grid-template-columns:1fr;gap:0 16px;align-items:start}
-/* Three columns need about 300px each before "LEGENDARY Do not have" stops being cut off,
-   which an iPad held upright does not have. Two there, three once it is turned. */
-@media(min-width:640px){.bcols{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(min-width:940px){.bcols{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(min-width:1180px){.bcols{grid-template-columns:repeat(var(--bc,3),minmax(0,1fr))}}
-.bcolhead{position:sticky;top:calc(var(--hh,64px) + 1px);z-index:14;
-  background:rgba(8,8,14,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
-  font-size:var(--f0);letter-spacing:1.4px;text-transform:uppercase;font-weight:600;
-  color:var(--dim);padding:9px 0 8px;margin-top:6px;
-  border-bottom:1px solid var(--line)}
-.bcolhead b{color:var(--txt);margin-left:7px;font-weight:700}
-.crow{display:flex;align-items:center;gap:9px;background:var(--card);
-  border:1px solid transparent;border-radius:var(--r1);padding:8px 9px;margin-top:7px;
-  min-width:0;box-shadow:var(--sh1)}
-/* later rows step back by losing their card, not by fading: at 62% the names fell under
-   readable contrast on a dim screen */
-.crow.later{background:var(--bg2);box-shadow:none;border-color:var(--line)}
-.crow.later .cname{color:var(--dim)}
-/* Owning a droid and needing to upgrade it is a completely different job from not having
-   one at all, so the row carries a stripe and a lit dot, not just a differently coloured
-   word. The dot used to show the next needed tier even when you owned nothing, which made
-   an empty row look identical to a filled one. */
-.crow.fchain{flex-wrap:wrap}
-.chain{flex:1 0 100%;min-width:0;margin-top:2px;padding-top:4px;border-top:1px solid var(--line)}
-.chi{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:3px 8px;padding:4px 0 4px 4px;font-size:var(--f1)}
-.chn{font-weight:600;color:var(--txt)}
-.chn b{margin-left:7px;font-size:var(--f0);font-weight:700;letter-spacing:.3px}
 .chg{font-style:normal;color:var(--ok);font-size:var(--f0);font-weight:700;margin-left:6px}
-.chtag{font-size:var(--f0);font-weight:600;border-radius:7px;padding:2px 8px}
-.shop{background:var(--card);border-radius:var(--r2);margin:0 0 12px;box-shadow:var(--sh1)}
-.shoptop{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;color:var(--txt);
-  font:inherit;font-size:var(--f2);padding:11px 14px;cursor:pointer;text-align:left}
-.shoptop b{font-weight:700}
-.shopn{color:var(--dim);font-size:var(--f1);margin-left:auto}
-.shopar{color:var(--dim)}
-.shopbody{padding:0 14px 12px;display:flex;flex-wrap:wrap;gap:7px}
-.shopi{background:rgba(255,204,51,.12);border-radius:9px;padding:5px 10px;font-size:var(--f1);color:var(--warn)}
-.shopi b{font-weight:700}
-.shopi i{font-style:normal;font-weight:700;margin-left:4px;font-size:var(--f0)}
-.shopf{color:var(--dim);font-size:var(--f0);margin-left:4px}
-.shopnote{flex:1 0 100%;margin:2px 0 0}
-.cchip.cfeed{color:#7fb2ff;white-space:normal}
-.chd{background:var(--card3);color:var(--dim)}
 .cho{background:rgba(53,208,127,.14);color:var(--ok)}
-.chx{background:rgba(255,204,51,.14);color:var(--warn)}
-.crow.owned{background:rgba(255,204,51,.07);box-shadow:inset 3px 0 0 var(--warn),var(--sh1)}
-.crow.done{box-shadow:inset 3px 0 0 rgba(53,208,127,.45),var(--sh1)}
-.crow:not(.owned):not(.done) .gdot{opacity:.5}
-.crow.owned .cname{color:var(--txt)}
-.cmeta{flex:1;min-width:0}
-.cname{display:block;font-family:var(--display);font-weight:600;font-size:var(--f2);letter-spacing:.2px;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cst{display:block;font-size:var(--f0);font-weight:500;letter-spacing:.3px;margin-top:2px;
-  white-space:normal;line-height:1.35}
-/* The left stripe already says whether you own one and the background already says whether
-   it is due, so rarity goes on the status line instead of taking a channel that means
-   something else. */
-.crar{margin-right:6px;font-weight:600;letter-spacing:.4px;text-transform:uppercase}
-.cchip{display:block;font-size:var(--f0);font-weight:600;letter-spacing:.3px;margin-top:2px;
-  color:var(--dim);white-space:normal}
 .chipline{font-size:var(--f1);color:var(--dim);font-weight:500;line-height:1.5;padding-bottom:10px}
 .chipline b{color:var(--txt);font-weight:700}
-.cst.none{color:var(--bad)}
-.cst.up{color:var(--warn);font-weight:600}
-.cst.done{color:var(--ok)}
-.cst.past{color:var(--dim2)}
-.cneed{flex:0 0 auto;display:inline-flex;align-items:center;gap:3px;
-  font-size:var(--f0);font-weight:600;padding:4px 7px;border-radius:6px;white-space:nowrap}
-.cneed .gbi{font-size:11px}
-/* the next grade sits above the highest one the cycle ever wants, so the pair reads as
-   "this now, that eventually" without costing the row any width */
-.cneedwrap{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;gap:3px}
-.cmax{font-size:var(--f0);font-weight:700;letter-spacing:.3px;white-space:nowrap;opacity:.9}
 /* one stroke icon style, sized to the text it sits with */
 .ic{width:1em;height:1em;display:inline-block;vertical-align:-.13em;flex:0 0 auto;
   fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
@@ -485,16 +414,6 @@ a.sbtn{text-decoration:none;display:inline-flex;align-items:center}
 /* Small classes for what used to be repeated inline style attributes. Inline styles meant
    every colour and spacing fix had to be made in two places, which is how the palette drifted
    in the first place. Tier and rarity colours stay inline: those are data, not styling. */
-/* the rarity band, wearing the same colour it wears on the droidex and in fusion */
-.brar{margin-bottom:20px}
-.brarhead{display:flex;align-items:center;gap:9px;padding:9px 12px;margin:14px 0 2px;
-  border-radius:var(--r1);background:var(--bg2);box-shadow:inset 3px 0 0 var(--fr);
-  font-size:var(--f0);font-weight:600;letter-spacing:1.2px;text-transform:uppercase;
-  color:var(--fr)}
-.brarhead b{color:var(--txt);font-weight:700}
-@supports(background:color-mix(in srgb,red,blue)){
-  .brarhead{background:color-mix(in srgb,var(--fr) 13%,var(--card))}
-}
 .sellall{display:flex;align-items:center;gap:12px;margin-top:22px;padding:14px;
   background:var(--card);border-radius:var(--r2);box-shadow:var(--sh1)}
 .sellall.spent{opacity:.55}
@@ -503,8 +422,6 @@ a.sbtn{text-decoration:none;display:inline-flex;align-items:center}
 .sellline.armed{background:var(--bad);color:#fff;border-color:var(--bad)}
 .sellall .rbtn[disabled]{cursor:default;border-color:var(--line2);color:var(--dim2)}
 .sellall .mini{font-weight:500;line-height:1.5}
-.colnote{padding:10px 2px}
-.collater{padding:12px 2px 2px}
 .countline{padding-bottom:9px}
 .fill{flex:1;min-width:0}
 .hi{color:var(--txt)}
@@ -513,7 +430,6 @@ a.sbtn{text-decoration:none;display:inline-flex;align-items:center}
 .sellsub{margin-left:21px}
 .stitle{font-weight:700;font-size:var(--f4);margin-bottom:2px}
 .ssub{margin:6px 0 12px}
-.cneed.done{background:var(--card3);color:var(--dim)}
 .pill.sell{background:rgba(255,84,112,.15);color:var(--bad)}
 .pill.keep{background:rgba(255,204,51,.15);color:var(--warn)}
 .qnone .qsw{background:var(--card3)}
@@ -677,22 +593,10 @@ to{opacity:1;transform:none}}
 .btn:hover{filter:brightness(1.07)}
 nav button:hover{color:var(--txt)}
 }
-.actionbar{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:4px 0 14px}
-.actfilter,.nextact{--ink:var(--txt)}
-.actfilter.buy,.nextact.buy{--ink:var(--ok)}.actfilter.upgrade,.nextact.upgrade{--ink:#75cfff}
-.actfilter.fuse,.nextact.fuse{--ink:#cfadff}.actfilter.keep{--ink:var(--warn)}.actfilter.sell{--ink:#ff8395}
-.actfilter{display:flex;justify-content:center;align-items:center;gap:8px;min-width:0;
-  min-height:40px;border-radius:var(--r1);border:1px solid var(--line2);font:600 var(--f2) var(--display);
-  background:var(--card);color:var(--ink);cursor:pointer}
-.actfilter b{font:600 var(--f1) var(--display);font-variant-numeric:tabular-nums}
-.actfilter.all{--ink:var(--txt)}
-.actfilter[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
-.actfilter:hover{border-color:var(--ink)}
-.nextact{display:block;text-transform:uppercase;color:var(--ink);letter-spacing:.9px;font-size:10px;
+.nextact{--ink:var(--txt)}
+.nextact.buy{--ink:var(--ok)}.nextact.upgrade{--ink:#75cfff}
+.nextact.fuse{--ink:#cfadff}.nextact{display:block;text-transform:uppercase;color:var(--ink);letter-spacing:.9px;font-size:10px;
   font-weight:700;line-height:1.4;margin-bottom:1px}
-@media(max-width:620px){.actionbar{grid-template-columns:repeat(3,minmax(0,1fr))}}
-.crow .cname{white-space:normal;overflow-wrap:anywhere}
-.crow .cmeta{flex:1 1 100px}
 .planline,.planwarn,.revnote{font-size:var(--f1);line-height:1.5;color:var(--dim);margin-top:8px}
 .planline b{color:var(--txt);margin-right:4px}
 .planwarn{color:#ffd967;background:#ffcc3310;border-left:2px solid var(--warn);padding:7px 10px}
@@ -733,8 +637,7 @@ nav button{border-radius:11px;display:flex;align-items:center;justify-content:ce
   min-height:44px;padding:0 4px;gap:7px;color:var(--dim);font:700 13px var(--display)}
 nav button i{font-size:18px;line-height:1;margin:0}
 nav button.on:hover{color:var(--onAccent)}
-.sel,.gear,.hbp,.sbtn,.qrow,.actfilter,.sxfuse,.planlink,.sttoggle,.stadd,.stsub,.xgroup,
-.revopt,.chip,.xn,.xc,.xf,.xw,#stopFusion{min-height:44px}
+.sel,.gear,.hbp,.sbtn,.qrow,.sxfuse,.planlink,.sttoggle,.stadd,.stsub,.xgroup,.revopt,.chip,.xn,.xc,.xf,.xw,#stopFusion{min-height:44px}
 .gear,.qbtn,.stsub,#stopFusion{min-width:44px}
 .gear{padding:0;font-size:19px}
 .chip{display:inline-flex;align-items:center;justify-content:center}
@@ -746,10 +649,6 @@ h2.hh{font-size:16px;color:var(--txt);letter-spacing:.8px;margin-top:22px}
 .xhdr .xc{font-size:11px;letter-spacing:0}
 .xscroll{scroll-padding-left:180px}
 .xn{min-width:156px}
-#v-build .btools{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding-bottom:10px}
-#v-build .btools .searchwrap{flex:1 0 100%;margin:0}
-#v-build .btools .chips{margin:0;gap:6px}
-.bcolhead{position:static}
 .jump{background:var(--card3);border:1px solid #ffffff21;color:var(--txt);
   font:700 14px var(--display);min-height:44px;padding:0 14px;border-radius:12px;cursor:pointer}
 #v-home{animation:vin .22s ease}
@@ -843,7 +742,7 @@ h2.hh{font-size:16px;color:var(--txt);letter-spacing:.8px;margin-top:22px}
 @media(max-width:679px){
   .wrap{padding:0 10px 30px}
   .btools{margin:0 -10px 4px;padding:8px 10px}
-  #v-build .btools,#v-index .btools{position:static}
+  #v-index .btools{position:static}
   .homehero{grid-template-columns:1fr;margin-top:12px}
   .dialbox{display:flex;align-items:center;justify-content:center;gap:20px;padding:12px}
   .dial{width:92px}
@@ -1278,6 +1177,89 @@ nav button i{font-size:20px}
  .compact .mapPlan .planMain{max-width:100%}
 }
 @media(max-height:540px) and (orientation:landscape){#mapTools{position:static}.mapCard{scroll-margin-top:6px}}
+/* Build: the shopping list at the conveyor. Wears the Roadmap's card and header colours. */
+.bBar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;margin:18px 0 10px}
+.bTitle{display:flex;align-items:center;gap:11px;margin-right:auto}
+.bTitle h1{font:730 21px/1.2 var(--display);margin:0;letter-spacing:-.4px;white-space:nowrap}
+.bMode{display:flex;gap:3px;padding:3px;border:1px solid var(--line2);border-radius:12px;background:var(--card)}
+.bMode button{min-height:38px;padding:0 12px;border:0;border-radius:9px;background:none;color:var(--dim);
+  font:700 13px var(--display);cursor:pointer;position:relative}
+.bMode button:after{content:"";position:absolute;inset:-4px 0}
+.bMode button[aria-pressed="true"]{background:var(--pastHead);color:var(--txt)}
+.bMode b{margin-left:4px;font-variant-numeric:tabular-nums}
+.bFind{display:flex;gap:8px;flex:0 1 330px;min-width:0}
+.bFind .searchwrap{flex:1;min-width:0;margin:0}
+.bFind .search{min-height:44px;padding-top:9px;padding-bottom:9px}
+.bJump{position:sticky;top:var(--hh,64px);z-index:12;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;
+  padding:8px 0;background:var(--bg)}
+.bJump button{min-height:46px;padding:0 2px;border-radius:11px;border:1px solid var(--line2);background:var(--card);
+  color:var(--fr);font:700 13px var(--display);cursor:pointer}
+.bJump b{color:var(--txt);margin-left:6px;font-variant-numeric:tabular-nums}
+.bJump button.on{background:var(--fr);border-color:var(--fr);color:#14101c}
+.bJump .on b{color:#14101c}
+.bJump button:disabled{opacity:.45;cursor:default}
+.bGroup,.bRecipe{border:1px solid var(--line2);border-radius:15px;background:var(--card);margin:10px 0;overflow:hidden;
+  scroll-margin-top:calc(var(--hh,64px) + 68px)}
+.bHead{display:flex;align-items:center;gap:9px;width:100%;min-height:48px;padding:0 14px;border:0;background:var(--futureHead);
+  color:var(--fr);font:700 16px var(--display);text-align:left}
+button.bHead{cursor:pointer}
+.bHead b{color:var(--txt);font-variant-numeric:tabular-nums}
+.bHead span{margin-left:auto;font:600 12px var(--display);color:var(--dim)}
+.bHead .ic{width:16px;height:16px;color:var(--dim)}
+.bGroup.open .bHead .ic{transform:rotate(90deg)}
+.bCols{display:grid;grid-template-columns:repeat(var(--bc,3),minmax(0,1fr))}
+.bCol{min-width:0}
+.bCol+.bCol{border-left:1px solid var(--line2)}
+.bClass h3{font:700 12px var(--display);letter-spacing:1.2px;text-transform:uppercase;color:var(--dim);margin:0;padding:12px 12px 5px}
+.bClass h3 b{color:var(--txt);margin-left:6px}
+.c-worker,.c-astromech{order:1}.c-battle{order:2}.c-protocol{order:3}
+.bRow{display:flex;flex-wrap:wrap;align-items:center;gap:0 4px;min-height:58px;padding:6px 11px 6px 2px}
+.bRow+.bRow{border-top:1px solid var(--line2)}
+.bRow .qbtn{background:none;margin:0;flex:none;min-width:40px}
+.bName{flex:1 1 0;min-width:0;min-height:44px;padding:0;border:0;background:none;color:var(--txt);text-align:left;font-family:inherit}
+button.bName,button.bFor{cursor:pointer}
+.bName strong{display:flex;align-items:center;gap:6px;font:700 15px/1.25 var(--display);overflow-wrap:anywhere}
+.bName strong .ic{width:15px;height:15px;color:#d6b1ff}
+.bName span{font-size:12px;font-weight:600;line-height:1.4}
+.bName>span{display:block;color:var(--dim);margin-top:1px}
+.bName i{font-style:normal;text-transform:capitalize}
+.bHeld{box-shadow:inset 3px 0 0 var(--warn)}
+.bDone .bName strong{color:var(--dim)}
+.bNeed{flex:0 1 auto;max-width:56%;text-align:right}
+.bBadge{display:inline-block;font:700 13px var(--display);border-radius:7px;padding:3px 8px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.bQuiet{background:var(--card3);color:var(--dim)}
+.bTop{display:block;font-size:12px;font-weight:600;margin-top:4px;color:var(--dim)}
+.bTop .mapGrade,.bTop b{white-space:nowrap}
+.bTop b{color:var(--txt);font-weight:600}
+.bFor{flex:0 0 100%;min-height:26px;padding:3px 0 3px 44px;border:0;background:none;color:#8fbcff;text-align:left;
+  font:500 12px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.bFor b{color:var(--txt);font-weight:700}
+.bRecipes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start;margin-top:10px}
+.bRecipe{margin:0;scroll-margin-top:calc(var(--hh,64px) + 10px)}
+.bRecipe .bRow{background:var(--futureHead)}
+.bRecipe .bName{min-height:0}
+.bRecipe ul{list-style:none;margin:0;padding:4px 14px}
+.bRecipe li{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:8px 0;font:600 14px var(--display)}
+.bRecipe li+li{border-top:1px solid var(--line2)}
+.bRecipe li span{font-size:12px;color:var(--dim);text-align:right}
+.bRecipe li .bOk{color:var(--ok)}
+.bRecipe .planline,.bRecipe .planwarn{margin:0 14px 8px}
+.bRecipe .planlink{margin:0;padding:6px 14px;width:100%;border-top:1px solid var(--line2)}
+.bAll{min-height:44px;margin-top:8px}
+@media(hover:hover){.bHead:is(button):hover,.bJump button:not(.on):not(:disabled):hover{background:var(--card3)}}
+@media(max-width:719px){
+  .bFind{flex:1 0 100%}
+  .bJump{gap:5px}
+  .bJump button{font-size:11.5px;line-height:1.35}
+  .bJump b{display:block;margin:0;font-size:14px}
+  .bCols{display:flex;flex-direction:column}
+  .bCol{display:contents}
+  .bClass h3{background:#ffffff08;padding:8px 14px}
+  .bRow{padding-right:14px}
+  .bRecipes{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:365px){.bTitle h1{font-size:17px}.bMode button{padding:0 8px}.bJump button{font-size:10px}}
+@media(max-height:540px) and (orientation:landscape){.bJump{position:static}.bGroup{scroll-margin-top:6px}}
 </style>
 </head>
 <body>
@@ -1447,13 +1429,11 @@ let level=savedLevel(cycle);
 /* Rebirth level and inventory belong to a cycle. The index and stash are shared. */
 migrateOwnership();
 let owned=loadOwnership(cycle);
-let view="home", lookahead=3, showOwned=false, settingsOpen=false, pending=null;
+let view="home", buildMode="droids", showOwned=false, settingsOpen=false, pending=null;
 /* filled in from the service worker's cache name near the end of the script */
 let appVersion="";
-/* Two ways to read the same list. By rebirth answers "what is next", by rarity answers
-   "what is this tier costing me", which is the question if you plan a whole cycle at once.
-   Kept because it is a preference rather than a filter: you would not want to re-pick it. */
-let buildGroup=store.get("dt_buildgroup","level");
+/* Rarity groups left open on Build. null means never touched, so the soonest one opens. */
+let buildOpen=store.get("dt_build_open",null);
 let searchQ="", roadQ="", fuseQ="";
 let idxQ="", idxCls="all", idxHideDone=false, idxGaps=false;
 
@@ -1613,10 +1593,6 @@ function toggleHelp(v){
   else helpOpen[v]=true;
   render();
 }
-
-/* the belt shopping list on the Build screen can be folded away, and stays that way */
-let shopOpen=store.get("dt_shop_open",true)!==false;
-function toggleShop(){ shopOpen=!shopOpen; store.set("dt_shop_open",shopOpen); render() }
 
 /* ---- render helpers ---- */
 /* Gold and stellar are a few degrees apart on the wheel and read as the same yellow at the
@@ -1863,7 +1839,7 @@ function viewHome(){
   const total=lastRb(cycle),future=rbs().filter(rb=>rb.level>level);
   const [next,...later]=future,covered=next?coveredCount(next):0;
   const plans=fusionPlans(),dex=indexEntries();
-  const needed=new Set(future.flatMap(rb=>rb.reqs.filter(([n,t])=>!has(n,t)).map(([n])=>n)));
+  const needed=buildRows(plans).filter(x=>x.first).length;
   const canSell=Object.keys(owned).filter(n=>!usesAfter(n).length).length;
   const canFuse=[...plans.values()].filter(a=>a.p).length;
   const entries=dex.filter(e=>craftedHas(e.n,e.q)).length;
@@ -1884,7 +1860,7 @@ function viewHome(){
       </div>
     </section>
     <div class="metrics">
-      ${metric("build","Build",needed.size,"Droids still needed","#75cfff","M3 17v-4L13 3l4 4L7 17z M10 6l4 4")}
+      ${metric("build","Build",needed,"Droids still needed","#75cfff","M3 17v-4L13 3l4 4L7 17z M10 6l4 4")}
       ${metric("sell","Sell",canSell,"No future uses","#ff91a1","M2 11l9-9h7v7l-9 9z M14 6h.1")}
       ${metric("fuse","Fusion",canFuse+"<small> / "+FUSIONS.length+"</small>","Recipes from stash","#c9a4ff","M2 5h3c5 0 5 10 10 10h3m-3-3 3 3-3 3M2 15h3l2-1m6-8 2-1h3m-3-3 3 3-3 3")}
       ${metric("index","Droidex",entries+"<small> / "+dex.length.toLocaleString("en-AU")+"</small>","Entries collected","#50dfae","M3 3h5v5H3z M12 3h5v5h-5z M3 12h5v5H3z M12 12h5v5h-5z")}
@@ -1899,7 +1875,7 @@ function navigate(target){
   if(view==="all"&&!roadQ)positionMap(Math.min(level+1,lastRb(cycle)));
 }
 function openSummary(target){
-  if(target==="build"){searchQ="";buildFilter="all";showOwned=false}
+  if(target==="build"){searchQ="";buildFilter="all";buildMode="droids";showOwned=false}
   if(target==="fuse"){fuseSrc="stash";fuseQ=""}
   if(target==="index"){idxCls="all";idxQ="";idxHideDone=false;idxGaps=false}
   navigate(target);
@@ -1914,181 +1890,191 @@ function jumpToRebirth(rb){
   }
 }
 
-function viewBuild(){
-  const byRar=buildGroup==="rarity";
-  const deep=lastRb(cycle);
-  const upto=byRar?deep:Math.min(level+lookahead,deep);
-  const all=new Set(); rbs().forEach(rb=>rb.reqs.forEach(([n])=>all.add(n)));
-  // Include held recipes and ingredients outside this cycle's own chart.
-  for(const n of Object.keys(owned))if(DCLASS[n])all.add(n);
-  const plans=fusionPlans();
-  const infos=[...all].map(n=>{
-    const x=droidInfo(n),plan=plans.get(n);
-    return {...x,plan,action:buildAction(x,plan)};
-  });
-  const active=infos.filter(x=>x.nextNeed)
-    .sort((a,b)=>a.nextNeed.lvl-b.nextNeed.lvl||a.n.localeCompare(b.n));
-  const q=searchQ.trim().toUpperCase();
-  const hit=x=>!q||x.n.includes(q)||x.plan?.f.ins.some(n=>n.includes(q));
-  const filtered=infos.filter(hit);
-  const actions=Object.entries(buildLabels).map(([k,label])=>{
-    const total=filtered.filter(x=>k==="all"?x.nextNeed:x.action===k).length;
-    return `<button class="actfilter ${k}" data-action="${k}" aria-pressed="${buildFilter===k}"
-      aria-label="${label} · ${total}">${label}<b>${total}</b></button>`;
-  }).join("");
-  const showHeld=buildFilter==="keep"||buildFilter==="sell";
-  const shown=active.filter(x=>hit(x)&&(buildFilter==="all"||x.action===buildFilter));
-  const maxed=filtered.filter(x=>!x.nextNeed&&(!showHeld||x.action===buildFilter))
-    .sort((a,b)=>a.n.localeCompare(b.n));
-
-  /* What the upgrades add up to. Only droids you hold count, because a droid you do not
-     have has to be bought or crafted before a chip can be spent on it. The first figure is
-     the window you are looking at and the second is the whole cycle, each taken to the
-     highest quality asked for in that stretch rather than just the next step. */
-  const chipNear=chipBudget(active,upto), chipAll=chipBudget(active,deep);
-  const estimate=p=>p.partial?(p.chips?"at least "+fmtChips(p.chips):"cost unknown"):fmtChips(p.chips);
-  const chipLine=!chipAll.chips&&!chipAll.partial ? "" : `<div class="chipline">Upgrade chips for the droids you hold: ${
-    upto<deep ? `<b>${estimate(chipNear)}</b> to reach rebirth ${upto}, ` : ""}<b>${estimate(chipAll)}</b>
-    to finish cycle ${cycle}. Droids you still have to buy are not counted.${
-      chipAll.partial?" Fusion upgrades and Kyber colour changes are unpriced and excluded.":""}</div>`;
-
-  /* One row per droid, two lines tall. Quality is set through the colour swatch, which opens
-     the same picker as everywhere else, so the tall strip of tier chips is no longer needed. */
-  /* A fusion droid is not on the belt, so the row also says what goes into it. The result takes
-     the lowest quality put in, so every ingredient is listed at the quality the fusion is wanted
-     at. An ingredient the chart asks for anyway says when, and one it never asks for is flagged
-     as bought only for this. */
-  /* Which fusions still due this cycle each droid goes into, so a row on the belt list can say
-     it is wanted twice over: once for itself and again as an ingredient. */
+/* One row per droid for Build, and the number on Home. A droid can be wanted by the chart, by a
+   fusion it goes into, or both, so `first` is whichever unmet need comes soonest. Ingredients the
+   chart never names, such as A-LT in cycle 6, get a row too. The cycle list tracks one copy per
+   droid, so `expected` (stash, else one cycle copy) decides what is open, while `short` and
+   `weak` come from stash counts alone and are the only figures shown as a number still needed. */
+function buildRows(plans=fusionPlans()){
+  const names=new Set(rbs().flatMap(rb=>rb.reqs.map(([n])=>n)));
+  for(const n of Object.keys(owned)) if(DCLASS[n]) names.add(n);
   const feeds={};
-  FUSIONS.forEach(f=>{
-    const due=rbs().some(rb=>rb.level>level&&rb.reqs.some(r=>r[0]===f.out&&!has(f.out,r[1])));
-    if(!due) return;
-    const c={}; f.ins.forEach(i=>{c[i]=(c[i]||0)+1});
-    Object.keys(c).forEach(i=>{(feeds[i]=feeds[i]||[]).push(f.out+(c[i]>1?" ×"+c[i]:""))});
-  });
-  const feedTag=n=>{const a=feeds[n]; return !a?"":`<span class="cchip cfeed">also feeds ${a.slice(0,2).join(", ")}${a.length>2?" +"+(a.length-2):""}</span>`};
-  // Allocate copies once, including ingredients the chart also names directly.
-  const shop={};
-  for(const {f,due,expected} of plans.values()){
-    if(!expected||due.lvl>upto||!hit({n:f.out,plan:{f}}))continue;
-    for(const n of expected.missing){
-      const k=key(n,due.tier),e=shop[k]||={n,t:due.tier,k:0,fs:[]};
-      e.k++;if(!e.fs.includes(f.out))e.fs.push(f.out);
-    }
+  for(const a of plans.values()) if(a.book) for(const [n,k] of Object.entries(needOf(a.f))){
+    const count=list=>list.filter(x=>(Array.isArray(x)?x[0]:x)===n).length;
+    names.add(n);
+    (feeds[n]||=[]).push({out:a.f.out,k,lvl:a.due.lvl,t:a.due.tier,
+      miss:count(a.expected.missing),low:count(a.expected.low),
+      short:count(a.parts.missing),weak:count(a.parts.low)});
   }
-  const shopList=Object.keys(shop).map(k=>shop[k]).sort((a,b)=>a.n<b.n?-1:1);
-  const shopBox=!shopList.length||!["all","buy"].includes(buildFilter)?"":`<div class="shop">
-    <button class="shoptop" data-shop="1" aria-expanded="${shopOpen}"><b>Missing fusion ingredients · through RB ${upto}</b>
-      <span class="shopn">${shopList.reduce((t,e)=>t+e.k,0)===1?"1 droid":shopList.reduce((t,e)=>t+e.k,0)+" droids"}</span><span class="shopar">${shopOpen?"&#9662;":"&#9656;"}</span></button>
-    ${shopOpen?`<div class="shopbody">${shopList.map(e=>`<span class="shopi"><b>${e.n} &times;${e.k}</b>
-      <i style="color:${TXT[e.t]}">${ABBR[e.t]}</i> <span class="shopf">for ${e.fs.join(", ")}</span></span>`).join("")}
-      <div class="mini shopnote">Counts copies in My stash first. For an ingredient missing from the stash, one cycle copy counts towards this estimate. Check mission droids in world missions.</div></div>`:""}
-  </div>`;
-  const chain=a=>{
-    const {f,due,parts}=a;
-    return `<div class="chain">${Object.entries(needOf(f)).map(([n,k])=>{
-      const count=parts.use.filter(([i,q])=>i===n&&satisfies(q,due.tier)).length;
-      const short=parts.missing.filter(i=>i===n).length;
-      const low=k-count-short;
-      const info=[count?`${count}/${k} ready`:"",low?`${low} to upgrade`:"",short?`${short} short in stash`:""].filter(Boolean).join(" · ");
-      return `<div class="chi"><span class="chn">${k>1?k+"× ":""}${n}<b style="color:${TXT[due.tier]}">${ABBR[due.tier]}</b></span>
-        <span class="chtag ${count===k?"chd":"chx"}">${info}</span></div>`;
-    }).join("")}${planAdvice(a)}
-    <button class="planlink" data-recipe="${f.out}">View ${f.out} in Fusion &rarr;</button></div>`;
-  };
-  const crow=(x,later)=>{
-    const rar=`<b class="crar" style="color:${RARC[x.rar]}">${x.rar}</b>`;
-    const st = x.nextNeed
-      ? (x.cov ? `<span class="cst up">${rar}${x.cov.f} ${ABBR[x.cov.t]} &rarr; ${ABBR[x.nextNeed.t]}</span>`
-        : x.held ? `<span class="cst up">${rar}Have ${ABBR[x.held.t]} &rarr; ${ABBR[x.nextNeed.t]}</span>`
-                : `<span class="cst none">${rar}Do not have</span>`)
-      : (feeds[x.n] ? `<span class="cst up">${rar}${x.held?"Keep for fusion":"Fusion ingredient"}</span>`
-        : x.maxed ? `<span class="cst done">${rar}${x.cov?"Covered by "+x.cov.f:"Fully upgraded"}</span>`
-                 : `<span class="cst past">${rar}Not needed again</span>`);
-    /* only your own droid can be upgraded, so the price is from what you hold, not from
-       whatever a fusion happens to be covering */
-    const price=x.held&&x.nextNeed?chipCost(x.n,x.rar,x.held.t,x.nextNeed.t):null;
-    const top=x.L.filter(e=>e.lvls.some(l=>l>level)).pop();
-    const ceiling = x.nextNeed && top && top.t!==x.nextNeed.t
-      ? `<span class="cmax" style="color:${TXT[top.t]}">&uarr;${ABBR[top.t]}</span>` : "";
-    const need=x.nextNeed
-      ? `<span class="cneedwrap"><span class="cneed" style="background:${TC[x.nextNeed.t]};color:${LIGHT[x.nextNeed.t]?"#14141c":"#fff"}">${
-          rbMark(x.nextNeed.t)}${x.nextNeed.lvl}</span>${ceiling}</span>`
-      : `<span class="cneed done">${x.action==="keep"?"KEEP":x.action==="sell"?"SELL":"DONE"}</span>`;
-    const recipe=x.plan?.book, action=x.action;
-    const label=actionLabel(x.n,action,x.plan);
-    const reason=action==="keep"?usesAfter(x.n)[0]:null;
-    const next=reason?`<span class="cchip">${reason.for?"For "+reason.for:reason.n?"Covers "+reason.n:"Needed"} at RB ${reason.lvl}</span>`:"";
-    return `<div class="crow ${x.nextNeed?(x.held?"owned":""):(x.maxed?"done":"")} ${later?"later":""} ${recipe?"fchain":""}">
-      ${qdot(x.n,(x.held||x.nextNeed||x.L[0]).t,"gdot")}
-      <span class="cmeta">${action&&x.nextNeed?`<span class="nextact ${action}">${label}</span>`:""}<span class="cname">${x.n}</span>${st}${price
-        ?`<span class="cchip">${estimate(price)}${price.chips?" chips":""}</span>`:""}${feedTag(x.n)}${next}</span>${need}${recipe?chain(x.plan):""}</div>`;
-  };
-  const column=(cls,list)=>{
-    const mine=list.filter(x=>DCLASS[x.n]===cls);
-    const due=mine.filter(x=>x.nextNeed.lvl<=upto);
-    const later=mine.filter(x=>x.nextNeed.lvl>upto);
-    return `<div>
-      <div class="bcolhead">${CLS_LABEL[cls]}<b>${mine.length}</b></div>
-      ${due.map(x=>crow(x)).join("")||`<div class="mini colnote">Nothing due.</div>`}
-      ${later.length?`<div class="mini collater">${later.length} needed later in cycle ${cycle}</div>
-        ${later.map(x=>crow(x,true)).join("")}`:""}
-    </div>`;
-  };
-  const classes=list=>["worker","astromech","battle"]
-    .concat(list.some(x=>DCLASS[x.n]==="protocol")?["protocol"]:[]);
-  const cols=list=>{const cs=classes(list);
-    return `<div class="bcols" style="--bc:${cs.length}">${cs.map(c=>column(c,list)).join("")}</div>`};
-  const byRarity=()=>RAR_ORDER.filter(r=>r!=="iconic").map(r=>{
-    const inRar=shown.filter(x=>x.rar===r);
-    if(!inRar.length) return "";
-    return `<div class="brar" style="--fr:${RARC[r]}">
-      <div class="brarhead">${r}<b>${inRar.length}</b></div>${cols(inRar)}</div>`;
-  }).join("");
+  return [...names].map(n=>{
+    const x=droidInfo(n),plan=plans.get(n);
+    const parts=(feeds[n]||[]).sort((a,b)=>a.lvl-b.lvl);
+    const part=parts.find(p=>p.miss||p.low);
+    const chart=x.nextNeed?{lvl:x.nextNeed.lvl,t:x.nextNeed.t}:null;
+    const first=part&&(!chart||part.lvl<chart.lvl)?{lvl:part.lvl,t:part.t,part}:chart;
+    const action=first?.part?(part.miss?"buy":"upgrade")
+      :buildAction(x,plan)||(parts.length&&stTot(n)?"keep":null);
+    const high=x.L.filter(e=>dueAbove(e,level)!==null&&!has(n,e.t)).pop();
+    const top=first&&high&&TIERS.indexOf(high.t)>TIERS.indexOf(first.t)
+      ?{t:high.t,lvl:dueAbove(high,level)}:null;
+    return {...x,plan,parts,first,top,action};
+  }).sort((a,b)=>(a.first?.lvl??99)-(b.first?.lvl??99)||a.n.localeCompare(b.n));
+}
+const buildHit=(x,q)=>!q||x.n.includes(q)||!!x.plan?.f.ins.some(n=>n.includes(q));
+/* Until you open or close one yourself, the group holding the soonest need is open. */
+function openGroups(rows){
+  if(Array.isArray(buildOpen)) return buildOpen;
+  const soon=rows.find(x=>x.first);
+  return soon?[soon.rar]:[];
+}
+function toggleBuildGroup(r,jump){
+  const now=openGroups(buildRows());
+  if(!jump||!now.includes(r)){
+    buildOpen=now.includes(r)?now.filter(x=>x!==r):[...now,r];
+    store.set("dt_build_open",buildOpen);
+    viewBuild();
+  }
+  if(jump) document.getElementById("bg-"+r)?.scrollIntoView({block:"start"});
+  else document.querySelector(`[data-bgroup="${r}"]`)?.focus({preventScroll:true});
+}
+function openBuildRecipe(n){
+  buildMode="fusions"; searchQ=""; viewBuild();
+  const card=document.getElementById("bf-"+n.replace(/ /g,"-"));
+  if(card){ card.focus({preventScroll:true}); card.scrollIntoView({block:"start"}) }
+}
+const rbBadge=(lvl,t)=>`<em class="bBadge" style="background:${TC[t]};color:${LIGHT[t]?"#14141c":"#fff"}">RB ${lvl}</em>`;
 
+/* What the cycle's fusions take from this droid. A number still needed is only shown once the
+   stash holds at least one, because that is the only place copies are counted. */
+const shortText=(short,weak)=>[short?`${short} more needed`:"",weak?`${weak} to upgrade`:""].filter(Boolean).join(", ");
+function partLines(x){
+  if(!x.parts.length) return "";
+  const counted=stTot(x.n)>0, sum=k=>x.parts.reduce((t,p)=>t+p[k],0);
+  const left=(short,weak)=>!counted?"":` · <b>${shortText(short,weak)||"in stash"}</b>`;
+  const many=x.parts.length>1;
+  return `${many?`<span class="bFor">${sum("k")} copies for ${x.parts.length} fusions${left(sum("short"),sum("weak"))}</span>`:""}${
+    x.parts.map(p=>`<button class="bFor" data-bfuse="${p.out}" aria-label="${p.k} for ${p.out} at RB ${p.lvl}, ${gradeName(p.t)}. View recipe">${
+      p.k} for ${p.out} · RB ${p.lvl} ${gradeName(p.t)}${many?"":left(p.short,p.weak)}</button>`).join("")}`;
+}
+function buildRow(x){
+  const {n,first,action,held,plan}=x, recipe=plan?.due;
+  let status, badge;
+  if(first){
+    const want=gradeText(first.t);
+    const price=action==="upgrade"&&held?chipCost(n,x.rar,held.t,first.t):null;
+    const cost=price?` · ${price.partial?(price.chips?"at least "+fmtChips(price.chips)+" chips":"cost unknown"):fmtChips(price.chips)+" chips"}`:"";
+    status=first.part&&held&&action==="buy"?`Have ${gradeText(held.t)} · check copies`
+      :x.cov&&!first.part?`${x.cov.f} ${gradeText(x.cov.t)} → ${want}`
+      :held?`Have ${gradeText(held.t)} → ${want}${cost}`:want;
+    if(plan?.book&&action!=="buy") status+=` · ${actionLabel(n,action,plan)}`;
+    if(action==="buy"&&PROTOCOLS.some(d=>d.n===n)) status+=" · World mission";
+    badge=rbBadge(first.lvl,first.t)+(x.top?`<span class="bTop">↑ ${gradeText(x.top.t)} <b>· RB ${x.top.lvl}</b></span>`:"");
+  }else{
+    const use=usesAfter(n)[0];
+    status=action==="keep"&&use?`${held?`Have ${gradeText(held.t)} · `:""}${use.for?"For "+use.for:use.n?"Covers "+use.n:"Needed"} at RB ${use.lvl}`
+      :action==="sell"?`Have ${gradeText(held.t)} · no more uses`
+      :x.cov?`Covered by ${x.cov.f}`:"Not needed again";
+    badge=`<em class="bBadge bQuiet">${action==="keep"?"Keep":action==="sell"?"Sell":"Done"}</em>`;
+  }
+  return `<div class="bRow ${first?(held?"bHeld":""):"bDone"}">
+    ${qdot(n,(held||first||x.L[0]||{t:"default"}).t,"gdot")}
+    <button class="bName" ${recipe?`data-bfuse="${n}"`:`data-q="${n}"`} aria-label="${n} · ${recipe?"View recipe":"Set quality"}">
+      <strong>${n}${fusionOf(n)?uiMap.fuse:""}</strong><span>${status}</span></button>
+    <div class="bNeed">${badge}</div>${first?partLines(x):""}</div>`;
+}
+/* Three columns, with the handful of protocol droids under astromech. On a phone they stack. */
+function buildColumns(list){
+  const block=c=>{
+    const mine=list.filter(x=>DCLASS[x.n]===c);
+    return mine.length?`<div class="bClass c-${c}"><h3>${CLS_LABEL[c]}<b>${mine.length}</b></h3>${mine.map(buildRow).join("")}</div>`:"";
+  };
+  const cols=[block("worker"),block("astromech")+block("protocol"),block("battle")].filter(Boolean);
+  return `<div class="bCols" style="--bc:${cols.length}">${cols.map(c=>`<div class="bCol">${c}</div>`).join("")}</div>`;
+}
+function buildDroids(rows,q){
+  const searched=rows.filter(x=>buildHit(x,q)), all=buildFilter==="all";
+  const pool=searched.filter(x=>all?x.first:x.action===buildFilter);
+  const rest=all?searched.filter(x=>!x.first):[];
+  /* A search or a filter opens everything it finds, so a match is never behind a closed group. */
+  const forced=!!q||!all, open=openGroups(rows);
+  const title=r=>r[0].toUpperCase()+r.slice(1);
+  const of=r=>pool.filter(x=>x.rar===r);
+  const head=(attr,label,count,note,isOpen)=>attr
+    ?`<button class="bHead" ${attr} aria-expanded="${isOpen}">${label} <b>${count}</b><span>${note}</span>${mapIcon("m7 4 6 6-6 6")}</button>`
+    :`<div class="bHead">${label} <b>${count}</b><span>${note}</span></div>`;
+  const chips=chipBudget(rows.filter(x=>x.nextNeed),lastRb(cycle));
+  const note=buildFilter==="keep"?"Already covered. Keep these for later requirements."
+    :buildFilter==="sell"?"No remaining uses in this cycle. Use the Sell tab to record a sale."
+    :chips.chips||chips.partial?`Upgrade chips to finish cycle ${cycle} with the droids you hold: <b>${
+      chips.chips?(chips.partial?"at least ":"")+fmtChips(chips.chips):"cost unknown"}</b>.${
+      chips.partial?" Fusion upgrades and Kyber colour changes are not priced.":""}`:"";
+  return `<div class="bJump" role="group" aria-label="Jump to a rarity">${RARORDER.map(r=>{
+      const count=of(r).length, on=count&&(forced||open.includes(r));
+      return `<button class="${on?"on":""}" data-bjump="${r}" style="--fr:${RARC[r]}" ${count?"":"disabled"}
+        aria-label="Jump to ${r}, ${count}">${title(r)}<b>${count}</b></button>`}).join("")}</div>
+    ${note?`<div class="chipline">${note}</div>`:""}
+    ${RARORDER.map(r=>{
+      const list=of(r); if(!list.length) return "";
+      const isOpen=forced||open.includes(r), due=list[0].first;
+      return `<section class="bGroup ${isOpen?"open":""}" id="bg-${r}" style="--fr:${RARC[r]}">
+        ${head(forced?"":`data-bgroup="${r}"`,title(r),list.length,!due?"":isOpen?"Soonest first":"Next · RB "+due.lvl,isOpen)}
+        ${isOpen?buildColumns(list):""}</section>`}).join("")}
+    ${pool.length?"":`<div class="empty">${q?"No matching droids. Try another search.":all?"All remaining requirements are covered.":"Nothing here right now. Try All."}</div>`}
+    ${rest.length?`<section class="bGroup ${showOwned?"open":""}" style="--fr:var(--dim)">
+      ${head('data-bother="1"',"Other droids",rest.length,"Nothing to do",showOwned)}
+      ${showOwned?buildColumns(rest):""}</section>`:""}`;
+}
+/* The full recipes for the fusions this cycle still asks for, in rebirth order. */
+function buildFusions(plans,rows,q){
+  const due=[...plans.values()].filter(a=>a.due&&buildHit({n:a.f.out,plan:a},q))
+    .sort((a,b)=>a.due.lvl-b.due.lvl||a.f.out.localeCompare(b.f.out));
+  const totals=Object.fromEntries(rows.map(x=>[x.n,x.parts.reduce((t,p)=>t+p.k,0)]));
+  return `${due.length?`<div class="chipline">Every part needs the grade shown or better, because the lowest grade sets the result.</div><div class="bRecipes">${due.map(a=>{
+    const {f,parts}=a,t=a.due.tier,need=needOf(f);
+    const known=owned[f.out]||Object.keys(need).some(n=>stTot(n)||owned[n])||a.alerts.length;
+    return `<section class="bRecipe" id="bf-${f.out.replace(/ /g,"-")}" tabindex="-1" aria-label="${f.out} recipe">
+      <div class="bRow">${qdot(f.out,owned[f.out]||t,"gdot")}
+        <div class="bName"><strong>${f.out}${uiMap.fuse}</strong><span>${gradeText(t)} · <i style="color:${RARC[f.rar]}">${f.rar}</i></span></div>
+        <div class="bNeed">${rbBadge(a.due.lvl,t)}</div></div>
+      <ul>${Object.entries(need).map(([n,k])=>{
+        const short=parts?parts.missing.filter(i=>i===n).length:0, weak=parts?parts.low.filter(([i])=>i===n).length:0;
+        const state=!a.book||!stTot(n)?"":shortText(short,weak)||"In stash";
+        const total=totals[n]>k?`${totals[n]} for all fusions`:"";
+        return `<li><b>${k} × ${n}</b><span class="${state==="In stash"?"bOk":""}">${[state,total].filter(Boolean).join(" · ")}</span></li>`}).join("")}</ul>
+      ${known?planAdvice(a):""}
+      <button class="planlink" data-recipe="${f.out}">Record it in the Fusion tab &rarr;</button>
+    </section>`}).join("")}</div>`
+    :`<div class="empty">${q?"No fusion this cycle matches that search.":`Cycle ${cycle} needs no more fusions.`}</div>`}
+    <button class="textlink bAll" data-open="fuse">All ${FUSIONS.length} recipes and your stash${arrowIcon}</button>`;
+}
+function viewBuild(){
+  const plans=fusionPlans(), rows=buildRows(plans), q=searchQ.trim().toUpperCase();
+  const fusing=buildMode==="fusions", help=!helpSeen.build||!!helpOpen.build;
+  const searched=rows.filter(x=>buildHit(x,q));
+  const mode=(id,label)=>`<button data-bmode="${id}" aria-pressed="${buildMode===id}">${label}</button>`;
   document.getElementById("v-build").innerHTML=`
-    ${helpHead("build",`Build list`,`What cycle ${cycle} still needs, ${byRar
-      ? "all of it, grouped by rarity and then by class"
-      : "split by class"}. Tap a droid's
-      <b class="hi">colour dot</b> to set the quality you own. An arrow under a rebirth badge
-      shows the highest grade still ahead. Filter by your next action. Buy includes mission droids and missing parts. Check My stash for exact copies before fusing.`)}
-
-    <div class="btools">
-      <div class="searchwrap">
-        <span class="si"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.6" cy="8.6" r="5.1"/><path d="M12.4 12.4 16.8 16.8"/></svg></span>
-        <input class="search" id="dsearch" type="search" inputmode="search"
-          placeholder="Search droids, e.g. R7 or WLKR" value="${searchQ.replace(/"/g,"&quot;")}"
-          autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false">
-        <button class="searchclr ${searchQ?"on":""}" id="dclear" aria-label="Clear search">&times;</button>
+    <div class="bBar">
+      <div class="bTitle"><h1>Cycle ${cycle} build</h1><button class="hbtn" data-help="build" aria-expanded="${help}"
+        aria-label="${help?"Hide":"Show"} the help for this screen">?</button></div>
+      <div class="bMode" role="group" aria-label="Build view">${mode("droids","Droids")}${
+        mode("fusions","Fusions <b>"+[...plans.values()].filter(a=>a.due).length+"</b>")}</div>
+      <div class="bFind">
+        <div class="searchwrap"><span class="si">${uiMap.search}</span>
+          <input class="search" id="dsearch" type="search" inputmode="search" aria-label="Find a droid"
+            placeholder="Find a droid" value="${searchQ.replace(/"/g,"&quot;")}"
+            autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false">
+          <button class="searchclr ${searchQ?"on":""}" id="dclear" aria-label="Clear search">&times;</button></div>
+        ${fusing?"":`<select class="sel" id="bfilter" aria-label="Filter by next action">${
+          Object.entries(buildLabels).map(([k,label])=>`<option value="${k}" ${k===buildFilter?"selected":""}>${label} · ${
+            searched.filter(x=>k==="all"?x.first:x.action===k).length}</option>`).join("")}</select>`}
       </div>
-      <div class="chips">
-        <button class="chip ${byRar?"":"on"}" data-bgrp="level">By rebirth</button>
-        <button class="chip ${byRar?"on":""}" data-bgrp="rarity">By rarity</button></div>
-      ${byRar?"":`<div class="chips">${[3,10].map(n=>
-        `<button class="chip ${lookahead===n?"on":""}" data-la="${n}">Next ${n}</button>`).join("")}
-        <button class="chip ${lookahead>=deep?"on":""}" data-la="${deep}">Rest of cycle</button></div>`}
     </div>
-    <div class="actionbar" role="group" aria-label="Filter by next action">${actions}</div>
-    ${showHeld?`<div class="chipline">${buildFilter==="keep"?"Already covered. Keep these droids for later requirements.":"No remaining uses in this cycle. Use the Sell tab to record a sale."}</div>`:chipLine}
-    ${shopBox}
-    ${showHeld?"":shown.length
-      ? (byRar ? byRarity() : cols(shown))
-      : `<div class="empty">${q?"No matching droids. Try another search.":buildFilter==="all"?"All remaining requirements are covered.":"No matching actions. Try All."}</div>`}
+    ${help?`<section class="mapHints">Everything cycle ${cycle} still needs, soonest first. The badge is the first rebirth that wants a droid,
+      and the arrow under it is the highest grade it will need and when. Crossed arrows mark a fusion: tap it for the recipe.
+      Blue lines count the copies your fusions use. Tap a droid to set the quality you own.
+      <button class="hgot" data-help="build">${helpSeen.build?"Hide":"Got it"}</button></section>`:""}
+    ${fusing?buildFusions(plans,rows,q):buildDroids(rows,q)}`;
 
-    ${buildFilter==="all"&&maxed.length?`<button class="btn ghost" id="ownedBtn">
-      ${showOwned?"Hide":"Show"} ${maxed.length} other droids</button>`:""}
-    ${showHeld&&!maxed.length?`<div class="empty">No matching droids to ${buildFilter}.</div>`:""}
-    ${(showHeld||buildFilter==="all"&&showOwned)&&maxed.length?`
-      <h2>${showHeld?buildLabels[buildFilter]:"Other droids"} in cycle ${cycle} &middot; ${maxed.length}</h2>
-      <div class="bcols" style="--bc:${classes(maxed).length}">${classes(maxed).map(cls=>{
-        const mine=maxed.filter(x=>DCLASS[x.n]===cls);
-        return `<div><div class="bcolhead">${CLS_LABEL[cls]}<b>${mine.length}</b></div>
-          ${mine.map(x=>crow(x)).join("")||`<div class="mini colnote">None.</div>`}</div>`;
-      }).join("")}</div>`:""}`;
-
-  const ob=document.getElementById("ownedBtn");
-  if(ob) ob.onclick=()=>{showOwned=!showOwned; render()};
   const si=document.getElementById("dsearch");
   if(si) si.oninput=e=>{
     const pos=e.target.selectionStart;
@@ -2099,6 +2085,8 @@ function viewBuild(){
   const cb=document.getElementById("dclear");
   if(cb) cb.onclick=()=>{ searchQ=""; viewBuild();
     const n=document.getElementById("dsearch"); if(n) n.focus(); };
+  const pick=document.getElementById("bfilter");
+  if(pick) pick.onchange=e=>{ buildFilter=e.target.value; viewBuild(); document.getElementById("bfilter")?.focus({preventScroll:true}) };
 }
 
 function sellAllCard(){
@@ -3676,7 +3664,6 @@ document.body.addEventListener("click",e=>{
   if(jump){ jumpToRebirth(+jump.dataset.rb); return }
   const summary=e.target.closest("[data-open]");
   if(summary){ openSummary(summary.dataset.open); return }
-  if(e.target.closest("[data-shop]")){ toggleShop(); return }
   const hp=e.target.closest("[data-help]");
   if(hp){ toggleHelp(hp.dataset.help); return }
   const bpb=e.target.closest("[data-bp]");
@@ -3711,17 +3698,20 @@ document.body.addEventListener("click",e=>{
   if(xg){ toggleGroup(xg.dataset.xg); viewIndex(); return}
   const xcl=e.target.closest("[data-xc]");
   if(xcl){ idxCls=xcl.dataset.xc; viewIndex(); return}
-  const action=e.target.closest("[data-action]");
-  if(action){ buildFilter=action.dataset.action;viewBuild();return }
+  const bJump=e.target.closest("[data-bjump]");
+  if(bJump){ toggleBuildGroup(bJump.dataset.bjump,true); return }
+  const bGroup=e.target.closest("[data-bgroup]");
+  if(bGroup){ toggleBuildGroup(bGroup.dataset.bgroup); return }
+  if(e.target.closest("[data-bother]")){ showOwned=!showOwned; viewBuild(); return }
+  const bFuse=e.target.closest("[data-bfuse]");
+  if(bFuse){ openBuildRecipe(bFuse.dataset.bfuse); return }
+  const bMode=e.target.closest("[data-bmode]");
+  if(bMode){ buildMode=bMode.dataset.bmode; viewBuild(); window.scrollTo(0,0); return }
   const recipe=e.target.closest("[data-recipe]");
   if(recipe){
     fuseQ=recipe.dataset.recipe;view="fuse";fuseSrc="stash";settingsOpen=false;
     stashHave=false;stashOpen=true;render();window.scrollTo(0,0);return
   }
-  const bg=e.target.closest("[data-bgrp]");
-  if(bg){ buildGroup=bg.dataset.bgrp; store.set("dt_buildgroup",buildGroup); viewBuild(); return}
-  const la=e.target.closest("[data-la]");
-  if(la){lookahead=+la.dataset.la; render(); return}
   const sell=e.target.closest("[data-sell]");
   if(sell){
     const n=sell.dataset.sell, prev=owned[n], need=usesAfter(n)[0];

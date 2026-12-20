@@ -94,13 +94,83 @@ test('All six cycles show a consistent action on Build and agree with Sell for h
     for(buildFilter of Object.keys(buildLabels)){
       viewBuild();
       const s=get('v-build').innerHTML;
-      assert.ok(s.includes('data-action="'+buildFilter+'" aria-pressed="true"'));
+      assert.ok(s.includes('<option value="'+buildFilter+'" selected>'));
       assert.doesNotMatch(s,/undefined|NaN|\[object Object\]/);
-      for(const [,name] of s.matchAll(/class="cname">([^<]*)</g)){
-        if(buildFilter!=='all')assert.equal(buildAction(droidInfo(name),plans.get(name)),buildFilter);
+      const rows=buildRows(plans),named=[...s.matchAll(/class="bName"[^>]*>\s*<strong>([^<]*)</g)].map(m=>m[1]);
+      if(buildFilter!=='all'){
+        assert.equal(named.length,rows.filter(x=>x.action===buildFilter).length);
+        for(const name of named)assert.equal(rows.find(x=>x.n===name).action,buildFilter,name);
       }
+      for(const x of rows)if(x.action==='sell')assert.equal(usesAfter(x.n).length,0,x.n);
     }
   }
+}));
+
+test('Build lists every chart droid and fusion ingredient once, soonest need first, with class and rarity',()=>boot()(()=>{
+  for(cycle of CYCLES)for(level of [0,20,41,47,lastRb(cycle)]){
+    owned={};stash={};
+    const plans=fusionPlans(),rows=buildRows(plans),open=rows.filter(x=>x.first);
+    assert.equal(new Set(rows.map(x=>x.n)).size,rows.length);
+    const want=new Set();
+    for(const rb of rbs())if(rb.level>level)for(const [n] of rb.reqs){
+      want.add(n);(fusionOf(n)?.ins||[]).forEach(i=>want.add(i));
+    }
+    assert.deepEqual(open.map(x=>x.n).sort(),[...want].sort());
+    for(const x of open){
+      assert.ok(RARORDER.includes(x.rar),x.n);assert.ok(CLS_LABEL[DCLASS[x.n]],x.n);
+      assert.ok(x.first.lvl>level);assert.equal(x.action,'buy');
+      if(x.top)assert.ok(futureNeeds(x.n).some(u=>u.lvl===x.top.lvl&&u.tier===x.top.t),x.n);
+      for(const p of x.parts)assert.ok(futureNeeds(p.out).some(u=>u.lvl===p.lvl&&u.tier===p.t));
+    }
+    for(let i=1;i<open.length;i++)assert.ok(open[i-1].first.lvl<=open[i].first.lvl);
+  }
+}));
+
+test('Cycle 6 at RB 0: ingredient totals, the earlier fusion need and the highest grade with its rebirth',()=>boot()(()=>{
+  cycle=6;level=0;owned={};stash={};
+  const at=n=>buildRows().find(x=>x.n===n);
+  assert.equal(buildRows().filter(x=>x.first).length,71);
+  assert.equal(at('A-LT').parts.reduce((t,p)=>t+p.k,0),4);
+  assert.match(partLines(at('A-LT')),/4 copies for 2 fusions/);
+  assert.equal(at('B2 HEAVY').first.lvl,48);assert.equal(at('B2 HEAVY').first.t,'kblue');
+  assert.equal(at('B2 HEAVY').top.lvl,49);
+  assert.deepEqual([at('EG-58').first.lvl,at('EG-58').top.t,at('EG-58').top.lvl],[2,'kyber',36]);
+  assert.deepEqual([at('R9').first.t,at('R9').top.t,at('R9').top.lvl],['gold','diamond',7]);
+}));
+
+test('A count still needed only appears once the stash holds a copy. One cycle copy is never proof of two',()=>boot()(()=>{
+  cycle=6;level=40;owned={'A-LT':'stellar'};stash={};
+  const row=()=>buildRows().find(x=>x.n==='A-LT');
+  assert.doesNotMatch(partLines(row()),/more needed/);
+  assert.equal(row().action,'buy');assert.match(buildRow(row()),/check copies/);
+  stash={'A-LT':{stellar:1}};assert.match(partLines(row()),/3 more needed/);
+  stash={'A-LT':{stellar:4}};assert.match(partLines(row()),/in stash/);
+  assert.equal(row().first,null);assert.equal(row().action,'keep');
+  stash={'A-LT':{galactic:4}};assert.match(partLines(row()),/2 to upgrade/);
+}));
+
+test('Build opens the soonest rarity, remembers groups, and a search or filter shows every match',()=>boot()(()=>{
+  cycle=6;level=0;owned={};view='build';
+  const rows=()=>(get('v-build').innerHTML.match(/class="bRow/g)||[]).length;
+  viewBuild();assert.equal(rows(),6);
+  click('[data-bgroup]',{bgroup:'common'});assert.equal(rows(),0);
+  click('[data-bjump]',{bjump:'epic'});assert.equal(rows(),24);
+  click('[data-bjump]',{bjump:'epic'});assert.equal(rows(),24);
+  assert.equal(memory.get('dt_build_open'),'["epic"]');
+  searchQ='A-LT';viewBuild();
+  for(const n of ['A-LT','MO-TRO','SKM-MR'])assert.ok(get('v-build').innerHTML.includes('aria-label="'+n+' · '));
+  searchQ='';buildFilter='buy';viewBuild();assert.equal(rows(),71);
+}));
+
+test('The Fusions view in Build lists this cycle\'s recipes in rebirth order and links to the Fusion tab',()=>boot()(()=>{
+  cycle=6;level=0;owned={};stash={};view='build';
+  click('[data-bfuse]',{bfuse:'SKM-MR'});
+  assert.equal(buildMode,'fusions');assert.ok(get('bf-SKM-MR').scrolled);
+  const s=get('v-build').innerHTML,lv=[...s.matchAll(/RB (\d+)<\/em>/g)].map(m=>+m[1]);
+  assert.deepEqual(lv,[41,42,43,44,45,46,47,48,49,50]);
+  assert.match(s,/2 × A-LT<\/b><span class="">4 for all fusions/);
+  click('[data-recipe]',{recipe:'SKM-MR'});assert.equal(view,'fuse');assert.equal(fuseQ,'SKM-MR');
+  openSummary('build');assert.equal(buildMode,'droids');
 }));
 
 test('Losing higher-grade ingredient coverage is flagged, while equal fusion coverage is safe',()=>boot()(()=>{
@@ -479,7 +549,7 @@ test('Home cards match the Build filters and the Sell, Fusion and Droidex record
   crafted=new Set(['CB|default','R7|kyber','Unknown|gold']);
   viewHome();const home=get('v-home').innerHTML;
   const count=target=>Number(home.split('data-open="'+target+'"')[1].split('<strong>')[1].split('<')[0]);
-  viewBuild();assert.ok(get('v-build').innerHTML.includes('aria-label="All · '+count('build')+'"'));
+  viewBuild();assert.ok(get('v-build').innerHTML.includes('>All · '+count('build')+'</option>'));
   assert.equal(count('sell'),Object.keys(owned).filter(n=>usesAfter(n).length===0).length);
   assert.equal(count('fuse'),FUSIONS.filter(f=>planFuse(f,stash)).length);
   assert.equal(count('index'),1);
@@ -521,8 +591,8 @@ test('Generated screens have balanced markup and defined styles across all cycle
       owned={};level=40;autofill(level);settingsOpen=true;showOwned=true;
       checkpoint('testing');
       for(view of ['home','all','build','index','sell','fuse']){
-        for(fuseSrc of (view==='fuse'?['cycle','stash']:['stash'])){
-          render();pages.push(get('v-'+view).innerHTML);
+        for(fuseSrc of (view==='fuse'?['cycle','stash']:['stash']))for(buildMode of (view==='build'?['fusions','droids']:['droids'])){
+          buildOpen=RARORDER;render();pages.push(get('v-'+view).innerHTML);
         }
       }
       openSheet('SKM-MR');

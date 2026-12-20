@@ -170,7 +170,7 @@ test('The Fusions view in Build lists this cycle\'s recipes in rebirth order and
   cycle=6;level=0;owned={};stash={};view='build';
   click('[data-bfuse]',{bfuse:'SKM-MR'});
   assert.equal(buildMode,'fusions');assert.ok(get('bf-SKM-MR').scrolled);
-  const s=get('v-build').innerHTML,lv=[...s.matchAll(/RB (\d+)<\/em>/g)].map(m=>+m[1]);
+  const s=get('v-build').innerHTML,lv=[...s.matchAll(/Needed at RB (\d+)"/g)].map(m=>+m[1]);
   assert.deepEqual(lv,[41,42,43,44,45,46,47,48,49,50]);
   assert.match(s,/2 × A-LT<\/b><span class="">4 for all fusions/);
   click('[data-recipe]',{recipe:'SKM-MR'});assert.equal(view,'fuse');assert.equal(fuseQ,'SKM-MR');
@@ -283,7 +283,7 @@ test('All 416 last-use badges agree with Sell, including the 85 later fusion inp
     const row=gameCard(rb,'').split('data-k="'+key(name,t)+'"')[1].split('class="mapReq')[0];
     const required=rbs().some(r=>r.level>level&&r.reqs.some(([fo])=>fusionOf(fo)?.ins.includes(name)));
     viewSell();
-    assert.equal(row.includes('Keep to'),required,name);
+    assert.equal(row.includes('rbPair'),required,name);
     assert.equal(row.includes('Sell now'),!required,name);
     assert.equal(get('v-sell').innerHTML.includes('>KEEP<'),required,name);
     total++;
@@ -700,10 +700,11 @@ test('Every element the script looks up exists in the page or a template',()=>{
 
 test('The Roadmap shows the highest grade still ahead, counting fusions, and agrees with Build',()=>boot()(()=>{
   cycle=6;level=0;owned={};stash={};
-  assert.match(planButton('GONK',1,'default'),/RB <\/span>5<[\s\S]*planTop[\s\S]*Kyber<\/span> RB 36, then sell/);
-  assert.match(planButton('GROUNDMECH',10,'default'),/Kyber purple\+<\/span> RB 49/);
-  assert.doesNotMatch(planButton('R4',3,'default'),/planTop/);
-  assert.doesNotMatch(planButton('BB',41,'stellar'),/planTop/);
+  assert.match(planButton('GONK',1,'default'),/<\/svg>5<\/em><em class="rbTag rbHigh"[^>]*>.*<\/svg>36<\/em>/);
+  assert.match(planButton('GROUNDMECH',10,'default'),/<\/svg>49<\/em>/);
+  assert.match(planButton('GROUNDMECH',10,'default'),/Highest grade Kyber purple\+ at RB 49\. Last use at RB 49/);
+  assert.doesNotMatch(planButton('R4',3,'default'),/rbHigh/);
+  assert.doesNotMatch(planButton('BB',41,'stellar'),/rbHigh/);
   for(cycle of CYCLES)for(const x of buildRows()){
     if(!x.first)continue;
     const high=highestUse(usesAfter(x.n));

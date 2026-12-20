@@ -11,6 +11,7 @@ Each droid shows the next rebirth that wants it, and the highest grade it will e
 that asks for it.
 - **Why:** upgrade chips are scarce. Knowing a droid ends at Kyber lets you save for it, or upgrade once,
   instead of spending step by step.
+- **How:** two badges. Filled is next, outlined is highest. The number is the rebirth, the colour is the grade.
 - **Keep:** fusions count towards the highest grade. GROUNDMECH's own rebirths stop at Beskar in cycle 6,
   but its fusion needs Kyber purple. Build and the Roadmap must always agree.
 
@@ -44,7 +45,8 @@ A held droid on the Roadmap gets an outlined, tinted row and a solid tick.
 - **Keep:** check chart data against the game with screenshots, not by comparing one website with another.
 
 ## 8. Simple to look at, full detail one tap away
-- **Why:** the screen is small and attention is short.
+- **Why:** the screen is small and attention is short. A gold 14 says "gold at RB 14" faster than the words do.
+- **How:** use a number and a colour before a sentence. Last use and reasons sit behind a tap.
 - **Keep:** the same colour, word or icon means the same thing on every screen. Show the decision first,
   and put full recipes, every use and explanations behind a tap. Test at phone and iPad sizes.
 

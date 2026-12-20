@@ -883,11 +883,18 @@ nav button i{font-size:20px}
 .mapPlan{border-radius:7px;margin:0 0 0 2px;flex:none;text-align:right;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;padding:5px 6px;gap:3px;line-height:1.18;min-width:44px}
 .planMain{font-size:13px;gap:5px;font-weight:650;white-space:nowrap;color:#e1edff}
 .planMain .ic{font-size:15px;color:#9db6d3}
-.planMain .mapGrade:before{content:"·";margin-right:5px;color:#7a91ad}
 .planSub{color:#b3c3d7;font-size:12px;font-weight:450;white-space:nowrap}
-.recipe .planSub,.recipe .ic{color:#d2b0ff}
-.planTop{font-size:12px;font-weight:600;line-height:1.3;color:#c5d3e6}
-.compact .planTop{display:none}
+.rbPair{display:flex;flex-direction:column;align-items:stretch;gap:4px;width:52px;margin-left:auto}
+.rbTag{display:flex;align-items:center;justify-content:space-between;gap:5px;min-width:52px;height:22px;padding:0 7px;
+  border-radius:7px;font:700 14px/1 var(--display);font-variant-numeric:tabular-nums;white-space:nowrap}
+.mapPlan .rbTag .ic,.rbTag .ic{font-size:12px;stroke-width:2.4;margin:0;color:inherit;display:block}
+.rbHigh{background:#0a0f18b3;box-shadow:inset 0 0 0 1.5px currentColor}
+.badgeKey{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0 2px 10px;color:var(--dim);font-size:12px}
+.badgeKey>span{display:flex;align-items:center;gap:7px}
+.compact .rbPair{flex-direction:row;width:auto}
+.compact .rbTag{min-width:44px;padding:0 5px;font-size:13px}
+@media(max-width:699px){.compact .rbPair{justify-content:center;margin:0 auto;gap:3px}.compact .rbTag{min-width:0;height:20px;font-size:12px;gap:2px;padding:0 4px}
+  .compact .rbTag .ic{font-size:10px}}
 .mapPlan.now .planMain{color:#ffacb7;gap:0;font-weight:550}
 .mapPlan.final .planMain{color:#b4c2d4;gap:0;font-weight:550}
 .mapPlan.final .planSub{color:#8796aa}
@@ -1057,7 +1064,6 @@ nav button i{font-size:20px}
 #v-all .mapCard.next .meter i{background:#ffffff80}
 #v-all .mapCard.next .meter i.lit{background:var(--onAccent)}
 #v-all .mapCard.next .planSub,#v-all .mapCard.next .drar{color:#c5d8ef}
-#v-all .mapCard.next .recipe .planSub{color:#ebd2ff}
 #v-all .mapCard.next .final .planMain{color:#dce7f5}
 #v-all .grid .upNext{display:inline-flex;gap:4px;align-items:center;border-radius:6px;font-weight:750;letter-spacing:.6px;line-height:1;padding:4px 7px}
 #v-all .grid .upNext .ic,.compact .mapLevel .ic{font-size:14px;stroke-width:2.7}
@@ -1106,7 +1112,6 @@ nav button i{font-size:20px}
  .grid .mapPlan .planSub{font-size:12.5px}
  .grid .mapPlan{padding:6px 3px 6px 1px;margin-left:4px}
  .grid .planMain .mapGrade:before{display:none}
- .grid .mapPlan .dest{margin-right:2px}
  .grid .drar{font-size:12px}
  .compact .mapHead .mapLevel{font-size:14px}
 }
@@ -1154,8 +1159,6 @@ nav button i{font-size:20px}
 .mapReq .qbtn,.mapDroid,.mapPlan,.mapSwitch button,.routeClose{appearance:none;-webkit-appearance:none}
 .mapReq .mapDroid,.mapReq .mapPlan,.mapSwitch button{font-family:inherit}
 .mapReq .mapDroid{cursor:pointer}
-.mapCard .mapPlan.again .dest{font-variant-numeric:tabular-nums}
-.mapCard .mapPlan .rbWord{font-weight:600}
 /* A droid you hold has to read at a glance, so the whole row is outlined and tinted, not only
    ticked. Drawn behind the row, so it costs no width. Dashed means a fusion is covering it. */
 .mapReq.have{isolation:isolate}
@@ -1168,9 +1171,7 @@ nav button i{font-size:20px}
   background:var(--have,var(--ok));color:#08130c;font-size:12px;vertical-align:1px}
 .mapReq.have .ownedTick .ic{stroke-width:3.4;vertical-align:0}
 .compact .mapReq.have .ownedTick{width:14px;height:14px;font-size:9px;margin-left:3px}
-.mapCard .mapPlan.recipe .planMain .ic{color:#d6b1ff}
 .mapCard .mapPlan .sellAfter span{white-space:nowrap}
-.mapCard .mapPlan .dest{white-space:nowrap}
 .mapSwitch,.mapBar .search,.mapBar .jump{min-height:44px}
 @media(max-width:759px){
   #v-all .mapBar{min-height:108px;height:auto}
@@ -1241,9 +1242,6 @@ button.bName,button.bFor{cursor:pointer}
 .bNeed{flex:0 1 auto;max-width:56%;text-align:right}
 .bBadge{display:inline-block;font:700 13px var(--display);border-radius:7px;padding:3px 8px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .bQuiet{background:var(--card3);color:var(--dim)}
-.bTop{display:block;font-size:12px;font-weight:600;margin-top:4px;color:var(--dim)}
-.bTop .mapGrade,.bTop b{white-space:nowrap}
-.bTop b{color:var(--txt);font-weight:600}
 .bFor{flex:0 0 100%;min-height:26px;padding:3px 0 3px 44px;border:0;background:none;color:#8fbcff;text-align:left;
   font:500 12px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
 .bFor b{color:var(--txt);font-weight:700}
@@ -1963,7 +1961,17 @@ function openBuildRecipe(n){
   const card=document.getElementById("bf-"+n.replace(/ /g,"-"));
   if(card){ card.focus({preventScroll:true}); card.scrollIntoView({block:"start"}) }
 }
-const rbBadge=(lvl,t)=>`<em class="bBadge" style="background:${TC[t]};color:${LIGHT[t]?"#14141c":"#fff"}">RB ${lvl}</em>`;
+/* One badge for a rebirth everywhere: the number is the rebirth, the colour is the grade. Filled
+   with an arrow is the next need, crossed arrows mean a fusion needs it, and outlined with an up
+   arrow is the highest grade still ahead. */
+const upIcon=()=>mapIcon("M10 16V4M5 9l5-5 5 5");
+/* The swatch patterns are too busy to read a number on, so badges use softer ones. */
+const TAG_BG={...TC,beskar:"repeating-linear-gradient(45deg,#e8ebf2 0 4px,#cdd2dc 4px 8px)",
+  rainbow:"linear-gradient(90deg,#ff9db0,#ffd76b,#7fe3a9,#8fd6fb,#cfa4fb)"};
+const rbBadge=(lvl,t,icon="")=>`<em class="rbTag" style="background:${TAG_BG[t]};color:${LIGHT[t]||t==="default"?"#14141c":"#fff"}">${icon}${lvl}</em>`;
+const topBadge=(lvl,t)=>`<em class="rbTag rbHigh" style="color:${mapColour[t]}">${upIcon()}${lvl}</em>`;
+const badgeKey=()=>`<div class="badgeKey" id="badgeKey"><span>${rbBadge(14,"gold",uiMap.arrow)} Next rebirth</span>
+  <span>${topBadge(37,"kyber")} Highest grade</span></div>`;
 
 /* What the cycle's fusions take from this droid. A number still needed is only shown once the
    stash holds at least one, because that is the only place copies are counted. */
@@ -1989,7 +1997,8 @@ function buildRow(x){
       :held?`Have ${gradeText(held.t)} → ${want}${cost}`:want;
     if(plan?.book&&action!=="buy") status+=` · ${actionLabel(n,action,plan)}`;
     if(action==="buy"&&PROTOCOLS.some(d=>d.n===n)) status+=" · World mission";
-    badge=rbBadge(first.lvl,first.t)+(x.top?`<span class="bTop">↑ ${gradeText(x.top.t)} <b>· RB ${x.top.lvl}</b></span>`:"");
+    badge=`<span class="rbPair" role="img" aria-label="Next RB ${first.lvl}, ${gradeName(first.t)}${x.top?`. Highest ${gradeName(x.top.t)} at RB ${x.top.lvl}`:""}">${
+      rbBadge(first.lvl,first.t,first.part?uiMap.fuse:uiMap.arrow)}${x.top?topBadge(x.top.lvl,x.top.t):""}</span>`;
   }else{
     const use=usesAfter(n)[0];
     status=action==="keep"&&use?`${held?`Have ${gradeText(held.t)} · `:""}${use.for?"For "+use.for:use.n?"Covers "+use.n:"Needed"} at RB ${use.lvl}`
@@ -2056,7 +2065,7 @@ function buildFusions(plans,rows,q){
     return `<section class="bRecipe" id="bf-${f.out.replace(/ /g,"-")}" tabindex="-1" aria-label="${f.out} recipe">
       <div class="bRow">${qdot(f.out,owned[f.out]||t,"gdot")}
         <div class="bName"><strong>${f.out}${uiMap.fuse}</strong><span>${gradeText(t)} · <i style="color:${RARC[f.rar]}">${f.rar}</i></span></div>
-        <div class="bNeed">${rbBadge(a.due.lvl,t)}</div></div>
+        <div class="bNeed"><span role="img" aria-label="Needed at RB ${a.due.lvl}">${rbBadge(a.due.lvl,t,uiMap.arrow)}</span></div></div>
       <ul>${Object.entries(need).map(([n,k])=>{
         const short=parts?parts.missing.filter(i=>i===n).length:0, weak=parts?parts.low.filter(([i])=>i===n).length:0;
         const state=!a.book||!stTot(n)?"":shortText(short,weak)||"In stash";
@@ -2090,8 +2099,8 @@ function viewBuild(){
             searched.filter(x=>k==="all"?x.first:x.action===k).length}</option>`).join("")}</select>`}
       </div>
     </div>
-    ${help?`<section class="mapHints">Everything cycle ${cycle} still needs, soonest first. The badge is the first rebirth that wants a droid,
-      and the arrow under it is the highest grade it will need and when. Crossed arrows mark a fusion: tap it for the recipe.
+    ${help?`<section class="mapHints">Everything cycle ${cycle} still needs, soonest first. The filled badge is the next rebirth that wants a droid,
+      in the colour of the grade it wants. The outlined one under it is the highest grade it will need and when. Crossed arrows mark a fusion: tap it for the recipe.
       Blue lines count the copies your fusions use. Tap a droid to set the quality you own.
       <button class="hgot" data-help="build">${helpSeen.build?"Hide":"Got it"}</button></section>`:""}
     ${fusing?buildFusions(plans,rows,q):buildDroids(rows,q)}`;
@@ -2236,16 +2245,11 @@ function planButton(n,rb,t){
   const {next,top,sellNow,release}=roadmapPlan(n,rb);
   const viaName=via(n,t)?.f;
   const indirect=next && (next.for||next.n);
-  let label,sub,description,kind,peak='';
+  let label,sub='',description,kind;
   if(next){
-    kind=indirect?'recipe':'again';
-    label=`${indirect?uiMap.fuse:uiMap.arrow}<span class="dest"><span class="rbWord">RB </span>${next.lvl}</span>${gradeText(next.tier)}`;
-    const purpose=next.for?'For '+next.for:next.n?'Covers '+next.n:'';
-    sub=purpose?`${purpose} · Keep to ${release}`:`Sell after RB ${release}`;
-    if(top){
-      peak=`<span class="planTop">↑ ${gradeText(top.tier)} RB ${top.lvl}${!purpose&&top.lvl===release?', then sell':''}</span>`;
-      if(!purpose&&top.lvl===release)sub='';
-    }
+    kind='';
+    /* Numbers in their grade colour, not words. Last use and reasons are one tap away. */
+    label=rbBadge(next.lvl,next.tier,indirect?uiMap.fuse:uiMap.arrow)+(top?topBadge(top.lvl,top.tier):'');
     description=`${mapReason(next)} · ${gradeName(next.tier)}${next.for?' fusion':''}. ${top?`Highest grade ${gradeName(top.tier)} at RB ${top.lvl}. `:''}${release>next.lvl?'Last use at RB '+release+'. ':''}View all uses of ${n}`;
   }else{
     const through=viaName&&!ownedTier(n);
@@ -2259,7 +2263,7 @@ function planButton(n,rb,t){
     description=`${n} · ${through?'Covered by '+viaName:sellNow?'Safe to sell now':past?'No more uses this cycle':'Last use this cycle, sell after RB '+rb}. View all uses`;
   }
   return `<button class="mapPlan ${kind}" data-route="${n}" data-from="${rb}" aria-label="${description}" title="${description}">
-    <span class="planMain">${label}</span>${peak}${sub?`<span class="planSub">${sub}</span>`:''}
+    <span class="${next?'rbPair':'planMain'}">${label}</span>${sub?`<span class="planSub">${sub}</span>`:''}
     </button>`;
 }
 function gameCard(rb,q){
@@ -2292,7 +2296,7 @@ function positionMap(num){
   const card=document.getElementById('rb-'+num);
   if(!card)return;
   if(!card.getBoundingClientRect){card.scrollIntoView({block:"start"});return}
-  if(mapLayout==='compact'&&document.getElementById('mapRows').offsetHeight<=
+  if(mapLayout==='compact'&&document.getElementById('mapRows').offsetHeight+(document.getElementById('badgeKey')?.offsetHeight||0)+10<=
       window.innerHeight-document.getElementById('mapTools').getBoundingClientRect().bottom+4){
     window.scrollTo(0,0);
   }else {
@@ -2333,7 +2337,8 @@ function viewAll(){
       </div>
       ${q?`<div class="resultsLine">${shown.length} of ${all.length} rebirths · <button id="showFullMap">Show full cycle</button></div>`:''}
     </div>
-    ${help?`<section class="mapHints">In Grid, tap a grade icon to set what you own. Tap a name to tick it off. An outlined row with a solid tick is a droid you hold at that grade or better; a dashed outline means a fusion covers it. The arrow shows the next rebirth and grade, and <b>↑</b> the highest grade it will need, fusions included, so you can save chips for it. Crossed arrows mark a fusion and show the output grade. Tap a forecast for the full sequence. <b>Last use</b> means nothing later in the cycle asks for that droid, so it can go once that rebirth is done. <b>Sell after RB N</b> under a forecast is its last use. <b>Sell now</b> means you hold it and nothing needs it again. <button class="hgot" id="hideMapHelp">Got it</button></section>`:''}
+    ${help?`<section class="mapHints">In Grid, tap a grade icon to set what you own. Tap a name to tick it off. An outlined row with a solid tick is a droid you hold at that grade or better; a dashed outline means a fusion covers it. The filled badge is the next rebirth that wants a droid, in the colour of the grade it wants. The outlined one is the highest grade it will need and when, fusions included, so you can save chips for it. Crossed arrows mark a fusion. Tap the badges for every use and when to sell. <b>Last use</b> means nothing later in the cycle asks for that droid, so it can go once that rebirth is done. <b>Sell now</b> means you hold it and nothing needs it again. <button class="hgot" id="hideMapHelp">Got it</button></section>`:''}
+    ${badgeKey()}
     ${shown.length?`<div class="mapRows ${mapLayout}" id="mapRows" style="--nrows:${Math.ceil(shown.length/2)}">${shown.map(r=>gameCard(r,q)).join('')}</div>`:'<div class="empty">No matching droids in this cycle.</div>'}
     <div class="mapFoot"><span>${shown.length} rebirths · ${3*shown.length} requirements</span>${sellAllLine()}</div>
   `;

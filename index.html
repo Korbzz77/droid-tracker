@@ -410,6 +410,7 @@ a.sbtn{text-decoration:none;display:inline-flex;align-items:center}
 .xbig{font-family:var(--display);font-size:30px;font-weight:800;letter-spacing:-1px;
   line-height:1;font-variant-numeric:tabular-nums}
 .xbig span{font-size:var(--f3);font-weight:600;color:var(--dim);letter-spacing:0}
+.xshort{display:none}
 .xbar{height:8px;background:rgba(0,0,0,.4);border-radius:99px;overflow:hidden;margin-top:12px;
   box-shadow:0 1px 2px #0006 inset}
 .xbar i{display:block;height:100%;border-radius:99px;
@@ -734,6 +735,19 @@ h2.hh{font-size:16px;color:var(--txt);letter-spacing:.8px;margin-top:22px}
   nav button{font-size:10px}
   .srow{flex-wrap:wrap}
   .srow .fill{min-width:min(180px,100%)}
+  /* Droidex: the three figures stacked and the filters ran to three or four rows, so the grid
+     started 650 to 700px down. One row of figures and tighter filters bring it up a screen's
+     third. Touch targets stay 44px. */
+  #v-index .xhead{padding:12px;margin-bottom:10px}
+  #v-index .xstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  #v-index .xbig{font-size:22px;letter-spacing:-.5px}
+  #v-index .xbig span{font-size:13px}
+  #v-index .xstats .mini{font-size:13px;line-height:1.3;margin-top:4px}
+  #v-index .xlong{display:none}
+  #v-index .xshort{display:inline}
+  #v-index .xbar{margin-top:10px;height:6px}
+  #v-index .chips{gap:6px;margin-bottom:10px}
+  #v-index .chip{padding:0 11px}
 }
 @media(max-width:379px){
   .logo span{display:none}
@@ -3374,7 +3388,7 @@ function viewIndex(){
         <div><div class="xbig">${done}<span>/${total}</span></div>
           <div class="mini">crafted &middot; ${pct}%</div></div>
         <div><div class="xbig">${sets}<span>/${droids.length}</span></div>
-          <div class="mini">droids finished at every quality</div></div>
+          <div class="mini"><span class="xlong">droids finished at every quality</span><span class="xshort">sets complete</span></div></div>
         <div><div class="xbig ${flawDone?"flaw":""}">${flawDone}<span>/${flawTotal}</span></div>
           <div class="mini">flawless</div></div>
       </div>

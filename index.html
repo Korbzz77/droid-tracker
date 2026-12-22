@@ -11,7 +11,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&display=swap" media="print" onload="this.media='all'">
 <title>Droid Tycoon Tracker &mdash; rebirths, droidex and fusion</title>
 <meta name="description" content="Free offline tracker for Star Wars: Droid Tycoon in Fortnite. All 50 rebirths across six cycles, the full 1225 entry droidex with kyber colours, scourge and flawless, fusion recipes, and blueprint spawn timers.">
 <link rel="canonical" href="https://korbzz77.github.io/droid-tracker/">
@@ -198,6 +198,7 @@ nav button.on{background:var(--accent);color:var(--onAccent)}
 .sbtn:active{transform:scale(.96);background:var(--card3)}
 .sbtn.on{background:var(--accent);border-color:var(--accent);color:var(--onAccent);font-weight:700}
 .sbtn:disabled{opacity:.45}
+.saveActs{display:flex;gap:8px;margin-top:10px}
 .segs{flex:0 0 auto;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 /* three buttons beside a paragraph squeeze the paragraph to a ribbon on a phone, so this
    row lets its control drop underneath */
@@ -1356,7 +1357,8 @@ button.sCard,button.sInfo{cursor:pointer}
 <div class="wrap">
   <div id="settings" class="hide"></div>
   <div id="testNotice" class="note hide" role="status"><strong>Test mode</strong> &middot; Changes stay in this tab. Your regular saves are separate.</div>
-  <div id="saveWarning" class="note hide" role="alert">Some changes could not be saved on this device. Save a backup in Settings before closing the tracker.</div>
+  <div id="saveWarning" class="note hide" role="alert">Some changes could not be saved on this device. Free up some space and try again, or save a backup before closing the tracker.<span id="updateWaiting" class="hide"> An app update is ready and will load once they are saved.</span>
+    <div class="saveActs"><button class="sbtn" id="saveRetry">Try again</button><button class="sbtn" id="saveCopy">Save backup</button></div></div>
   <div id="v-home"></div>
   <div id="v-all" class="hide"></div>
   <div id="v-build" class="hide"></div>
@@ -1487,8 +1489,24 @@ const store={
   },
   set(k,v){
     const value=JSON.stringify(v);
-    try{ progressStorage().setItem(k,value); this.unsaved.delete(k); return true }
+    try{ progressStorage().setItem(k,value); this.unsaved.delete(k); this.settle(); return true }
     catch(e){ this.unsaved.set(k,value); this.warn(); return false }
+  },
+  /* Set while an app update waits for the edits above, because its reload would lose them. */
+  onSaved:null,
+  settle(){
+    if(this.unsaved.size) return;
+    document.getElementById("saveWarning").classList.add("hide");
+    if(this.onSaved) this.onSaved();
+  },
+  retry(){
+    try{
+      progressStorage().getItem("dt_cycle");
+      for(const [k,value] of [...this.unsaved]){
+        progressStorage().setItem(k,value); this.unsaved.delete(k);
+      }
+    }catch(e){ return false }
+    this.settle(); return true;
   }
 };
 const savedCycle=store.get("dt_cycle",1);
@@ -1641,11 +1659,17 @@ function chipBudget(items,limit){
   let chips=0,partial=false;
   for(const x of items){
     if(!x.held) continue;
-    const target=x.L.filter(e=>e.lvls.some(l=>l>level&&l<=limit)&&!has(x.n,e.t)).pop();
-    if(!target) continue;
-    const price=chipCost(x.n,x.rar,x.held.t,target.t);
-    chips+=price.chips;
-    if(price.partial) partial=true;
+    const chart=highestUse(futureNeeds(x.n).filter(u=>u.lvl<=limit&&!has(x.n,u.tier)));
+    /* A fusion can want a higher grade than the chart. Only `low` counts: those copies are held
+       but below grade, while a missing copy is a droid to buy. The stash and the cycle may
+       describe the same copy, so price one, from the better grade recorded. */
+    const fused=highestUse((x.parts||[]).filter(p=>p.low&&p.lvl<=limit).map(p=>({lvl:p.lvl,tier:p.t})));
+    const best=[x.held.t,...Object.keys(stash[x.n]||{}).filter(q=>stash[x.n][q]>0)]
+      .sort((a,b)=>TIERS.indexOf(b)-TIERS.indexOf(a))[0];
+    const costs=[chart&&chipCost(x.n,x.rar,x.held.t,chart.tier),
+      fused&&chipCost(x.n,x.rar,best,fused.tier)].filter(Boolean);
+    chips+=Math.max(0,...costs.map(c=>c.chips));
+    if(costs.some(c=>c.partial)) partial=true;
   }
   return {chips,partial};
 }
@@ -2094,7 +2118,7 @@ function buildDroids(rows,q){
   const head=(attr,label,count,note,isOpen)=>attr
     ?`<button class="bHead" ${attr} aria-expanded="${isOpen}">${label} <b>${count}</b><span>${note}</span>${mapIcon("m7 4 6 6-6 6")}</button>`
     :`<div class="bHead">${label} <b>${count}</b><span>${note}</span></div>`;
-  const chips=chipBudget(rows.filter(x=>x.nextNeed),lastRb(cycle));
+  const chips=chipBudget(rows,lastRb(cycle));
   const note=buildFilter==="keep"?"Already covered. Keep these for later requirements."
     :buildFilter==="sell"?"No remaining uses in this cycle. Use the Sell tab to record a sale."
     :chips.chips||chips.partial?`Upgrade chips to finish cycle ${cycle} with the droids you hold: <b>${
@@ -2882,7 +2906,10 @@ function closeSheet(){ qOpen=null; renderSheet() }
 /* An Undo belongs to the edit that produced it. Expire it on context
    changes and new edits, including clicks queued on a detached button. */
 let toastT=null, toastId=0;
+/* The last Roadmap name tap. While its Undo is showing, a second tap on that name undoes it. */
+let reqUndo=null;
 function hideToast(){
+  reqUndo=null;
   clearTimeout(toastT);
   toastId++;
   const el=document.getElementById("toast");
@@ -2891,6 +2918,7 @@ function hideToast(){
 }
 function cancelActions(){ pending=null; hideToast() }
 function toast(msg,actLabel,actFn){
+  reqUndo=null;
   const id=++toastId, fromCycle=cycle;
   const el=document.getElementById("toast"); if(!el) return;
   el.textContent=""; el.appendChild(document.createTextNode(msg));
@@ -3620,6 +3648,7 @@ function writeTogether(updates){
     return false;
   }
   for(const k of Object.keys(updates))store.unsaved.delete(k);
+  store.settle();
   return true;
 }
 function applyBackup(text){
@@ -3806,6 +3835,9 @@ function render(){
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>navigate(b.dataset.v));
 document.getElementById("gearBtn").onclick=()=>{settingsOpen=!settingsOpen;pending=null;render();window.scrollTo(0,0)};
 document.getElementById("bpAlert").onclick=hideBpAlert;
+document.getElementById("saveRetry").onclick=()=>toast(store.retry()?"Your changes are saved."
+  :"Still could not save. Free up some space, or save a backup.");
+document.getElementById("saveCopy").onclick=saveBackup;
 document.body.addEventListener("click",e=>{
   const jump=e.target.closest("[data-rb]");
   if(jump){ jumpToRebirth(+jump.dataset.rb); return }
@@ -3821,6 +3853,7 @@ document.body.addEventListener("click",e=>{
   if(req){
     const s=splitKey(req.dataset.k);
     if(s){
+      if(reqUndo?.k===req.dataset.k){ const undo=reqUndo.undo; cancelActions(); undo(); return }
       const n=s[0], t=s[1], i=TIERS.indexOf(t);
       /* One droid, one quality. Ticking means you own at least this much; unticking means
          you own less than this, so drop to the quality just below rather than to nothing. */
@@ -3828,8 +3861,18 @@ document.body.addEventListener("click",e=>{
       const by=via(n,t);
       if(by){ toast(`${n} is covered by your ${ABBR[by.t]} ${by.f}. Change that on FUSION.`); return }
       const removing=hasOwn(n,t);
-      setOwned(n,removing?(TIERS.slice(0,i).filter(x=>x!=="scourge").pop()||null):t,!removing);
+      const prev=ownedTier(n), dexBefore=[...crafted];
+      const next=removing?(TIERS.slice(0,i).filter(x=>x!=="scourge").pop()||null):t;
+      setOwned(n,next,!removing);
       render();
+      const undo=()=>{
+        setOwned(n,prev,false);
+        if(!removing){ crafted=new Set(dexBefore); store.set("dt_crafted",dexBefore) }
+        render();
+      };
+      toast(removing?`${n} ${next?"lowered from "+ABBR[prev]+" to "+ABBR[next]:"cleared. It was "+ABBR[prev]}.`
+        :`${n} set to ${ABBR[t]}.`,"Undo",undo);
+      reqUndo={k:req.dataset.k,undo};
     }
     return}
   const xc=e.target.closest("[data-x]");
@@ -3949,8 +3992,16 @@ if("serviceWorker" in navigator && location.protocol.startsWith("http")){
   let refreshing=false;
   navigator.serviceWorker.addEventListener("controllerchange",()=>{
     if(!hadController||refreshing) return;
-    refreshing=true; location.reload();
+    reloadWhenSaved();
   });
+  /* A reload drops anything storage refused, so wait until it is written. The timeout lets the
+     edit that freed things up finish writing before this looks again. */
+  function reloadWhenSaved(){
+    if(refreshing) return;
+    if(!store.unsaved.size){ refreshing=true; location.reload(); return }
+    document.getElementById("updateWaiting").classList.remove("hide");
+    store.onSaved=()=>setTimeout(reloadWhenSaved,0);
+  }
   window.addEventListener("load",()=>{
     navigator.serviceWorker.register("./sw.js")
       .then(reg=>{ reg.update(); setInterval(()=>reg.update(),60*60*1000); })

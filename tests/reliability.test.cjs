@@ -793,3 +793,54 @@ test('The stash shows only qualities held, and names an exact colour without a p
   assert.match(dialog.innerHTML,/>Kyber blue</);assert.doesNotMatch(dialog.innerHTML,/Kyber \w+\+/);
   assert.equal((dialog.innerHTML.match(/data-pick=/g)||[]).length,STASH_Q.length);
 }));
+
+const tapReq=()=>{
+  globalThis.tap=(n,t)=>document.body.click({target:{closest:s=>s==='.req'?{dataset:{k:n+'|'+t}}:null},stopPropagation(){}});
+};
+test('A second tap on a Roadmap name, or Undo, restores the grade and the Droidex exactly',()=>{
+  const run=boot();run(tapReq);
+  run(()=>{
+    cycle=6;level=0;
+    for(const undo of [()=>tap('GROUNDMECH','default'),()=>get('toast').last.onclick()]){
+      owned={GROUNDMECH:'kyellow'};crafted=new Set(['GROUNDMECH|kyellow']);
+      tap('GROUNDMECH','default');assert.equal(owned.GROUNDMECH,undefined);undo();
+      assert.equal(owned.GROUNDMECH,'kyellow');assert.deepEqual([...crafted],['GROUNDMECH|kyellow']);
+    }
+    owned={GROUNDMECH:'gold'};crafted=new Set(['GROUNDMECH|gold']);
+    tap('GROUNDMECH','beskar');assert.ok(craftedHas('GROUNDMECH','beskar'));
+    tap('GROUNDMECH','beskar');
+    assert.equal(owned.GROUNDMECH,'gold');assert.deepEqual([...crafted],['GROUNDMECH|gold']);
+    crafted=new Set(['GROUNDMECH|gold','GROUNDMECH|beskar']);
+    tap('GROUNDMECH','beskar');tap('GROUNDMECH','beskar');
+    assert.ok(craftedHas('GROUNDMECH','beskar'));
+    // Another edit, a different message or the Undo expiring ends it, and the normal rule returns.
+    for(const end of [()=>setOwned('PIT','gold'),()=>toast('Other'),hideToast]){
+      owned={GROUNDMECH:'gold'};tap('GROUNDMECH','beskar');end();tap('GROUNDMECH','beskar');
+      assert.equal(owned.GROUNDMECH,'rainbow');hideToast();
+    }
+  });
+});
+
+test('The chip total covers fusion needs for a held copy, and never prices a copy you do not hold',()=>boot()(()=>{
+  cycle=6;level=22;stash={};owned={GROUNDMECH:'beskar'};
+  const total=()=>chipBudget(buildRows(),50);
+  assert.equal(total().chips,chipCost('GROUNDMECH','epic','beskar','kpurple').chips);
+  assert.ok(total().partial);
+  const one=total().chips;
+  stash={GROUNDMECH:{beskar:1}};assert.equal(total().chips,one);
+  stash={GROUNDMECH:{stellar:2}};assert.ok(total().chips<=one);
+  stash={};owned={};assert.equal(total().chips,0);
+}));
+
+test('An update waits for unsaved edits, and Try again saves them',()=>boot()(()=>{
+  const real=localStorage.setItem;let resumed=0;
+  localStorage.setItem=()=>{throw Error('quota')};
+  setOwned('PIT','gold');assert.ok(store.unsaved.size);
+  store.onSaved=()=>resumed++;
+  assert.equal(store.retry(),false);assert.equal(resumed,0);
+  assert.ok(!get('saveWarning').classList.contains('hide'));
+  localStorage.setItem=real;get('saveRetry').onclick();
+  assert.equal(store.unsaved.size,0);assert.equal(resumed,1);
+  assert.ok(get('saveWarning').classList.contains('hide'));
+  assert.equal(JSON.parse(memory.get(ownedKey(cycle))).PIT,'gold');
+}));

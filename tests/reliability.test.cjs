@@ -278,9 +278,9 @@ test('All 990 requirements, next-use links and index counts are consistent',()=>
     });
     for(view of ['all','build','sell','fuse','index'])render();
   }
-  assert.equal(indexEntries().length,1326);
-  assert.equal(new Set(indexEntries().map(d=>key(d.n,d.q))).size,1326);
-  assert.equal(idxDroids().length,114);
+  assert.equal(indexEntries().length,1327);
+  assert.equal(new Set(indexEntries().map(d=>key(d.n,d.q))).size,1327);
+  assert.equal(idxDroids().length,115);
   assert.ok(satisfies('scourge','kblue')&&!satisfies('scourge','kpurple'));
   assert.ok(satisfies('kred','kyellow')&&!satisfies('kyellow','kred')&&!satisfies('scourge','kred'));
 }));

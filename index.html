@@ -389,9 +389,6 @@ a.sbtn{text-decoration:none;display:inline-flex;align-items:center}
 .sellall{display:flex;align-items:center;gap:12px;margin-top:22px;padding:14px;
   background:var(--card);border-radius:var(--r2);box-shadow:var(--sh1)}
 .sellall.spent{opacity:.55}
-.sellline{margin:0 0 14px;padding:11px 16px;font-size:var(--f3);
-  border-color:rgba(255,84,112,.45);color:var(--bad)}
-.sellline.armed{background:var(--bad);color:#fff;border-color:var(--bad)}
 .sellall .rbtn[disabled]{cursor:default;border-color:var(--line2);color:var(--dim2)}
 .sellall .mini{font-weight:500;line-height:1.5}
 .countline{padding-bottom:9px}
@@ -811,8 +808,11 @@ nav button i{font-size:20px}
 .resultsLine{padding:0 0 10px}.resultsLine button{border:0;background:none;color:var(--accent);padding:0 3px}
 .mapHints{margin:0 0 12px;max-width:920px}.mapHints b{color:var(--txt)}
 .mapFoot{justify-content:space-between;padding:16px 0 0;gap:10px;flex-wrap:wrap}
-#v-all .sellline{margin:0;font-size:13px;font-weight:500;padding:10px 14px;width:auto}
-#v-all .sellline:not(.armed){color:#edabaf;border-color:#4e3541;background:none}
+.sellline{position:relative;height:44px;min-width:94px;padding:0 12px;border:1px solid #6b3f4e;border-radius:10px;background:none;
+  color:#edabaf;font:600 14px var(--display);white-space:nowrap;font-variant-numeric:tabular-nums}
+.sellline.armed{background:var(--bad);color:#fff;border-color:var(--bad)}
+.sellline+.searchwrap{margin-left:0}
+.mapBar .sellline{margin-left:auto}
 .mapRows{display:grid;gap:12px}
 .mapRows.grid{grid-template-columns:repeat(4,minmax(0,1fr))}
 .mapCard{min-width:0;background:#151e2b;border:1px solid #2b394d;border-radius:15px;overflow:hidden;scroll-margin-top:calc(var(--hh) + var(--bar) + 1px);font-variant-numeric:tabular-nums}
@@ -1141,7 +1141,11 @@ nav button i{font-size:20px}
 .mapCard .mapPlan .sellAfter span{white-space:nowrap}
 .mapSwitch,.mapBar .search,.mapBar .jump{min-height:44px}
 @media(max-width:759px){
-  #v-all .mapBar{min-height:108px;height:auto}
+  #v-all .mapBar{min-height:108px;height:auto;grid-template-columns:minmax(0,1fr) auto auto}
+  #v-all .sellline{grid-column:2;grid-row:1}
+  #v-all .mapSwitch{grid-column:3}
+  #v-all .mapBar .searchwrap{grid-column:1/3}
+  #v-all .mapBar .jump{grid-column:3}
   .mapTitle .hbtn{display:grid}
   #v-all{--bar:108px}
   .mapSwitch button:after{inset:-2px 0}
@@ -1398,7 +1402,9 @@ div.bHead{min-height:34px;font-size:14px;background:color-mix(in srgb,var(--fr) 
   /* Roadmap: title and progress on one line, every control on the next */
   #v-all{--bar:82px}
   #v-all .mapBar{grid-template-columns:minmax(0,1fr) auto auto;gap:4px 6px;min-height:var(--bar)}
-  #v-all .mapTitle{grid-column:1/-1;grid-row:1;justify-content:space-between;min-height:26px}
+  #v-all .mapTitle{grid-column:1/3;grid-row:1;min-height:28px}
+  #v-all .sellline{grid-column:3;grid-row:1;height:28px;min-height:0;min-width:0;padding:0 6px;font-size:13px;border-radius:8px}
+  #v-all .sellline:after{content:"";position:absolute;inset:-6px 0 -3px}
   #v-all .mapTitle>div{display:flex;align-items:baseline;gap:10px}
   #v-all .mapTitle h1{font-size:16px}
   #v-all .shortProgress{margin:0}
@@ -2319,21 +2325,29 @@ function sellAllCard(){
    shortcut sits under the search instead. It says the count and the cycle rather than just
    "sell all", because a bare label on something destructive is a guess. It scrolls away once
    you are into the chart, and it costs nothing in the header or the sticky bar. */
+/* The Roadmap's own button sits in the pinned bar beside the search. */
+function sellAllText(){
+  const n=Object.keys(owned).length, armed=pending==="sellall";
+  return {n,armed,text:armed?"Tap again":`Sell all ${n}`,
+    label:armed?`Tap again to sell all ${n} in cycle ${cycle}`:`Sell all ${n} droid${n===1?"":"s"} in cycle ${cycle}`};
+}
 function sellAllLine(){
-  const n=Object.keys(owned).length;
-  if(!n) return "";
-  return `<button class="btn ghost sellline ${pending==="sellall"?"armed":""}" data-sellall>
-    ${pending==="sellall"
-      ? `Tap again to sell all ${n} in cycle ${cycle}`
-      : `Sell all ${n} droid${n===1?"":"s"} in cycle ${cycle}`}</button>`;
+  const {n,armed,text,label}=sellAllText();
+  return n?`<button class="sellline ${armed?"armed":""}" data-sellall aria-label="${label}" title="${label}">${text}</button>`:"";
 }
 function bindSellAll(rootId){
   const sa=document.querySelector("#"+rootId+" [data-sellall]");
   if(!sa) return;
+  /* On the Roadmap only the button changes: a full render would take focus from the search beside it. */
+  const paint=()=>{
+    if(rootId!=="v-all"){ render(); return }
+    const {armed,text,label}=sellAllText();
+    sa.classList.toggle("armed",armed); sa.textContent=text; sa.title=label; sa.setAttribute("aria-label",label);
+  };
   sa.onclick=()=>{
     if(pending!=="sellall"){
-      pending="sellall"; render();
-      setTimeout(()=>{ if(pending==="sellall"){ pending=null; render() } },4000);
+      pending="sellall"; paint();
+      setTimeout(()=>{ if(pending==="sellall"){ pending=null; paint() } },4000);
       return }
     pending=null; sellAllOwned();
   };
@@ -2521,6 +2535,7 @@ function viewAll(){
       <div class="mapBar">
         <div class="mapTitle"><div><h1>Cycle ${cycle} roadmap</h1><div class="shortProgress">${level} of ${all.length} done</div></div><button id="mapHelp" aria-label="Roadmap help" class="hbtn" aria-expanded="${help}">?</button></div>
         <div class="mapProgress"><strong>${level}<span> / ${all.length} done</span></strong><div class="marks" aria-hidden="true">${all.map(r=>`<i class="${r.level<=level?'past':r.level===goal?'here':''}"></i>`).join('')}</div></div>
+        ${sellAllLine()}
         <div class="searchwrap"><span class="si">${uiMap.search}</span>
           <input type="search" id="rsearch" class="search" aria-label="Find a droid" placeholder="Find a droid" autocomplete="off" autocorrect="off" spellcheck="false">
           <button class="searchclr ${roadQ?'on':''}" id="rclear" aria-label="Clear search">&times;</button>
@@ -2530,10 +2545,10 @@ function viewAll(){
       </div>
       ${q?`<div class="resultsLine">${shown.length} of ${all.length} rebirths · <button id="showFullMap">Show full cycle</button></div>`:''}
     </div>
-    ${help?`<section class="mapHints">In Grid, tap a grade icon to set what you own. Tap a name to tick it off. An outlined row with a solid tick is a droid you hold at that grade or better; a dashed outline means a fusion covers it. An amber edge means you hold it at too low a grade: the small dot is the grade you have. The filled badge is the next rebirth that wants a droid, in the colour of the grade it wants. The outlined one is the highest grade it will need and when, fusions included, so you can save chips for it. Crossed arrows mark a fusion. Tap the badges for every use and when to sell. <b>Last use</b> means nothing later in the cycle asks for that droid, so it can go once that rebirth is done. <b>Sell now</b> means you hold it and nothing needs it again. <button class="hgot" id="hideMapHelp">Got it</button></section>`:''}
+    ${help?`<section class="mapHints">The done count is finished rebirths. The number on <b>Sell all</b> is how many droids you have marked as yours in cycle ${cycle}, and the Sell tab lists them. In Grid, tap a grade icon to set what you own. Tap a name to tick it off. An outlined row with a solid tick is a droid you hold at that grade or better; a dashed outline means a fusion covers it. An amber edge means you hold it at too low a grade: the small dot is the grade you have. The filled badge is the next rebirth that wants a droid, in the colour of the grade it wants. The outlined one is the highest grade it will need and when, fusions included, so you can save chips for it. Crossed arrows mark a fusion. Tap the badges for every use and when to sell. <b>Last use</b> means nothing later in the cycle asks for that droid, so it can go once that rebirth is done. <b>Sell now</b> means you hold it and nothing needs it again. <button class="hgot" id="hideMapHelp">Got it</button></section>`:''}
     ${badgeKey()}
     ${shown.length?`<div class="mapRows ${mapLayout}" id="mapRows" style="--nrows:${Math.ceil(shown.length/2)}">${shown.map(r=>gameCard(r,q)).join('')}</div>`:'<div class="empty">No matching droids in this cycle.</div>'}
-    <div class="mapFoot"><span>${shown.length} rebirths · ${3*shown.length} requirements</span>${sellAllLine()}</div>
+    <div class="mapFoot"><span>${shown.length} rebirths · ${3*shown.length} requirements</span></div>
   `;
   bindSellAll('v-all');
   const helpButton=document.getElementById('mapHelp');

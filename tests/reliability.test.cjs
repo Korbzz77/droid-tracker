@@ -85,7 +85,7 @@ test('The stash and cycle never double count one copy. Upgrade advice includes b
 
 test('All six cycles show a consistent action on Build and agree with Sell for held droids',()=>boot()(()=>{
   view='build';
-  for(cycle of CYCLES)for(level of [0,30,40,44,50]){
+  for(cycle of CYCLES)for(level of [0,30,40,44,50,55]){
     owned={};autofill(level);const plans=fusionPlans();
     for(const n of Object.keys(owned)){
       const action=buildAction(droidInfo(n),plans.get(n));
@@ -132,12 +132,12 @@ test('Build lists every chart droid and fusion ingredient once, soonest need fir
 test('Cycle 6 at RB 0: ingredient totals, the earlier fusion need and the highest grade with its rebirth',()=>boot()(()=>{
   cycle=6;level=0;owned={};stash={};
   const at=n=>buildRows().find(x=>x.n===n);
-  assert.equal(buildRows().filter(x=>x.first).length,71);
+  assert.equal(buildRows().filter(x=>x.first).length,81);
   assert.equal(at('A-LT').parts.reduce((t,p)=>t+p.k,0),4);
   assert.match(partLines(at('A-LT')),/4 copies for 2 fusions/);
   assert.equal(at('B2 HEAVY').first.lvl,48);assert.equal(at('B2 HEAVY').first.t,'kblue');
-  assert.equal(at('B2 HEAVY').top.lvl,49);
-  assert.deepEqual([at('GROUNDMECH').top.t,at('GROUNDMECH').top.lvl],['kpurple',49]);
+  assert.deepEqual([at('B2 HEAVY').top.t,at('B2 HEAVY').top.lvl],['kyellow',49]);
+  assert.deepEqual([at('GROUNDMECH').top.t,at('GROUNDMECH').top.lvl],['kyellow',53]);
   assert.deepEqual([at('EG-58').first.lvl,at('EG-58').top.t,at('EG-58').top.lvl],[2,'kyber',36]);
   assert.deepEqual([at('R9').first.t,at('R9').top.t,at('R9').top.lvl],['gold','diamond',7]);
 }));
@@ -156,24 +156,24 @@ test('A count still needed only appears once the stash holds a copy. One cycle c
 test('Build shows the soonest rarity, remembers your pick, and a search or filter shows every match',()=>boot()(()=>{
   cycle=6;level=0;owned={};view='build';
   const rows=()=>(get('v-build').innerHTML.match(/class="bRow/g)||[]).length;
-  viewBuild();assert.equal(rows(),6);
-  click('[data-bjump]',{bjump:'epic'});assert.equal(rows(),24);
-  click('[data-bjump]',{bjump:'epic'});assert.equal(rows(),24);
+  viewBuild();assert.equal(rows(),8);
+  click('[data-bjump]',{bjump:'epic'});assert.equal(rows(),25);
+  click('[data-bjump]',{bjump:'epic'});assert.equal(rows(),25);
   assert.equal(memory.get('dt_build_open'),'["epic"]');
   /* An older save can list several groups, none, or one with nothing left. */
-  buildOpen=['iconic','epic','common'];viewBuild();assert.equal(rows(),24);
-  buildOpen=[];viewBuild();assert.equal(rows(),6);
+  buildOpen=['iconic','epic','common'];viewBuild();assert.equal(rows(),25);
+  buildOpen=[];viewBuild();assert.equal(rows(),8);
   /* On a computer or iPad several stay open, a second tap closes one, and the last one stays. */
   const phone=window.matchMedia;window.matchMedia=()=>({matches:true,addEventListener(){}});
-  buildOpen=['epic'];viewBuild();click('[data-bjump]',{bjump:'legendary'});assert.ok(rows()>24);
+  buildOpen=['epic'];viewBuild();click('[data-bjump]',{bjump:'legendary'});assert.ok(rows()>25);
   assert.equal(memory.get('dt_build_open'),'["epic","legendary"]');
-  click('[data-bjump]',{bjump:'legendary'});assert.equal(rows(),24);
-  click('[data-bjump]',{bjump:'epic'});assert.equal(rows(),24);
+  click('[data-bjump]',{bjump:'legendary'});assert.equal(rows(),25);
+  click('[data-bjump]',{bjump:'epic'});assert.equal(rows(),25);
   window.matchMedia=phone;
   buildOpen=['epic'];viewBuild();
   searchQ='A-LT';viewBuild();
   for(const n of ['A-LT','MO-TRO','SKM-MR'])assert.ok(get('v-build').innerHTML.includes('aria-label="'+n+' · '));
-  searchQ='';buildFilter='buy';viewBuild();assert.equal(rows(),71);
+  searchQ='';buildFilter='buy';viewBuild();assert.equal(rows(),81);
 }));
 
 test('The Fusions view in Build lists this cycle\'s recipes by rarity and links to the Fusion tab',()=>boot()(()=>{
@@ -181,7 +181,7 @@ test('The Fusions view in Build lists this cycle\'s recipes by rarity and links 
   click('[data-bfuse]',{bfuse:'SKM-MR'});
   assert.equal(buildMode,'fusions');assert.ok(get('bf-SKM-MR').scrolled);
   const s=get('v-build').innerHTML,lv=[...s.matchAll(/Needed at RB (\d+)"/g)].map(m=>+m[1]);
-  assert.deepEqual(lv,[44,48,46,47,49,50,41,42,43,45]);
+  assert.deepEqual(lv,[44,48,53,46,47,49,50,54,55,41,42,43,45,51,52]);
   assert.match(s,/2 × A-LT<\/b><span class="">4 for all fusions/);
   click('[data-recipe]',{recipe:'SKM-MR'});assert.equal(view,'fuse');assert.equal(fuseQ,'SKM-MR');
   openSummary('build');assert.equal(buildMode,'droids');
@@ -263,10 +263,10 @@ test('The v93 backup name rule and ability to recover future names are preserved
   }
 }));
 
-test('All 900 requirements, next-use links and index counts are consistent',()=>boot()(()=>{
+test('All 990 requirements, next-use links and index counts are consistent',()=>boot()(()=>{
   assert.equal(CYCLES.length,6);
   for(cycle of CYCLES){
-    assert.equal(rbs().length,50);
+    assert.equal(rbs().length,55);
     rbs().forEach((rb,i)=>{
       assert.equal(rb.level,i+1);
       assert.equal(rb.reqs.length,3);
@@ -278,20 +278,24 @@ test('All 900 requirements, next-use links and index counts are consistent',()=>
     });
     for(view of ['all','build','sell','fuse','index'])render();
   }
-  assert.equal(indexEntries().length,1225);
-  assert.equal(new Set(indexEntries().map(d=>key(d.n,d.q))).size,1225);
+  assert.equal(indexEntries().length,1326);
+  assert.equal(new Set(indexEntries().map(d=>key(d.n,d.q))).size,1326);
   assert.equal(idxDroids().length,114);
   assert.ok(satisfies('scourge','kblue')&&!satisfies('scourge','kpurple'));
+  assert.ok(satisfies('kred','kyellow')&&!satisfies('kyellow','kred')&&!satisfies('scourge','kred'));
 }));
 
-test('All 416 last-use badges agree with Sell, including the 85 later fusion inputs',()=>boot()(()=>{
+test('All 451 last-use badges agree with Sell, including the 112 later fusion inputs and 2 covering fusions',()=>boot()(()=>{
   let total=0,protectedCount=0;
   for(cycle of CYCLES)for(const rb of rbs())for(const [name,t,,next] of rb.reqs){
     if(next)continue;
     level=rb.level;
     owned={[name]:t};
     const row=gameCard(rb,'').split('data-k="'+key(name,t)+'"')[1].split('class="mapReq')[0];
-    const required=rbs().some(r=>r.level>level&&r.reqs.some(([fo])=>fusionOf(fo)?.ins.includes(name)));
+    /* A fusion on its own last rebirth can still be covering an ingredient asked for later. */
+    const later=rbs().filter(r=>r.level>level).flatMap(r=>r.reqs);
+    const required=later.some(([fo])=>fusionOf(fo)?.ins.includes(name))||
+      later.some(([n,q])=>fusionOf(name)?.ins.includes(n)&&TIERS.indexOf(q)<=TIERS.indexOf(t));
     viewSell();
     assert.equal(row.includes('rbPair'),required,name);
     assert.equal(row.includes('Sell now'),!required,name);
@@ -301,8 +305,8 @@ test('All 416 last-use badges agree with Sell, including the 85 later fusion inp
     total++;
     if(required)protectedCount++;
   }
-  assert.equal(total,416);
-  assert.equal(protectedCount,85);
+  assert.equal(total,451);
+  assert.equal(protectedCount,114);
 }));
 
 test('A fusion holds its ingredients only until it is covered, and shows its own RB',()=>boot()(()=>{
@@ -734,9 +738,9 @@ test('Every element the script looks up exists in the page or a template',()=>{
 
 test('The Roadmap shows the highest grade still ahead, counting fusions, and agrees with Build',()=>boot()(()=>{
   cycle=6;level=0;owned={};stash={};
-  assert.match(planButton('GONK',1,'default'),/<\/svg>5<\/em><em class="rbTag rbHigh kyb"[^>]*>.*<\/svg>36<\/em>/);
-  assert.match(planButton('GROUNDMECH',10,'default'),/<\/svg>49<\/em>/);
-  assert.match(planButton('GROUNDMECH',10,'default'),/Highest grade Kyber purple\+ at RB 49\. Last use at RB 49/);
+  assert.match(planButton('GONK',1,'default'),/<\/svg>5<\/em><em class="rbTag rbHigh kyb"[^>]*>.*<\/svg>53<\/em>/);
+  assert.match(planButton('GROUNDMECH',10,'default'),/<\/svg>53<\/em>/);
+  assert.match(planButton('GROUNDMECH',10,'default'),/Highest grade Kyber yellow\+ at RB 53\. Last use at RB 53/);
   assert.doesNotMatch(planButton('R4',3,'default'),/rbHigh/);
   assert.doesNotMatch(planButton('BB',41,'stellar'),/rbHigh/);
   for(cycle of CYCLES)for(const x of buildRows()){
@@ -781,11 +785,11 @@ test('Tapping a kept droid opens its uses and never sells it. Sell it anyway sel
 }));
 
 test('Safe droids that stash recipes use are marked, with the recipe names, and selling leaves the stash alone',()=>boot()(()=>{
-  cycle=6;level=14;owned={MOUSE:'default',PIT:'default'};stash={MOUSE:{default:2}};
+  cycle=6;level=14;owned={MOUSE:'default',R4:'default'};stash={MOUSE:{default:2}};
   viewSell();
   const row=n=>get('v-sell').innerHTML.split('data-uses="'+n+'"')[1].split('</button>')[0];
   assert.match(row('MOUSE'),/Used in stash recipes/);
-  assert.equal(/Used in stash recipes/.test(row('PIT')),!!FUSE_OF.PIT);
+  assert.equal(/Used in stash recipes/.test(row('R4')),!!FUSE_OF.R4);
   const dialog=get('routeDetail');dialog.showModal=()=>{};dialog.querySelector=()=>({});
   openRoute('MOUSE','sell');
   for(const f of FUSE_OF.MOUSE)assert.ok(dialog.innerHTML.includes(f),f);
@@ -876,3 +880,27 @@ test('An update waits for unsaved edits, and Try again saves them',()=>boot()(()
   assert.ok(get('saveWarning').classList.contains('hide'));
   assert.equal(JSON.parse(memory.get(ownedKey(cycle))).PIT,'gold');
 }));
+
+test('Rebirths 51 to 55 ask for four red Kyber droids on every path, one or two at a time from RB 53',()=>boot()(()=>{
+  for(cycle of CYCLES){
+    const red=rbs().map(rb=>rb.reqs.filter(r=>r[1]==='kred').length);
+    assert.deepEqual(red.slice(50),[0,0,1,1,2]);
+    assert.equal(red.slice(0,50).reduce((a,b)=>a+b,0),0);
+    assert.deepEqual(rbs().slice(50).map(rb=>rb.cost),['3.5Qi','5.8Qi','9.5Qi','15.5Qi','26Qi']);
+  }
+}));
+
+test('A save from before red Kyber keeps every droid, and a droid sold as finished at RB 50 is wanted again',()=>{
+  const memory=new Map([['dt_cycle','1'],['dt_level_1','50'],
+    ['dt_owned_1','{"KX":"kyellow","AX-L":"kyellow","R4":"scourge"}'],['dt_crafted','["KX|kyellow","R4|scourge"]']]);
+  boot(memory)(()=>{
+    level=50;
+    assert.equal(owned.KX,'kyellow');assert.equal(owned.R4,'scourge');
+    assert.ok(craftedHas('KX','kyellow')&&craftedHas('R4','scourge')&&!craftedHas('KX','kred'));
+    assert.ok(usesAfter('KX').some(u=>u.lvl===55&&u.tier==='kred'));
+    assert.ok(!has('KX','kred'));
+    setOwned('KX','kred');assert.ok(has('KX','kred')&&has('KX','kyellow'));
+    const saved=exportData();assert.equal(readBackup(saved)!=null,true);
+    assert.match(saved,/kred/);
+  });
+});

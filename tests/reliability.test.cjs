@@ -163,6 +163,13 @@ test('Build shows the soonest rarity, remembers your pick, and a search or filte
   /* An older save can list several groups, none, or one with nothing left. */
   buildOpen=['iconic','epic','common'];viewBuild();assert.equal(rows(),24);
   buildOpen=[];viewBuild();assert.equal(rows(),6);
+  /* On a computer several stay open, a second click closes one, and the last one stays. */
+  const phone=window.matchMedia;window.matchMedia=()=>({matches:true,addEventListener(){}});
+  buildOpen=['epic'];viewBuild();click('[data-bjump]',{bjump:'legendary'});assert.ok(rows()>24);
+  assert.equal(memory.get('dt_build_open'),'["epic","legendary"]');
+  click('[data-bjump]',{bjump:'legendary'});assert.equal(rows(),24);
+  click('[data-bjump]',{bjump:'epic'});assert.equal(rows(),24);
+  window.matchMedia=phone;
   buildOpen=['epic'];viewBuild();
   searchQ='A-LT';viewBuild();
   for(const n of ['A-LT','MO-TRO','SKM-MR'])assert.ok(get('v-build').innerHTML.includes('aria-label="'+n+' · '));

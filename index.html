@@ -2109,19 +2109,25 @@ function buildRows(plans=fusionPlans()){
   }).sort((a,b)=>(a.first?.lvl??99)-(b.first?.lvl??99)||a.n.localeCompare(b.n));
 }
 const buildHit=(x,q)=>!q||x.n.includes(q)||!!x.plan?.f.ins.some(n=>n.includes(q));
-/* One rarity shows at a time. Until you pick one, or once your pick is finished, it is the one
-   holding the soonest need. Older saves can list several, so the first still needed is used. */
+/* A computer has room to keep several rarities open. A phone or iPad shows one at a time. Until
+   you pick, or once everything you picked is finished, it is the one holding the soonest need. */
+const buildMany=()=>!!window.matchMedia?.("(min-width:900px) and (pointer:fine)").matches;
 function openGroups(rows){
-  const picked=Array.isArray(buildOpen)&&buildOpen.find(r=>rows.some(x=>x.first&&x.rar===r));
+  const picked=Array.isArray(buildOpen)?buildOpen.filter(r=>rows.some(x=>x.first&&x.rar===r)):[];
   const soon=rows.find(x=>x.first);
-  return picked?[picked]:soon?[soon.rar]:[];
+  return picked.length?buildMany()?picked:picked.slice(0,1):soon?[soon.rar]:[];
 }
 function pickBuildGroup(r){
   /* A search or a filter already shows every rarity, so the tile only jumps there. */
+  let closing=false;
   if(!searchQ.trim()&&buildFilter==="all"){
-    buildOpen=[r]; store.set("dt_build_open",buildOpen); viewBuild();
+    const now=openGroups(buildRows()), many=buildMany();
+    closing=many&&now.includes(r)&&now.length>1;
+    buildOpen=closing?now.filter(x=>x!==r):many?[...new Set([...now,r])]:[r];
+    store.set("dt_build_open",buildOpen); viewBuild();
   }
   document.querySelector(`[data-bjump="${r}"]`)?.focus({preventScroll:true});
+  if(closing) return;
   const group=document.getElementById("bg-"+r), bar=document.querySelector("#v-build .bJump");
   if(!group?.getBoundingClientRect||!bar?.getBoundingClientRect) return;
   const top=group.getBoundingClientRect().top;
@@ -2268,7 +2274,7 @@ function viewBuild(){
             searched.filter(x=>k==="all"?x.first:x.action===k).length}</option>`).join("")}</select>`}
       </div>
     </div>
-    ${help?`<section class="mapHints">Everything cycle ${cycle} still needs, soonest first. Tap a rarity to see its droids. The filled badge is the next rebirth that wants a droid,
+    ${help?`<section class="mapHints">Everything cycle ${cycle} still needs, soonest first. ${buildMany()?"Click a rarity to show or hide it.":"Tap a rarity to see its droids."} The filled badge is the next rebirth that wants a droid,
       in the colour of the grade it wants. The outlined one under it is the highest grade it will need and when. Crossed arrows mark a fusion: tap it for the recipe.
       Blue lines count the copies your fusions use. Tap a droid to set the quality you own.
       <button class="hgot" data-help="build">${helpSeen.build?"Hide":"Got it"}</button></section>`:""}

@@ -1215,7 +1215,7 @@ button.bName,button.bFor{cursor:pointer}
 .bFor{grid-column:2;min-height:26px;padding:4px 0;border:0;background:none;color:#8dbeff;text-align:left;
   font:500 13px/18px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
 .bFor b{color:var(--txt);font-weight:700}
-.bRecipes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start;margin-top:10px}
+.bRecipes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start;padding:12px}
 .bRecipe{margin:0;scroll-margin-top:calc(var(--hh,64px) + 10px)}
 .bRecipe .bRow{background:var(--futureHead)}
 .bRecipe .bName{min-height:0}
@@ -1237,7 +1237,7 @@ button.bName,button.bFor{cursor:pointer}
   .bCol{display:contents}
   .bClass h3{background:#ffffff08;padding:8px 14px}
   .bRow{padding-right:14px}
-  .bRecipes{grid-template-columns:minmax(0,1fr)}
+  .bRecipes{grid-template-columns:minmax(0,1fr);gap:8px;padding:8px}
 }
 @media(max-width:365px){.bTitle h1{font-size:17px}.bMode button{padding:0 8px}.bJump button{font-size:10px}}
 /* Three narrow columns: let the fusion line run under the badges rather than wrap */
@@ -2234,12 +2234,12 @@ function buildFusions(plans,rows,q){
   const due=[...plans.values()].filter(a=>a.due&&buildHit({n:a.f.out,plan:a},q))
     .sort((a,b)=>a.due.lvl-b.due.lvl||a.f.out.localeCompare(b.f.out));
   const totals=Object.fromEntries(rows.map(x=>[x.n,x.parts.reduce((t,p)=>t+p.k,0)]));
-  return `${due.length?`<div class="chipline">Every part needs the grade shown or better, because the lowest grade sets the result.</div><div class="bRecipes">${due.map(a=>{
+  const recipe=a=>{
     const {f,parts}=a,t=a.due.tier,need=needOf(f);
     const known=owned[f.out]||Object.keys(need).some(n=>stTot(n)||owned[n])||a.alerts.length;
     return `<section class="bRecipe" id="bf-${f.out.replace(/ /g,"-")}" tabindex="-1" aria-label="${f.out} recipe">
       <div class="bRow">${qdot(f.out,owned[f.out]||t,"gdot")}
-        <div class="bName"><strong>${f.out}${uiMap.fuse}</strong><span>${gradeText(t)} · <i style="color:${RARC[f.rar]}">${f.rar}</i></span></div>
+        <div class="bName"><strong>${f.out}${uiMap.fuse}</strong><span>${gradeText(t)}</span></div>
         <div class="bNeed"><span role="img" aria-label="Needed at RB ${a.due.lvl}">${rbBadge(a.due.lvl,t,uiMap.arrow)}</span></div></div>
       <ul>${Object.entries(need).map(([n,k])=>{
         const short=parts?parts.missing.filter(i=>i===n).length:0, weak=parts?parts.low.filter(([i])=>i===n).length:0;
@@ -2248,7 +2248,13 @@ function buildFusions(plans,rows,q){
         return `<li><b>${k} × ${n}</b><span class="${state==="In stash"?"bOk":""}">${[state,total].filter(Boolean).join(" · ")}</span></li>`}).join("")}</ul>
       ${known?planAdvice(a):""}
       <button class="planlink" data-recipe="${f.out}">Record it in the Fusion tab &rarr;</button>
-    </section>`}).join("")}</div>`
+    </section>`};
+  /* Grouped by rarity like Droids. All ten or so stay open, so there is nothing to tap first. */
+  return `${due.length?`<div class="chipline">Every part needs the grade shown or better, because the lowest grade sets the result.</div>${RAR_ORDER.map(r=>{
+      const list=due.filter(a=>a.f.rar===r);
+      return list.length?`<section class="bGroup" style="--fr:${RARC[r]}">
+        <div class="bHead">${r[0].toUpperCase()+r.slice(1)} <b>${list.length}</b><span>Soonest first</span></div>
+        <div class="bRecipes">${list.map(recipe).join("")}</div></section>`:""}).join("")}`
     :`<div class="empty">${q?"No fusion this cycle matches that search.":`Cycle ${cycle} needs no more fusions.`}</div>`}
     <button class="textlink bAll" data-open="fuse">All ${FUSIONS.length} recipes and your stash${arrowIcon}</button>`;
 }
@@ -2274,9 +2280,11 @@ function viewBuild(){
             searched.filter(x=>k==="all"?x.first:x.action===k).length}</option>`).join("")}</select>`}
       </div>
     </div>
-    ${help?`<section class="mapHints">Everything cycle ${cycle} still needs, soonest first. ${buildMany()?"Tap a rarity to show or hide it.":"Tap a rarity to see its droids."} The filled badge is the next rebirth that wants a droid,
+    ${help?`<section class="mapHints">${fusing?`The recipes cycle ${cycle} still needs, grouped by rarity, soonest first in each group. The badge is the
+      rebirth that wants the fusion, in the colour of the grade it wants. Tap the icon beside a name to set the quality you own.`
+      :`Everything cycle ${cycle} still needs, soonest first. ${buildMany()?"Tap a rarity to show or hide it.":"Tap a rarity to see its droids."} The filled badge is the next rebirth that wants a droid,
       in the colour of the grade it wants. The outlined one under it is the highest grade it will need and when. Crossed arrows mark a fusion: tap it for the recipe.
-      Blue lines count the copies your fusions use. Tap a droid to set the quality you own.
+      Blue lines count the copies your fusions use. Tap a droid to set the quality you own.`}
       <button class="hgot" data-help="build">${helpSeen.build?"Hide":"Got it"}</button></section>`:""}
     ${fusing?buildFusions(plans,rows,q):buildDroids(rows,q)}`;
 

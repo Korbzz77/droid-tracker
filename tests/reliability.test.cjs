@@ -176,12 +176,12 @@ test('Build shows the soonest rarity, remembers your pick, and a search or filte
   searchQ='';buildFilter='buy';viewBuild();assert.equal(rows(),71);
 }));
 
-test('The Fusions view in Build lists this cycle\'s recipes in rebirth order and links to the Fusion tab',()=>boot()(()=>{
+test('The Fusions view in Build lists this cycle\'s recipes by rarity and links to the Fusion tab',()=>boot()(()=>{
   cycle=6;level=0;owned={};stash={};view='build';
   click('[data-bfuse]',{bfuse:'SKM-MR'});
   assert.equal(buildMode,'fusions');assert.ok(get('bf-SKM-MR').scrolled);
   const s=get('v-build').innerHTML,lv=[...s.matchAll(/Needed at RB (\d+)"/g)].map(m=>+m[1]);
-  assert.deepEqual(lv,[41,42,43,44,45,46,47,48,49,50]);
+  assert.deepEqual(lv,[44,48,46,47,49,50,41,42,43,45]);
   assert.match(s,/2 × A-LT<\/b><span class="">4 for all fusions/);
   click('[data-recipe]',{recipe:'SKM-MR'});assert.equal(view,'fuse');assert.equal(fuseQ,'SKM-MR');
   openSummary('build');assert.equal(buildMode,'droids');
@@ -597,6 +597,20 @@ test('The Index stays on the same quality column after a tick',()=>boot()(()=>{
   Object.defineProperty(get('v-index'),'innerHTML',{set(){row={scrollLeft:0}}});
   click('[data-x]',{x:'CB|kblue'});
   assert.equal(row.scrollLeft,294);assert.ok(crafted.has('CB|kblue'));
+}));
+
+test('Build groups every recipe a cycle needs by rarity, soonest first in each group',()=>boot()(()=>{
+  view='build';buildMode='fusions';level=0;owned={};
+  for(cycle of CYCLES){
+    const due=[...fusionPlans().values()].filter(a=>a.due);viewBuild();
+    const groups=get('v-build').innerHTML.split('<section class="bGroup"').slice(1);let shown=0;
+    for(const g of groups){
+      const names=[...g.matchAll(/aria-label="([^"]+) recipe"/g)].map(m=>due.find(a=>a.f.out===m[1]));
+      assert.equal(new Set(names.map(a=>a.f.rar)).size,1);
+      assert.deepEqual(names.map(a=>a.due.lvl),names.map(a=>a.due.lvl).sort((a,b)=>a-b));shown+=names.length;
+    }
+    assert.equal(shown,due.length,'cycle '+cycle);
+  }
 }));
 
 test('The Roadmap marks a droid held at too low a grade, and stops once the grade is met',()=>boot()(()=>{

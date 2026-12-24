@@ -2109,9 +2109,9 @@ function buildRows(plans=fusionPlans()){
   }).sort((a,b)=>(a.first?.lvl??99)-(b.first?.lvl??99)||a.n.localeCompare(b.n));
 }
 const buildHit=(x,q)=>!q||x.n.includes(q)||!!x.plan?.f.ins.some(n=>n.includes(q));
-/* A computer has room to keep several rarities open. A phone or iPad shows one at a time. Until
+/* A computer or iPad has room to keep several rarities open. A phone, either way up, shows one. Until
    you pick, or once everything you picked is finished, it is the one holding the soonest need. */
-const buildMany=()=>!!window.matchMedia?.("(min-width:900px) and (pointer:fine)").matches;
+const buildMany=()=>!!window.matchMedia?.("(min-width:700px) and (min-height:541px)").matches;
 function openGroups(rows){
   const picked=Array.isArray(buildOpen)?buildOpen.filter(r=>rows.some(x=>x.first&&x.rar===r)):[];
   const soon=rows.find(x=>x.first);
@@ -2274,7 +2274,7 @@ function viewBuild(){
             searched.filter(x=>k==="all"?x.first:x.action===k).length}</option>`).join("")}</select>`}
       </div>
     </div>
-    ${help?`<section class="mapHints">Everything cycle ${cycle} still needs, soonest first. ${buildMany()?"Click a rarity to show or hide it.":"Tap a rarity to see its droids."} The filled badge is the next rebirth that wants a droid,
+    ${help?`<section class="mapHints">Everything cycle ${cycle} still needs, soonest first. ${buildMany()?"Tap a rarity to show or hide it.":"Tap a rarity to see its droids."} The filled badge is the next rebirth that wants a droid,
       in the colour of the grade it wants. The outlined one under it is the highest grade it will need and when. Crossed arrows mark a fusion: tap it for the recipe.
       Blue lines count the copies your fusions use. Tap a droid to set the quality you own.
       <button class="hgot" data-help="build">${helpSeen.build?"Hide":"Got it"}</button></section>`:""}

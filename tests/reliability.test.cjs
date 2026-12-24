@@ -153,14 +153,17 @@ test('A count still needed only appears once the stash holds a copy. One cycle c
   stash={'A-LT':{galactic:4}};assert.match(partLines(row()),/2 to upgrade/);
 }));
 
-test('Build opens the soonest rarity, remembers groups, and a search or filter shows every match',()=>boot()(()=>{
+test('Build shows the soonest rarity, remembers your pick, and a search or filter shows every match',()=>boot()(()=>{
   cycle=6;level=0;owned={};view='build';
   const rows=()=>(get('v-build').innerHTML.match(/class="bRow/g)||[]).length;
   viewBuild();assert.equal(rows(),6);
-  click('[data-bgroup]',{bgroup:'common'});assert.equal(rows(),0);
   click('[data-bjump]',{bjump:'epic'});assert.equal(rows(),24);
   click('[data-bjump]',{bjump:'epic'});assert.equal(rows(),24);
   assert.equal(memory.get('dt_build_open'),'["epic"]');
+  /* An older save can list several groups, none, or one with nothing left. */
+  buildOpen=['iconic','epic','common'];viewBuild();assert.equal(rows(),24);
+  buildOpen=[];viewBuild();assert.equal(rows(),6);
+  buildOpen=['epic'];viewBuild();
   searchQ='A-LT';viewBuild();
   for(const n of ['A-LT','MO-TRO','SKM-MR'])assert.ok(get('v-build').innerHTML.includes('aria-label="'+n+' · '));
   searchQ='';buildFilter='buy';viewBuild();assert.equal(rows(),71);
@@ -589,6 +592,14 @@ test('The Index stays on the same quality column after a tick',()=>boot()(()=>{
   assert.equal(row.scrollLeft,294);assert.ok(crafted.has('CB|kblue'));
 }));
 
+test('The Roadmap marks a droid held at too low a grade, and stops once the grade is met',()=>boot()(()=>{
+  cycle=6;level=14;const row=()=>gameCard(rbs().find(r=>r.level===15),'').split('<div class="mapReq ').find(x=>x.includes('data-k="KT|'));
+  owned={};assert.doesNotMatch(row(),/^\s*low|lowUp/);
+  owned={KT:'gold'};assert.match(row(),/^\s*low /);assert.match(row(),/you hold Gold, upgrade needed/);
+  owned={KT:'diamond'};assert.match(row(),/^have /);assert.doesNotMatch(row(),/lowUp/);
+  owned={KT:'gold'};level=15;assert.doesNotMatch(row(),/lowUp/);
+}));
+
 test('Generated screens have balanced markup and defined styles across all cycles',()=>{
   const css=html.split('<style>')[1].split('</style>')[0];
   const samples=boot()(()=>{
@@ -598,7 +609,7 @@ test('Generated screens have balanced markup and defined styles across all cycle
       checkpoint('testing');
       for(view of ['home','all','build','index','sell','fuse']){
         for(fuseSrc of (view==='fuse'?['cycle','stash']:['stash']))for(buildMode of (view==='build'?['fusions','droids']:['droids'])){
-          buildOpen=RARORDER;render();pages.push(get('v-'+view).innerHTML);
+          buildOpen=['mythic'];render();pages.push(get('v-'+view).innerHTML);
         }
       }
       openSheet('SKM-MR');
@@ -702,7 +713,7 @@ test('Every element the script looks up exists in the page or a template',()=>{
 
 test('The Roadmap shows the highest grade still ahead, counting fusions, and agrees with Build',()=>boot()(()=>{
   cycle=6;level=0;owned={};stash={};
-  assert.match(planButton('GONK',1,'default'),/<\/svg>5<\/em><em class="rbTag rbHigh"[^>]*>.*<\/svg>36<\/em>/);
+  assert.match(planButton('GONK',1,'default'),/<\/svg>5<\/em><em class="rbTag rbHigh kyb"[^>]*>.*<\/svg>36<\/em>/);
   assert.match(planButton('GROUNDMECH',10,'default'),/<\/svg>49<\/em>/);
   assert.match(planButton('GROUNDMECH',10,'default'),/Highest grade Kyber purple\+ at RB 49\. Last use at RB 49/);
   assert.doesNotMatch(planButton('R4',3,'default'),/rbHigh/);

@@ -747,8 +747,6 @@ h2.hh{font-size:16px;color:var(--txt);letter-spacing:.8px;margin-top:22px}
   #v-index .xlong{display:none}
   #v-index .xshort{display:inline}
   #v-index .xbar{margin-top:10px;height:6px}
-  #v-index .chips{gap:6px;margin-bottom:10px}
-  #v-index .chip{padding:0 11px}
 }
 @media(max-width:379px){
   .logo span{display:none}
@@ -780,8 +778,6 @@ header{background:var(--futureHead);border-color:var(--pastHead);padding:env(saf
 .gear{font-size:20px}
 .hbps{gap:3px;margin-right:12px}
 .hbp{border-radius:7px;padding:0 13px;font-weight:500;font-size:14px;position:relative;color:#d0daed}
-.hbp:not(.soon):not(.armed){background:none}
-.hbp+.hbp:before{content:"";position:absolute;left:-3px;width:1px;height:16px;background:#344458}
 .hbp i{font-size:13px}.hbp span{font-family:Consolas,monospace;letter-spacing:.2px}
 nav{margin:0 auto;border:0;border-radius:0;padding:0;background:none;gap:3px;box-shadow:none}
 nav button{font:600 15px var(--display);border-radius:0;min-height:46px;gap:9px;position:relative;letter-spacing:.1px}
@@ -1191,7 +1187,6 @@ button.bHead{cursor:pointer}
 .bHead b{color:var(--txt);font-variant-numeric:tabular-nums}
 .bHead span{margin-left:auto;font:600 12px var(--display);color:var(--dim)}
 .bHead .ic{width:16px;height:16px;color:var(--dim)}
-.bGroup.open .bHead .ic{transform:rotate(90deg)}
 .bCols{display:grid;grid-template-columns:repeat(var(--bc,3),minmax(0,1fr))}
 .bCol{min-width:0}
 .bCol+.bCol{border-left:1px solid var(--line2)}
@@ -1331,6 +1326,95 @@ button.sCard,button.sInfo{cursor:pointer}
 .xtop::after{content:"›";width:24px;display:grid;place-items:center end;padding-right:5px;color:var(--txt);font:700 22px/1 var(--display);background:linear-gradient(90deg,transparent,var(--card2) 45%)}
 .xwrap.more::after,.xtop.more::after{opacity:1}
 @media(max-height:540px) and (orientation:landscape){.bJump{position:static}.bGroup{scroll-margin-top:6px}}
+/* Blueprint timers are buttons: a bell says tapping one sets an alert. Hollow is off, solid is on. */
+.hbps{gap:6px}
+.hbps .hbp{min-height:34px;padding:0 9px;gap:5px;border:1px solid #ffffff29;border-radius:9px;background:#ffffff0e;box-shadow:inset 0 1px 0 #ffffff14}
+.hbps .hbp:before{content:"";position:absolute;inset:-6px -3px}
+.hbp .ic{width:14px;height:14px;color:#b9cce8a6}
+.hbp .ring{display:none}
+.hbps .hbp.armed{border-color:var(--bp);background:color-mix(in srgb,var(--bp) 15%,#0c1422);box-shadow:0 0 0 1px color-mix(in srgb,var(--bp) 35%,transparent)}
+.hbp.armed .ic{color:var(--bp);fill:currentColor}
+.hbps .hbp.soon{background:var(--bp);border-color:var(--bp);color:#09101a}
+.hbp.soon .ic{color:#09101a}
+.hbp.armed.soon .ring{display:inline;fill:none}
+/* Kyber badges */
+.rbTag.kyb{position:relative;isolation:isolate;border-radius:0;padding:0 9px}
+.rbTag.kyb:not(.rbHigh){clip-path:polygon(7.5px 0,calc(100% - 7.5px) 0,100% 50%,calc(100% - 7.5px) 100%,7.5px 100%,0 50%)}
+.rbHigh.kyb{background:none;box-shadow:none}
+.kybSvg{position:absolute;inset:0;width:100%;height:100%;z-index:-1;overflow:visible;fill:#0a0f18db;stroke:currentColor;stroke-width:1.6}
+.kybSvg path{vector-effect:non-scaling-stroke}
+/* Held at too low a grade. Weaker than the green row and tick, which mean the job is done. */
+.mapReq.low{isolation:isolate;--low:#f5b038}
+.mapReq.low:after{content:"";position:absolute;inset:3px 0 3px 2px;z-index:-1;pointer-events:none;border-left:3px solid var(--low);border-radius:4px;
+  background:linear-gradient(90deg,color-mix(in srgb,var(--low) 20%,transparent),transparent 72%)}
+.lowUp{align-self:flex-end;flex:none;display:grid;place-items:center;width:15px;height:15px;margin:0 1px 6px -16px;border:1.5px solid var(--low);border-radius:50%;
+  background:#0c1422;color:#ffca5c;font-size:9px;pointer-events:none;z-index:1}
+.lowUp .ic{stroke-width:3}
+.lowHeld{display:inline-flex;align-items:center;gap:2px;height:16px;padding:0 4px 0 3px;border:1px solid color-mix(in srgb,var(--low) 60%,transparent);border-radius:99px;background:#0c1422a6;color:#ffca5c}
+.lowHeld .fdot{width:9px;height:9px;flex-basis:9px}
+.lowHeld .ic{font-size:9px;stroke-width:3}
+.mapReq.low .gdot{outline:1.5px dashed #f5b038c7;outline-offset:2px}
+.compact .lowUp{margin-bottom:3px}
+/* Build: one row of rarity tiles, then the droids */
+.bJump button{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:50px;padding:4px 2px;gap:1px;line-height:1.15}
+.bJump b{display:block;margin:0;font-size:14px}
+.bjNext{font-size:11px;font-weight:600;opacity:.85}
+div.bHead{min-height:34px;font-size:14px;background:color-mix(in srgb,var(--fr) 11%,var(--card));border-bottom:1px solid color-mix(in srgb,var(--fr) 30%,var(--line2))}
+.bGroup.open>.bHead .ic{transform:rotate(90deg)}
+/* Droidex: shaded rows, and class (pick one) kept apart from the two on/off views */
+.xr:not(.xhdr)>.xn,.xr:not(.xhdr)>.xc,.xr:not(.xhdr)>.xf,.xr:not(.xhdr)>.xw{background-color:#111927}
+.xr.alt>.xn,.xr.alt>.xc,.xr.alt>.xf,.xr.alt>.xw{background-color:#1c2839}
+.xfilters{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin-bottom:12px}
+.xClass{display:flex;gap:2px;padding:3px;border:1px solid var(--line2);border-radius:13px;background:#ffffff0a}
+.xClass .chip{border-radius:10px;background:none;color:var(--txt);padding:0 12px}
+.xClass .chip.on{background:var(--accent);color:var(--onAccent)}
+.xView{display:flex;gap:8px}
+.xswitch{position:relative;min-height:44px;padding:0 48px 0 13px;border:1px solid var(--line2);border-radius:11px;background:#ffffff09;color:var(--txt);font:600 14px var(--display);white-space:nowrap;text-align:left;cursor:pointer}
+.xswitch:before{content:"";position:absolute;right:10px;top:50%;width:30px;height:18px;margin-top:-9px;border-radius:99px;background:#ffffff2b;transition:background .15s}
+.xswitch:after{content:"";position:absolute;right:25px;top:50%;width:12px;height:12px;margin-top:-6px;border-radius:50%;background:#dce8fa;transition:transform .15s}
+.xswitch.on{background:color-mix(in srgb,var(--accent) 14%,transparent);border-color:color-mix(in srgb,var(--accent) 60%,transparent)}
+.xswitch.on:before{background:var(--accent)}
+.xswitch.on:after{transform:translateX(12px);background:#07111f}
+/* Fusion: the arrow never ends a line without its result */
+.fres{display:inline-flex;align-items:center;gap:6px;max-width:100%}
+/* Settings: every control ends on the same right edge */
+.srow.wrap{max-width:none;margin:0;padding:14px 0}
+@media(min-width:521px){.srow>div:first-child{flex:1 1 0;min-width:0}}
+@media(max-width:699px){
+  .compact .lowUp{display:none}
+  .compact .lowHeld{height:13px;padding:0 3px 0 2px}
+  .compact .lowHeld .fdot{width:7px;height:7px;flex-basis:7px}
+  .compact .rbTag.kyb{padding:0 6px}
+}
+@media(max-width:549px){
+  .hbps{gap:5px}
+  .hbps .hbp{min-height:32px;padding:0 4px;gap:4px}
+  .hbp .ic{width:12px;height:12px}
+  .bBar{gap:6px 10px;margin:10px 0 4px}
+  .bBar .bMode button{min-height:38px}
+  .bJump{padding:6px 0}
+  #v-build .chipline{font-size:12px;line-height:1.35;padding-bottom:2px}
+  .bGroup{margin:6px 0}
+  /* Roadmap: title and progress on one line, every control on the next */
+  #v-all{--bar:82px}
+  #v-all .mapBar{grid-template-columns:minmax(0,1fr) auto auto;gap:4px 6px;min-height:var(--bar)}
+  #v-all .mapTitle{grid-column:1/-1;grid-row:1;justify-content:space-between;min-height:26px}
+  #v-all .mapTitle>div{display:flex;align-items:baseline;gap:10px}
+  #v-all .mapTitle h1{font-size:16px}
+  #v-all .shortProgress{margin:0}
+  #v-all .mapTitle .hbtn{display:grid}
+  #v-all .mapBar .searchwrap{grid-column:1;grid-row:2}
+  #v-all .mapBar .search{padding:0 6px 0 34px}
+  #v-all .mapBar .si{left:10px;font-size:17px}
+  #v-all .mapSwitch{grid-column:2;grid-row:2;width:78px;height:44px}
+  #v-all .mapSwitch button{padding:0}
+  #v-all .mapBar .jump{grid-column:3;grid-row:2;min-width:0;padding:0 9px}
+  .xClass{display:grid;grid-template-columns:.7fr 1fr 1.3fr .9fr 1.05fr;width:100%}
+  .xClass .chip{flex-direction:column;padding:0;font-size:12px;line-height:1.2}
+  .xClass .chip b{margin:0;font-size:11px}
+  .xView{display:grid;grid-template-columns:1fr 1fr;width:100%}
+  .xswitch{font-size:13px}
+}
 </style>
 </head>
 <body>
@@ -1726,9 +1810,8 @@ const dueAbove=(entry,lv)=>{
   const ahead=entry.lvls.filter(l=>l>lv);
   return ahead.length?Math.min(...ahead):null;
 };
-const ABBR={default:"BASE",gold:"GOLD",diamond:"DIA",rainbow:"RBOW",beskar:"BESK",galactic:"GAL",stellar:"STEL",kyber:"KYBR",
+const ABBR={default:"DEF",gold:"GOLD",diamond:"DIA",rainbow:"RBOW",beskar:"BESK",galactic:"GAL",stellar:"STEL",kyber:"KYBR",
   kgreen:"KY-G",kblue:"KY-B",kpurple:"KY-P",kyellow:"KY-Y",scourge:"SCRG"};
-const TNAME={kblue:"kyber blue+",kpurple:"kyber purple+",kyellow:"kyber yellow+"};
 const LIGHT={gold:1,diamond:1,rainbow:1,beskar:1,stellar:1,kyber:1,kblue:1,kyellow:1};
 
 /* ---- what quality you own of a droid ----
@@ -1783,7 +1866,7 @@ function countNames(names){
   for(const n of names) counts.set(n,(counts.get(n)||0)+1);
   return [...counts].map(([n,k])=>(k>1?k+"× ":"")+n).join(", ");
 }
-const describeParts=use=>countNames(use.map(([n,q])=>ABBR[q]+" "+n));
+const describeParts=use=>countNames(use.map(([n,q])=>exactName(q)+" "+n));
 function upgradeQuote(parts,t){
   let chips=0,partial=false;
   for(const [n,q] of parts){
@@ -1800,12 +1883,12 @@ function fusionResult(f,p){
   for(const n of new Set(f.ins)){
     const t=owned[n];
     if(!t||stock[n]||!p.use.some(([i,q])=>i===n&&q===t))continue;
-    delete inv[n];changes.push(`remove ${ABBR[t]} ${n}`);
+    delete inv[n];changes.push(`remove ${exactName(t)} ${n}`);
   }
   if(!satisfies(inv[f.out],p.q)){
-    changes.push(inv[f.out]?`raise ${f.out} to ${ABBR[p.q]}`:`add ${ABBR[p.q]} ${f.out}`);
+    changes.push(inv[f.out]?`raise ${f.out} to ${exactName(p.q)}`:`add ${exactName(p.q)} ${f.out}`);
     inv[f.out]=p.q;
-  }else changes.push(`keep your ${ABBR[inv[f.out]]} ${f.out}`);
+  }else changes.push(`keep your ${exactName(inv[f.out])} ${f.out}`);
   return {stock,inv,changes};
 }
 function fusionPlans(){
@@ -1831,7 +1914,7 @@ function fusionPlans(){
     for(const rb of rbs())if(rb.level>level)for(const [n,t] of rb.reqs){
       if(!affected.has(n))continue;
       if(!has(n,t)&&covers(n,t))a.gains.push(rb.level);
-      if(has(n,t)&&!covers(n,t))a.alerts.push(`You’d lose ${ABBR[t]} ${n} coverage at RB ${rb.level}`);
+      if(has(n,t)&&!covers(n,t))a.alerts.push(`You’d lose ${exactName(t)} ${n} coverage at RB ${rb.level}`);
     }
     // Replay earlier reservations after the proposed spend. A spare copy
     // of sufficient quality keeps the other recipe safe.
@@ -1859,20 +1942,20 @@ function planNotes(a){
   const {f,p,due,parts}=a;
   const notes=[];
   if(due){
-    notes.push(`<b>RB ${due.lvl} · ${ABBR[due.tier]}</b>`);
+    notes.push(`<b>RB ${due.lvl} · ${exactName(due.tier)}</b>`);
     if(!a.book){
-      notes.push(`You hold ${ABBR[owned[f.out]]}. Its upgrade cost is unknown.`);
-      if(p&&satisfies(p.q,due.tier)&&!a.alerts.length)notes.push(`A new ${ABBR[p.q]} copy would also clear this rebirth.`);
+      notes.push(`You hold ${exactName(owned[f.out])}. Its upgrade cost is unknown.`);
+      if(p&&satisfies(p.q,due.tier)&&!a.alerts.length)notes.push(`A new ${exactName(p.q)} copy would also clear this rebirth.`);
     }
     else if(parts.missing.length){
       const need=a.expected.missing;
-      if(need.length)notes.push(`Get ${countNames(need)} at ${ABBR[due.tier]} or higher.`);
+      if(need.length)notes.push(`Get ${countNames(need)} at ${exactName(due.tier)} or higher.`);
       if(need.length<parts.missing.length)notes.push(`Check your cycle copies in My stash.`);
     }
     if(parts?.low.length&&!parts.missing.length){
       notes.push(`Upgrade ${describeParts(parts.low)} before fusion for ${upgradeQuote(parts.low,due.tier)}. The result’s upgrade cost is unknown.`);
-    }else if(parts?.low.length)notes.push(`Also upgrade ${describeParts(parts.low)} to ${ABBR[due.tier]}.`);
-    if(p&&!satisfies(p.q,due.tier))notes.push(`Fusing now gives ${ABBR[p.q]}, below the target.`);
+    }else if(parts?.low.length)notes.push(`Also upgrade ${describeParts(parts.low)} to ${exactName(due.tier)}.`);
+    if(p&&!satisfies(p.q,due.tier))notes.push(`Fusing now gives ${exactName(p.q)}, below the target.`);
     if(readyForTarget(a))notes.push("Ready at the required grade.");
   }
   if(p&&a.gains.length)notes.push(`Covers ${a.gains.length} new requirement${a.gains.length===1?"":"s"} from RB ${a.gains[0]}.`);
@@ -1926,8 +2009,8 @@ function nextRequirement([n,t],plans){
   return `<div class="needrow">
     ${qdot(n,t,"gdot")}
     <button class="needbtn" ${recipe?'data-recipe="'+n+'"':'data-q="'+n+'"'}
-      aria-label="${n} · ${TNAME[t]||t} · ${label} · ${recipe?"View recipe":"Set quality"}">
-      <span>${n}<small style="color:${TXT[t]}">${TNAME[t]||t}${by?" via "+by.f:""}</small></span>
+      aria-label="${n} · ${gradeName(t)} · ${label} · ${recipe?"View recipe":"Set quality"}">
+      <span>${n}<small style="color:${TXT[t]}">${gradeName(t)}${by?" via "+by.f:""}</small></span>
       <span class="nextact ${action}">${label}</span>${arrowIcon}
     </button></div>`;
 }
@@ -2026,21 +2109,23 @@ function buildRows(plans=fusionPlans()){
   }).sort((a,b)=>(a.first?.lvl??99)-(b.first?.lvl??99)||a.n.localeCompare(b.n));
 }
 const buildHit=(x,q)=>!q||x.n.includes(q)||!!x.plan?.f.ins.some(n=>n.includes(q));
-/* Until you open or close one yourself, the group holding the soonest need is open. */
+/* One rarity shows at a time. Until you pick one, or once your pick is finished, it is the one
+   holding the soonest need. Older saves can list several, so the first still needed is used. */
 function openGroups(rows){
-  if(Array.isArray(buildOpen)) return buildOpen;
+  const picked=Array.isArray(buildOpen)&&buildOpen.find(r=>rows.some(x=>x.first&&x.rar===r));
   const soon=rows.find(x=>x.first);
-  return soon?[soon.rar]:[];
+  return picked?[picked]:soon?[soon.rar]:[];
 }
-function toggleBuildGroup(r,jump){
-  const now=openGroups(buildRows());
-  if(!jump||!now.includes(r)){
-    buildOpen=now.includes(r)?now.filter(x=>x!==r):[...now,r];
-    store.set("dt_build_open",buildOpen);
-    viewBuild();
+function pickBuildGroup(r){
+  /* A search or a filter already shows every rarity, so the tile only jumps there. */
+  if(!searchQ.trim()&&buildFilter==="all"){
+    buildOpen=[r]; store.set("dt_build_open",buildOpen); viewBuild();
   }
-  if(jump) document.getElementById("bg-"+r)?.scrollIntoView({block:"start"});
-  else document.querySelector(`[data-bgroup="${r}"]`)?.focus({preventScroll:true});
+  document.querySelector(`[data-bjump="${r}"]`)?.focus({preventScroll:true});
+  const group=document.getElementById("bg-"+r), bar=document.querySelector("#v-build .bJump");
+  if(!group?.getBoundingClientRect||!bar?.getBoundingClientRect) return;
+  const top=group.getBoundingClientRect().top;
+  if(top<bar.getBoundingClientRect().bottom||top>window.innerHeight*.6) group.scrollIntoView({block:"start"});
 }
 function openBuildRecipe(n){
   buildMode="fusions"; searchQ=""; viewBuild();
@@ -2050,12 +2135,14 @@ function openBuildRecipe(n){
 /* One badge for a rebirth everywhere: the number is the rebirth, the colour is the grade. Filled
    with an arrow is the next need, crossed arrows mean a fusion needs it, and outlined with an up
    arrow is the highest grade still ahead. */
-const upIcon=()=>mapIcon("M10 16V4M5 9l5-5 5 5");
 /* The swatch patterns are too busy to read a number on, so badges use softer ones. */
 const TAG_BG={...TC,beskar:"repeating-linear-gradient(45deg,#e8ebf2 0 4px,#cdd2dc 4px 8px)",
   rainbow:"linear-gradient(90deg,#ff9db0,#ffd76b,#7fe3a9,#8fd6fb,#cfa4fb)"};
-const rbBadge=(lvl,t,icon="")=>`<em class="rbTag" style="background:${TAG_BG[t]};color:${LIGHT[t]||t==="default"?"#14141c":"#fff"}">${icon}${lvl}</em>`;
-const topBadge=(lvl,t)=>`<em class="rbTag rbHigh" style="color:${mapColour[t]}">${upIcon()}${lvl}</em>`;
+/* Kyber blue is close to Diamond and Kyber purple to Galactic, so Kyber badges are crystals. */
+const KYB_BADGE=new Set(["kyber","kblue","kpurple","kyellow"]);
+const kybShape='<svg class="kybSvg" viewBox="0 0 54 22" preserveAspectRatio="none" aria-hidden="true"><path d="M8 1.2H46L52.6 11 46 20.8H8L1.4 11Z"/></svg>';
+const rbBadge=(lvl,t,icon="")=>`<em class="rbTag ${KYB_BADGE.has(t)?"kyb":""}" style="background:${TAG_BG[t]};color:${LIGHT[t]||t==="default"?"#14141c":"#fff"}">${icon}${lvl}</em>`;
+const topBadge=(lvl,t)=>`<em class="rbTag rbHigh ${KYB_BADGE.has(t)?"kyb":""}" style="color:${mapColour[t]}">${KYB_BADGE.has(t)?kybShape:""}${uiMap.up}${lvl}</em>`;
 const badgeKey=()=>`<div class="badgeKey" id="badgeKey"><span>${rbBadge(14,"gold",uiMap.arrow)} Next rebirth</span>
   <span>${topBadge(37,"kyber")} Highest grade</span></div>`;
 
@@ -2115,29 +2202,25 @@ function buildDroids(rows,q){
   const forced=!!q||!all, open=openGroups(rows);
   const title=r=>r[0].toUpperCase()+r.slice(1);
   const of=r=>pool.filter(x=>x.rar===r);
-  const head=(attr,label,count,note,isOpen)=>attr
-    ?`<button class="bHead" ${attr} aria-expanded="${isOpen}">${label} <b>${count}</b><span>${note}</span>${mapIcon("m7 4 6 6-6 6")}</button>`
-    :`<div class="bHead">${label} <b>${count}</b><span>${note}</span></div>`;
   const chips=chipBudget(rows,lastRb(cycle));
   const note=buildFilter==="keep"?"Already covered. Keep these for later requirements."
     :buildFilter==="sell"?"No remaining uses in this cycle. Use the Sell tab to record a sale."
     :chips.chips||chips.partial?`Upgrade chips to finish cycle ${cycle} with the droids you hold: <b>${
       chips.chips?(chips.partial?"at least ":"")+fmtChips(chips.chips):"cost unknown"}</b>.${
       chips.partial?" Fusion upgrades and Kyber colour changes are not priced.":""}`:"";
-  return `<div class="bJump" role="group" aria-label="Jump to a rarity">${RARORDER.map(r=>{
-      const count=of(r).length, on=count&&(forced||open.includes(r));
-      return `<button class="${on?"on":""}" data-bjump="${r}" style="--fr:${RARC[r]}" ${count?"":"disabled"}
-        aria-label="Jump to ${r}, ${count}">${title(r)}<b>${count}</b></button>`}).join("")}</div>
+  return `<div class="bJump" role="group" aria-label="Choose a rarity">${RARORDER.map(r=>{
+      const list=of(r), count=list.length, on=!!count&&(forced||open.includes(r)), due=list[0]?.first;
+      return `<button class="${on?"on":""}" data-bjump="${r}" style="--fr:${RARC[r]}" ${count?"":"disabled"} aria-pressed="${on}"
+        aria-label="${title(r)}, ${count}${due?", next at RB "+due.lvl:""}">${title(r)}<b>${count}</b>${due?`<span class="bjNext">RB ${due.lvl}</span>`:""}</button>`}).join("")}</div>
     ${note?`<div class="chipline">${note}</div>`:""}
     ${RARORDER.map(r=>{
-      const list=of(r); if(!list.length) return "";
-      const isOpen=forced||open.includes(r), due=list[0].first;
-      return `<section class="bGroup ${isOpen?"open":""}" id="bg-${r}" style="--fr:${RARC[r]}">
-        ${head(forced?"":`data-bgroup="${r}"`,title(r),list.length,!due?"":isOpen?"Soonest first":"Next · RB "+due.lvl,isOpen)}
-        ${isOpen?buildColumns(list):""}</section>`}).join("")}
+      const list=of(r); if(!list.length||!forced&&!open.includes(r)) return "";
+      return `<section class="bGroup" id="bg-${r}" style="--fr:${RARC[r]}">
+        <div class="bHead">${title(r)} <b>${list.length}</b><span>${list[0].first?"Soonest first":""}</span></div>
+        ${buildColumns(list)}</section>`}).join("")}
     ${pool.length?"":`<div class="empty">${q?"No matching droids. Try another search.":all?"All remaining requirements are covered.":"Nothing here right now. Try All."}</div>`}
     ${rest.length?`<section class="bGroup ${showOwned?"open":""}" style="--fr:var(--dim)">
-      ${head('data-bother="1"',"Other droids",rest.length,"Nothing to do",showOwned)}
+      <button class="bHead" data-bother="1" aria-expanded="${showOwned}">Other droids <b>${rest.length}</b><span>Nothing to do</span>${uiMap.next}</button>
       ${showOwned?buildColumns(rest):""}</section>`:""}`;
 }
 /* The full recipes for the fusions this cycle still asks for, in rebirth order. */
@@ -2185,7 +2268,7 @@ function viewBuild(){
             searched.filter(x=>k==="all"?x.first:x.action===k).length}</option>`).join("")}</select>`}
       </div>
     </div>
-    ${help?`<section class="mapHints">Everything cycle ${cycle} still needs, soonest first. The filled badge is the next rebirth that wants a droid,
+    ${help?`<section class="mapHints">Everything cycle ${cycle} still needs, soonest first. Tap a rarity to see its droids. The filled badge is the next rebirth that wants a droid,
       in the colour of the grade it wants. The outlined one under it is the highest grade it will need and when. Crossed arrows mark a fusion: tap it for the recipe.
       Blue lines count the copies your fusions use. Tap a droid to set the quality you own.
       <button class="hgot" data-help="build">${helpSeen.build?"Hide":"Got it"}</button></section>`:""}
@@ -2314,9 +2397,12 @@ const uiMap = {
   lock:mapIcon('M4.5 9h11v8h-11zM7 9V6.2a3 3 0 0 1 6 0V9'),
   warn:mapIcon('M10 3 18 16.5H2ZM10 8v4M10 14.2v.1'),
   down:mapIcon('M5 8l5 5 5-5'),
+  up:mapIcon('M10 16V4M5 9l5-5 5 5'),
+  next:mapIcon('M7 4l6 6-6 6'),
+  bell:mapIcon('M10 2.5a4.6 4.6 0 0 0-4.6 4.6c0 3.8-1.5 5.3-2.2 6.2h13.6c-.7-.9-2.2-2.4-2.2-6.2A4.6 4.6 0 0 0 10 2.5Z','<path d="M8 16a2.1 2.1 0 0 0 4 0"/><path class="ring" d="M2.6 3.4A6.6 6.6 0 0 0 1.2 7.6M17.4 3.4a6.6 6.6 0 0 1 1.4 4.2"/>'),
 };
 function gradeName(t){
-  return ({kblue:'Kyber blue+',kpurple:'Kyber purple+',kyellow:'Kyber yellow+'})[t]||t.slice(0,1).toUpperCase()+t.slice(1);
+  return ({kgreen:'Kyber green',kblue:'Kyber blue+',kpurple:'Kyber purple+',kyellow:'Kyber yellow+'})[t]||t.slice(0,1).toUpperCase()+t.slice(1);
 }
 const mapColour={...TXT,default:'#b9c9da',galactic:'#cf9bff',stellar:'#ffcf68',kyber:'#69e9b1',diamond:'#68ceff',gold:'#ffc261',kpurple:'#d299ff',kblue:'#7ac9ff',kyellow:'#ffe276',rainbow:'#ff94c2'};
 const gradeText=t=>`<span class="mapGrade" style="color:${mapColour[t]}">${gradeName(t)}</span>`;
@@ -2371,11 +2457,13 @@ function gameCard(rb,q){
       /* Held rows and search matches stay bright. A Sell now row fades but its red pill does not:
          keeping those names bright made finished cards look unfinished again. */
       const spent=done && !have && !match;
-      return `<div class="mapReq ${have?'have':''} ${spent?'spent':''} ${by?'byFusion':''} ${match?'qmatch':''}">
-        ${qdot(n,t,'gdot')}
-        <button class="mapDroid req" data-k="${key(n,t)}" aria-label="${n} · ${gradeName(t)} · ${rar}${by?' covered by '+by.f:''}" aria-pressed="${have}">
+      /* Held, but below the grade this rebirth asks for: an upgrade, not a purchase. */
+      const held=!have && !done && ownedTier(n);
+      return `<div class="mapReq ${have?'have':''} ${held?'low':''} ${spent?'spent':''} ${by?'byFusion':''} ${match?'qmatch':''}">
+        ${qdot(n,t,'gdot')}${held?`<span class="lowUp">${uiMap.up}</span>`:''}
+        <button class="mapDroid req" data-k="${key(n,t)}" aria-label="${n} · ${gradeName(t)} · ${rar}${by?' covered by '+by.f:''}${held?' · you hold '+exactName(held)+', upgrade needed':''}" aria-pressed="${have}">
           <span class="dname">${n}${have?`<span class="ownedTick">${uiMap.ok}</span>`:''}</span>
-          <span class="dinfo">${gradeText(t)}<span class="drar"${by?'':` style="color:${RARC[rar]}"`}>${by?'via '+by.f:rar}</span></span>
+          <span class="dinfo">${held?`<span class="lowHeld" title="You hold ${exactName(held)}"><span class="fdot" style="background:${TC[held]}"></span>${uiMap.next}</span>`:''}${gradeText(t)}<span class="drar"${by?'':` style="color:${RARC[rar]}"`}>${by?'via '+by.f:rar}</span></span>
         </button>
         ${planButton(n,rb.level,t)}
       </div>`;
@@ -2428,7 +2516,7 @@ function viewAll(){
       </div>
       ${q?`<div class="resultsLine">${shown.length} of ${all.length} rebirths · <button id="showFullMap">Show full cycle</button></div>`:''}
     </div>
-    ${help?`<section class="mapHints">In Grid, tap a grade icon to set what you own. Tap a name to tick it off. An outlined row with a solid tick is a droid you hold at that grade or better; a dashed outline means a fusion covers it. The filled badge is the next rebirth that wants a droid, in the colour of the grade it wants. The outlined one is the highest grade it will need and when, fusions included, so you can save chips for it. Crossed arrows mark a fusion. Tap the badges for every use and when to sell. <b>Last use</b> means nothing later in the cycle asks for that droid, so it can go once that rebirth is done. <b>Sell now</b> means you hold it and nothing needs it again. <button class="hgot" id="hideMapHelp">Got it</button></section>`:''}
+    ${help?`<section class="mapHints">In Grid, tap a grade icon to set what you own. Tap a name to tick it off. An outlined row with a solid tick is a droid you hold at that grade or better; a dashed outline means a fusion covers it. An amber edge means you hold it at too low a grade: the small dot is the grade you have. The filled badge is the next rebirth that wants a droid, in the colour of the grade it wants. The outlined one is the highest grade it will need and when, fusions included, so you can save chips for it. Crossed arrows mark a fusion. Tap the badges for every use and when to sell. <b>Last use</b> means nothing later in the cycle asks for that droid, so it can go once that rebirth is done. <b>Sell now</b> means you hold it and nothing needs it again. <button class="hgot" id="hideMapHelp">Got it</button></section>`:''}
     ${badgeKey()}
     ${shown.length?`<div class="mapRows ${mapLayout}" id="mapRows" style="--nrows:${Math.ceil(shown.length/2)}">${shown.map(r=>gameCard(r,q)).join('')}</div>`:'<div class="empty">No matching droids in this cycle.</div>'}
     <div class="mapFoot"><span>${shown.length} rebirths · ${3*shown.length} requirements</span>${sellAllLine()}</div>
@@ -2762,9 +2850,9 @@ function paintBlueprintChips(){
   const el=document.getElementById("hbps");
   if(!el) return;
   el.innerHTML=BLUEPRINTS.map(b=>`
-    <button class="hbp ${bpAlerts[b.id]?"armed":""}" id="bpc-${b.id}" data-bp="${b.id}"
-      style="--bp:${b.col}" title="${b.label} blueprint">
-      <i>${b.label[0]}</i><span id="bp-${b.id}">--:--</span>
+    <button class="hbp ${bpAlerts[b.id]?"armed":""}" id="bpc-${b.id}" data-bp="${b.id}" aria-pressed="${!!bpAlerts[b.id]}"
+      style="--bp:${b.col}" title="${b.label} blueprint alert">
+      <i>${b.label[0]}</i><span id="bp-${b.id}">--:--</span>${uiMap.bell}
     </button>`).join("");
 }
 
@@ -2867,13 +2955,13 @@ function renderSheet(){
       return `<button class="qrow ${sel?"on":""} ${notes.length?"":"off"}" data-qt="${t}">
         <span class="qsw${stel(t)}" style="background:${TC[t]}"></span>
         <span class="qmeta">
-          <span class="qname" style="color:${TXT[t]}">${ABBR[t]}</span>
+          <span class="qname" style="color:${TXT[t]}">${exactName(t)}</span>
           <span class="qneed">${notes.join(" &middot; ")||"No direct requirement at this quality"}</span>
         </span>
         ${sel?`<span class="qtick">&#10003;</span>`:""}</button>`}).join("")}
     <button class="qrow qnone ${own?"":"on"}" data-qt="">
       <span class="qsw"></span>
-      <span class="qmeta"><span class="qname">DO NOT OWN</span>
+      <span class="qmeta"><span class="qname">Do not own</span>
         <span class="qneed">clears every quality of this droid</span></span>
       ${own?"":`<span class="qtick">&#10003;</span>`}</button>
     <button class="btn ghost" id="qClose">Close</button>`;
@@ -2887,7 +2975,7 @@ function renderSheet(){
     const covered=rbs().filter(rb=>rb.reqs.some(([name,required])=>
       (name===n||parts.includes(name))&&TIERS.indexOf(required)<=ti)).length;
     closeSheet(); render();
-    toast(t==="kyber"?`${n} set to active Kyber. Tick its exact colour in Index.`:t?`${n} set to ${ABBR[t]}. Covers ${covered} rebirth${covered===1?"":"s"} in cycle ${cycle}.`
+    toast(t==="kyber"?`${n} set to active Kyber. Tick its exact colour in Index.`:t?`${n} set to ${exactName(t)}. Covers ${covered} rebirth${covered===1?"":"s"} in cycle ${cycle}.`
            :`${n} cleared.`,
       "Undo",()=>{
         setOwned(n,prev,false);
@@ -3062,7 +3150,7 @@ function recordFusion(a,link,dex){
   }
   cancelActions();
   if(!writeFusion({stock,inv:link?inv:null,index}))return false;
-  toast(`${ABBR[p.q]} ${f.out} fused. Updated stash${link?", cycle "+cycle:""}${dex?", Droidex":""}.`,
+  toast(`${exactName(p.q)} ${f.out} fused. Updated stash${link?", cycle "+cycle:""}${dex?", Droidex":""}.`,
     "Undo",()=>writeFusion(prev));
   return true;
 }
@@ -3074,7 +3162,7 @@ function reviewFusion(a){
   const ky=p.q==="kyber", start=exportDataState();
   dialog.innerHTML=`<form>
     <div class="revtitle"><span>Confirm fusion</span><button type="button" id="stopFusion" aria-label="Cancel fusion">&times;</button></div>
-    <h2 id="fusionTitle">${dot(p.q)} ${ABBR[p.q]} ${f.out}</h2>
+    <h2 id="fusionTitle">${dot(p.q)} ${exactName(p.q)} ${f.out}</h2>
     <p>Use ${describeParts(p.use)} from My stash.</p>
     ${planAdvice(a)}
     <label class="revopt"><input type="checkbox" id="linkCycle" checked>Update cycle ${cycle}</label>
@@ -3118,7 +3206,7 @@ const readyCard=a=>{
     <ul>${[...parts].map(([k,c])=>{const [n,q]=splitKey(k);
       return `<li><b>${c>1?c+"&times; ":""}${n}</b><span><span class="fdot${stel(q)}" style="background:${TC[q]}"></span>${exactName(q)}</span>${uiMap.ok}</li>`}).join("")}</ul>
     ${planNotes(a)}${planAlerts(a)}
-    <div class="rFoot"><span>Makes <b style="color:${TXT[p.q]}">${ABBR[p.q]}</b> ${f.out}</span>
+    <div class="rFoot"><span>Makes <b style="color:${TXT[p.q]}">${exactName(p.q)}</b> ${f.out}</span>
       <button class="sxfuse" data-fused="${f.out}" aria-label="Fused it · ${f.out}">Fused it</button></div>
   </div>`;
 };
@@ -3138,8 +3226,7 @@ const sCard=a=>{
       ${names.map(n=>{const t=stTot(n), ok=t>=need[n];
         return `<span class="fin ${ok?"got":""}"><span class="fdot" style="background:#2a2a3a"></span>${
           need[n]>1?need[n]+"&times; ":""}${n}${t?` <b>HAVE ${t}</b>`:""}</span>`}).join(`<span class="fplus">+</span>`)}
-      <span class="farrow">&rarr;</span>
-      <span class="fout">${f.out}</span>
+      <span class="fres"><span class="farrow">&rarr;</span><span class="fout">${f.out}</span></span>
     </div>
     ${planAdvice(a)}
     <div class="fnote">Still need ${miss.join(", ")}</div>
@@ -3201,8 +3288,8 @@ function viewStash(){
   const best=canNow.find(a=>!a.alerts.length&&(readyForTarget(a)||a.gains.length&&!a.due));
   const next=[...plans.values()].filter(a=>a.book&&hit(a.f)).sort((a,b)=>a.due.lvl-b.due.lvl)[0];
   const tip=best
-    ?`<b>Fuse ${best.f.out} first</b><span>${ABBR[best.p.q]} · ${best.gains.length} new requirement${best.gains.length===1?"":"s"} from RB ${best.gains[0]}</span>`
-    :next?`<b>Plan for ${next.f.out}</b><span>RB ${next.due.lvl} · ${ABBR[next.due.tier]} required</span>`:"";
+    ?`<b>Fuse ${best.f.out} first</b><span>${exactName(best.p.q)} · ${best.gains.length} new requirement${best.gains.length===1?"":"s"} from RB ${best.gains[0]}</span>`
+    :next?`<b>Plan for ${next.f.out}</b><span>RB ${next.due.lvl} · ${exactName(next.due.tier)} required</span>`:"";
   document.getElementById("v-fuse").innerHTML=`
     ${helpHead("fuse",`Fusion recipes`,`Add what is sitting in your base to <b class="hi">your stash</b>,
       copies and quality included, and the recipes you can make right now rise to the top with the
@@ -3273,11 +3360,10 @@ function viewFuse(){
           return `<span class="fin ${t?"got":""}">
             <span class="fdot${t?stel(t):""}" style="background:${t?TC[t]:"#2a2a3a"}"></span>${i}
             ${t?`<b>${ABBR[t]}</b>`:``}</span>`}).join(`<span class="fplus">+</span>`)}
-        <span class="farrow">&rarr;</span>
-        <span class="fout">${f.out}</span>
+        <span class="fres"><span class="farrow">&rarr;</span><span class="fout">${f.out}</span></span>
       </div>
       ${ownedTier(f.out)?`<div class="fnote fcov">Counts for ${[...new Set(f.ins)].join(", ")} at
-        ${ABBR[ownedTier(f.out)]} or lower on the rebirth chart.</div>`:``}
+        ${exactName(ownedTier(f.out))} or lower on the rebirth chart.</div>`:``}
       ${planAdvice(plans.get(f.out))}
       ${dupes.length?`<div class="fnote">Needs ${dupes.map(d=>counts[d]+"&times; "+d).join(", ")}. Check the extra copy in My stash.</div>`:``}
     </div>`;
@@ -3320,8 +3406,7 @@ function viewFuse(){
         <span class="fin">3 of the same droid, same quality</span>
         <span class="fplus">or</span>
         <span class="fin">3 of the same rarity</span>
-        <span class="farrow">&rarr;</span>
-        <span class="fout">RANDOM, ONE RARITY UP</span>
+        <span class="fres"><span class="farrow">&rarr;</span><span class="fout">RANDOM, ONE RARITY UP</span></span>
       </div>
       <div class="fnote">common &rarr; rare &rarr; epic &rarr; legendary &rarr; mythic &rarr; iconic.
         Mixed rarities that are not all the same droid will not fuse at all.</div>
@@ -3374,7 +3459,7 @@ function viewIndex(){
   const nCls=v=>left(e=>v==="all"||e.cls===v);
 
   const CLS_MARK={worker:"W",astromech:"A",battle:"B",protocol:"P"};
-  const row=d=>`<div class="xr ${complete(d)?"whole":""} ${isFlaw(d.n)?"flaw":""}"
+  const row=(d,i)=>`<div class="xr ${i%2?"alt":""} ${complete(d)?"whole":""} ${isFlaw(d.n)?"flaw":""}"
       style="--sd:-${([...d.n].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7)%53)/10}s">
       <div class="xn"><span class="xcls xcls-${d.cls}">${CLS_MARK[d.cls]||"?"}</span><span class="xnm">${d.n}</span></div>
       ${DEX_Q.map(qq=>{
@@ -3382,7 +3467,7 @@ function viewIndex(){
         if(d.qs.indexOf(qq)<0) return `<div class="xc none" style="${st}">&middot;</div>`;
         const got=craftedHas(d.n,qq);
         return `<button class="xc ${got?"got":""}" data-x="${d.n.replace(/"/g,"&quot;")}|${qq}"
-          style="${st}" aria-pressed="${got}" aria-label="${d.n} ${ABBR[qq]}"></button>`;
+          style="${st}" aria-pressed="${got}" aria-label="${d.n} ${exactName(qq)}"></button>`;
       }).join("")}
       <div class="xf ${d.qs.length-rowDone(d)===1?"close":""}">${rowDone(d)}/${d.qs.length}</div>
       ${d.qs.length<DEX_Q.length
@@ -3433,10 +3518,11 @@ function viewIndex(){
           autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false">
         <button class="searchclr ${idxQ?"on":""}" id="xclear" aria-label="Clear search">&times;</button>
       </div>
-      <div class="chips">${["all","worker","astromech","battle","protocol"].map(v=>
-        `<button class="chip ${idxCls===v?"on":""} ${nCls(v)?"":"done"}" data-xc="${v}">${CLS_LABEL[v]}<b>${nCls(v)}</b></button>`).join("")}
-        <button class="chip ${idxHideDone?"on":""}" id="xhide">Hide finished</button>
-        <button class="chip ${idxGaps?"on":""}" id="xgap">Show gaps</button></div>
+      <div class="xfilters"><div class="xClass" role="group" aria-label="Droid class">${["all","worker","astromech","battle","protocol"].map(v=>
+        `<button aria-pressed="${idxCls===v}" class="chip ${idxCls===v?"on":""} ${nCls(v)?"":"done"}" data-xc="${v}">${CLS_LABEL[v]}<b>${nCls(v)}</b></button>`).join("")}</div>
+        <div class="xView" role="group" aria-label="View options">
+          <button class="xswitch ${idxHideDone?"on":""}" id="xhide" aria-pressed="${idxHideDone}">Hide finished</button>
+          <button class="xswitch ${idxGaps?"on":""}" id="xgap" aria-pressed="${idxGaps}">Show gaps</button></div></div>
     </div>
 
     ${visible.length?`
@@ -3859,7 +3945,7 @@ document.body.addEventListener("click",e=>{
          you own less than this, so drop to the quality just below rather than to nothing. */
       /* a tick held up by a fusion droid is not this droid's to untick */
       const by=via(n,t);
-      if(by){ toast(`${n} is covered by your ${ABBR[by.t]} ${by.f}. Change that on FUSION.`); return }
+      if(by){ toast(`${n} is covered by your ${exactName(by.t)} ${by.f}. Change that on FUSION.`); return }
       const removing=hasOwn(n,t);
       const prev=ownedTier(n), dexBefore=[...crafted];
       const next=removing?(TIERS.slice(0,i).filter(x=>x!=="scourge").pop()||null):t;
@@ -3870,8 +3956,8 @@ document.body.addEventListener("click",e=>{
         if(!removing){ crafted=new Set(dexBefore); store.set("dt_crafted",dexBefore) }
         render();
       };
-      toast(removing?`${n} ${next?"lowered from "+ABBR[prev]+" to "+ABBR[next]:"cleared. It was "+ABBR[prev]}.`
-        :`${n} set to ${ABBR[t]}.`,"Undo",undo);
+      toast(removing?`${n} ${next?"lowered from "+exactName(prev)+" to "+exactName(next):"cleared. It was "+exactName(prev)}.`
+        :`${n} set to ${exactName(t)}.`,"Undo",undo);
       reqUndo={k:req.dataset.k,undo};
     }
     return}
@@ -3889,9 +3975,7 @@ document.body.addEventListener("click",e=>{
   const xcl=e.target.closest("[data-xc]");
   if(xcl){ idxCls=xcl.dataset.xc; viewIndex(); return}
   const bJump=e.target.closest("[data-bjump]");
-  if(bJump){ toggleBuildGroup(bJump.dataset.bjump,true); return }
-  const bGroup=e.target.closest("[data-bgroup]");
-  if(bGroup){ toggleBuildGroup(bGroup.dataset.bgroup); return }
+  if(bJump){ pickBuildGroup(bJump.dataset.bjump); return }
   if(e.target.closest("[data-bother]")){ showOwned=!showOwned; viewBuild(); return }
   const bFuse=e.target.closest("[data-bfuse]");
   if(bFuse){ openBuildRecipe(bFuse.dataset.bfuse); return }

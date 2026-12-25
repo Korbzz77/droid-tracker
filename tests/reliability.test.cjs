@@ -180,7 +180,7 @@ test('The Fusions view in Build lists this cycle\'s recipes by rarity and links 
   cycle=6;level=0;owned={};stash={};view='build';
   click('[data-bfuse]',{bfuse:'SKM-MR'});
   assert.equal(buildMode,'fusions');assert.ok(get('bf-SKM-MR').scrolled);
-  const s=get('v-build').innerHTML,lv=[...s.matchAll(/Needed at RB (\d+)"/g)].map(m=>+m[1]);
+  const s=get('v-build').innerHTML,lv=[...s.matchAll(/Needed at RB (\d+)\??"/g)].map(m=>+m[1]);
   assert.deepEqual(lv,[44,48,53,46,47,49,50,54,55,41,42,43,45,51,52]);
   assert.match(s,/2 × A-LT<\/b><span class="">4 for all fusions/);
   click('[data-recipe]',{recipe:'SKM-MR'});assert.equal(view,'fuse');assert.equal(fuseQ,'SKM-MR');
@@ -738,9 +738,9 @@ test('Every element the script looks up exists in the page or a template',()=>{
 
 test('The Roadmap shows the highest grade still ahead, counting fusions, and agrees with Build',()=>boot()(()=>{
   cycle=6;level=0;owned={};stash={};
-  assert.match(planButton('GONK',1,'default'),/<\/svg>5<\/em><em class="rbTag rbHigh kyb"[^>]*>.*<\/svg>53<\/em>/);
-  assert.match(planButton('GROUNDMECH',10,'default'),/<\/svg>53<\/em>/);
-  assert.match(planButton('GROUNDMECH',10,'default'),/Highest grade Kyber yellow\+ at RB 53\. Last use at RB 53/);
+  assert.match(planButton('GONK',1,'default'),/<\/svg>5<\/em><em class="rbTag rbHigh kyb"[^>]*>.*<\/svg>53\?<\/em>/);
+  assert.match(planButton('GROUNDMECH',10,'default'),/<\/svg>53\?<\/em>/);
+  assert.match(planButton('GROUNDMECH',10,'default'),/Highest grade Kyber yellow\+ at RB 53\?\. Last use at RB 53\?/);
   assert.doesNotMatch(planButton('R4',3,'default'),/rbHigh/);
   assert.doesNotMatch(planButton('BB',41,'stellar'),/rbHigh/);
   for(cycle of CYCLES)for(const x of buildRows()){
@@ -904,3 +904,55 @@ test('A save from before red Kyber keeps every droid, and a droid sold as finish
     assert.match(saved,/kred/);
   });
 });
+
+test('Rebirths 51 to 55 match the pre-release chart on every path',()=>boot()(()=>{
+  /* Droidex v1.43 guide, read 25 Dec 2026. Not checked against the game. P, Y and R are minimum colours. */
+  const chart={
+    1:'Y KL-NK,P KT,Y OPTI-POD/Y RIV-3T,Y ORB-WALKER,Y LO/Y LUG-G,Y AMP WALKER,R LOADLIFTER/Y X-ONK,Y MO-TRAK,R OPTI-STRK/Y AX-L,R RIC,R KX',
+    2:'Y SCRP-R,P R6,Y AMP WALKER/Y ARM-CORE,Y SNOW MOUSE,Y GUNRUNNER/Y ORB-XL,Y DRFT-R,R MONO-WLKR/Y FUS-3,Y STRIKE-ORB,R R2/Y RIV-3T,R PZ,R TRI-TEK',
+    3:'Y KL-NK,P SEN-TRI,Y CYCLO-GRAV/Y N-UL,Y RIC,Y LEP/Y OPT-AR,Y B2 HEAVY,R TRAK-R/Y RO-TOR,Y GROUNDMECH,R B2 SUPER/Y QIK-BIT,R LOADLIFTER,R DRFT-R',
+    4:'Y LOW-MO,P LEP,Y B2 HEAVY/Y AX-L,Y TRI-TEK,Y MO-TRAK/Y HV-EE,Y IG,R MONO-WLKR/Y STRD-3,Y TRAK-R,R B2 SUPER/Y N-UL,R PZ,R RIC-1200',
+    5:'Y SRV-O,P HAUL-R,Y CYCLENS/Y X-ONK,Y STRIKE-ORB,Y TRI-TEK/Y BI-BIT,Y UTIL-TEC,R B2 HEAVY/Y MO-TRO,Y MO-TRAK,R IG/Y SKM-MR,R TDA,R PROTO-ROLLER',
+    6:'Y LUG-G,P BB,Y AMP WALKER/Y AXI-POD,Y STRIKE-ORB,Y MO-TRAK/Y SCRP-R,Y CYCLENS,R MECHA-DROID/Y ORB-XL,Y TRAK-R,R IG/Y RO-TOR,R PZ,R MONO-WLKR'};
+  const colour={kpurple:'P',kyellow:'Y',kred:'R'};
+  for(const c of CYCLES)assert.equal(DATA[c].rebirths.slice(50)
+    .map(rb=>rb.reqs.map(([n,t])=>colour[t]+' '+n).join(',')).join('/'),chart[c],'cycle '+c);
+}));
+
+test('Rebirths 51 to 55 are marked provisional everywhere they show, and 1 to 50 never are',()=>boot()(()=>{
+  cycle=5;owned={};level=50;
+  viewHome();const home=get('v-home').innerHTML;
+  assert.match(home,/provisional/i);assert.match(home,/RB 52\?/);
+  viewAll();const map=get('v-all').innerHTML;
+  assert.match(map,/>Provisional</);
+  for(const rb of rbs()){
+    const card=gameCard(rb,'');
+    assert.equal(card.includes('</span>'+rb.level+'?</strong>'),rb.level>50,'card '+rb.level);
+  }
+  view='build';viewBuild();assert.match(get('v-build').innerHTML,/provisional/i);
+  assert.match(planButton('IG',50,'kyellow'),/54\?<\/em>/);
+  buildLvlSel();const levels=get('lvlSel').innerHTML;
+  assert.ok(levels.includes('>RB 50<')&&levels.includes('>RB 51?<'));
+  level=10;viewHome();assert.doesNotMatch(get('v-home').innerHTML,/provisional/i);
+}));
+
+test('Before launch Home says when Red Kyber opens, and afterwards still says the chart is unchecked',()=>boot()(()=>{
+  assert.equal(PROV_OPENS,Date.UTC(2026,11,26,21));
+  assert.match(provNote(PROV_OPENS-1),/open/);
+  assert.doesNotMatch(provNote(PROV_OPENS),/open/);
+  assert.match(provNote(PROV_OPENS),/not been checked in the game/);
+}));
+
+test('A red fusion covers its red ingredient, while yellow or Scourge does not',()=>boot()(()=>{
+  cycle=5;level=53;
+  for(const [q,covers] of [['kred',true],['kyellow',false],['scourge',false]]){
+    owned={'RIV-3T':q};
+    assert.equal(has('IG','kred'),covers,q);
+    assert.equal(usesAfter('RIV-3T').some(u=>u.n==='IG'&&u.lvl===54),covers,q);
+  }
+  owned={IG:'scourge'};assert.ok(!has('IG','kred')&&!has('IG','kyellow'));
+  owned={IG:'kred'};for(const t of ['kyber','kblue','kpurple','kyellow'])assert.ok(has('IG',t));
+  /* A red step has no known price, so the total says at least and never invents one. */
+  owned={IG:'stellar'};assert.ok(chipBudget(buildRows(),55).partial);
+  assert.equal(chipBudget(buildRows(),55).chips,CHIP.mythic[6]);
+}));

@@ -1,7 +1,7 @@
 /* Droid Tycoon Tracker service worker.
    Bump CACHE when you deploy a change, otherwise iPads keep serving the old copy.
    This is the only place the build number lives: Settings reads it back from the cache. */
-const CACHE = "droid-tracker-v104";
+const CACHE = "droid-tracker-v103";
 const ASSETS = [
   "./",
   "./index.html",

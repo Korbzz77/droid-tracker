@@ -180,7 +180,7 @@ test('The Fusions view in Build lists this cycle\'s recipes by rarity and links 
   cycle=6;level=0;owned={};stash={};view='build';
   click('[data-bfuse]',{bfuse:'SKM-MR'});
   assert.equal(buildMode,'fusions');assert.ok(get('bf-SKM-MR').scrolled);
-  const s=get('v-build').innerHTML,lv=[...s.matchAll(/Needed at RB (\d+)\??"/g)].map(m=>+m[1]);
+  const s=get('v-build').innerHTML,lv=[...s.matchAll(/Needed at RB (\d+)"/g)].map(m=>+m[1]);
   assert.deepEqual(lv,[44,48,53,46,47,49,50,54,55,41,42,43,45,51,52]);
   assert.match(s,/2 × A-LT<\/b><span class="">4 for all fusions/);
   click('[data-recipe]',{recipe:'SKM-MR'});assert.equal(view,'fuse');assert.equal(fuseQ,'SKM-MR');
@@ -738,9 +738,9 @@ test('Every element the script looks up exists in the page or a template',()=>{
 
 test('The Roadmap shows the highest grade still ahead, counting fusions, and agrees with Build',()=>boot()(()=>{
   cycle=6;level=0;owned={};stash={};
-  assert.match(planButton('GONK',1,'default'),/<\/svg>5<\/em><em class="rbTag rbHigh kyb"[^>]*>.*<\/svg>53\?<\/em>/);
-  assert.match(planButton('GROUNDMECH',10,'default'),/<\/svg>53\?<\/em>/);
-  assert.match(planButton('GROUNDMECH',10,'default'),/Highest grade Kyber yellow\+ at RB 53\?\. Last use at RB 53\?/);
+  assert.match(planButton('GONK',1,'default'),/<\/svg>5<\/em><em class="rbTag rbHigh kyb"[^>]*>.*<\/svg>53<\/em>/);
+  assert.match(planButton('GROUNDMECH',10,'default'),/<\/svg>53<\/em>/);
+  assert.match(planButton('GROUNDMECH',10,'default'),/Highest grade Kyber yellow\+ at RB 53\. Last use at RB 53/);
   assert.doesNotMatch(planButton('R4',3,'default'),/rbHigh/);
   assert.doesNotMatch(planButton('BB',41,'stellar'),/rbHigh/);
   for(cycle of CYCLES)for(const x of buildRows()){
@@ -905,8 +905,8 @@ test('A save from before red Kyber keeps every droid, and a droid sold as finish
   });
 });
 
-test('Rebirths 51 to 55 match the pre-release chart on every path',()=>boot()(()=>{
-  /* Droidex v1.43 guide, read 25 Dec 2026. Not checked against the game. P, Y and R are minimum colours. */
+test('Rebirths 51 to 55 match the chart on every path',()=>boot()(()=>{
+  /* Droidex v1.43 guide and SRB Control, which agree on all 90. In the game: RB 52 cycle 5 (Mark), RB 53 to 55 cycle 5 (a player). P, Y and R are minimum colours. */
   const chart={
     1:'Y KL-NK,P KT,Y OPTI-POD/Y RIV-3T,Y ORB-WALKER,Y LO/Y LUG-G,Y AMP WALKER,R LOADLIFTER/Y X-ONK,Y MO-TRAK,R OPTI-STRK/Y AX-L,R RIC,R KX',
     2:'Y SCRP-R,P R6,Y AMP WALKER/Y ARM-CORE,Y SNOW MOUSE,Y GUNRUNNER/Y ORB-XL,Y DRFT-R,R MONO-WLKR/Y FUS-3,Y STRIKE-ORB,R R2/Y RIV-3T,R PZ,R TRI-TEK',
@@ -919,29 +919,15 @@ test('Rebirths 51 to 55 match the pre-release chart on every path',()=>boot()(()
     .map(rb=>rb.reqs.map(([n,t])=>colour[t]+' '+n).join(',')).join('/'),chart[c],'cycle '+c);
 }));
 
-test('Rebirths 51 to 55 are marked provisional everywhere they show, and 1 to 50 never are',()=>boot()(()=>{
-  cycle=5;owned={};level=50;
-  viewHome();const home=get('v-home').innerHTML;
-  assert.match(home,/provisional/i);assert.match(home,/RB 52\?/);
-  viewAll();const map=get('v-all').innerHTML;
-  assert.match(map,/>Provisional</);
-  for(const rb of rbs()){
-    const card=gameCard(rb,'');
-    assert.equal(card.includes('</span>'+rb.level+'?</strong>'),rb.level>50,'card '+rb.level);
-  }
-  view='build';viewBuild();assert.match(get('v-build').innerHTML,/provisional/i);
-  assert.match(planButton('IG',50,'kyellow'),/54\?<\/em>/);
-  buildLvlSel();const levels=get('lvlSel').innerHTML;
-  assert.ok(levels.includes('>RB 50<')&&levels.includes('>RB 51?<'));
-  level=10;viewHome();assert.doesNotMatch(get('v-home').innerHTML,/provisional/i);
-}));
-
-test('Before launch Home says when Red Kyber opens, and afterwards still says the chart is unchecked',()=>boot()(()=>{
-  assert.equal(PROV_OPENS,Date.UTC(2026,11,26,21));
-  assert.match(provNote(PROV_OPENS-1),/open/);
-  assert.doesNotMatch(provNote(PROV_OPENS),/open/);
-  assert.match(provNote(PROV_OPENS),/not been checked in the game/);
-}));
+test('Rebirths 51 to 55 carry no provisional marks',()=>{
+  assert.doesNotMatch(html,/provisional|pre-release/i);
+  boot()(()=>{
+  cycle=5;owned={};level=51;
+  viewHome();viewAll();view='build';viewBuild();buildLvlSel();
+  for(const id of ['v-home','v-all','v-build','lvlSel'])assert.doesNotMatch(get(id).innerHTML,/5[1-5]\?/,id);
+  assert.match(gameCard(rbs()[51],''),/> Next<|Next<\/span>/);
+  });
+});
 
 test('A red fusion covers its red ingredient, while yellow or Scourge does not',()=>boot()(()=>{
   cycle=5;level=53;

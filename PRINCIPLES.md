@@ -43,7 +43,8 @@ If an icon, colour, number or picture tells the story faster than words, use tha
 ## 6. Never tell you to sell something you still need
 - **Why:** it is the most expensive mistake the tracker could cause.
 - **Keep:** one rule decides it everywhere: later rebirths, fusions the droid goes into, and droids a
-  fusion is covering. "Sell now" is only for a droid you hold that has no uses left.
+  fusion is covering, or could cover once upgraded: upgrading it is far cheaper than finding the ingredient
+  again. "Sell now" is only for a droid you hold that has no uses left.
   Only a button that says Sell may sell. Tapping a kept droid used to sell it, which is how one gets lost.
 
 ## 7. Protect progress

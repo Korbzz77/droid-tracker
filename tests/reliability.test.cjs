@@ -285,17 +285,17 @@ test('All 990 requirements, next-use links and index counts are consistent',()=>
   assert.ok(satisfies('kred','kyellow')&&!satisfies('kyellow','kred')&&!satisfies('scourge','kred'));
 }));
 
-test('All 451 last-use badges agree with Sell, including the 112 later fusion inputs and 2 covering fusions',()=>boot()(()=>{
+test('All 451 last-use badges agree with Sell, including later fusion inputs and every fusion holding a later ingredient',()=>boot()(()=>{
   let total=0,protectedCount=0;
   for(cycle of CYCLES)for(const rb of rbs())for(const [name,t,,next] of rb.reqs){
     if(next)continue;
     level=rb.level;
     owned={[name]:t};
     const row=gameCard(rb,'').split('data-k="'+key(name,t)+'"')[1].split('class="mapReq')[0];
-    /* A fusion on its own last rebirth can still be covering an ingredient asked for later. */
+    /* A fusion on its own last rebirth can still stand in for an ingredient asked for later, upgraded if need be. */
     const later=rbs().filter(r=>r.level>level).flatMap(r=>r.reqs);
     const required=later.some(([fo])=>fusionOf(fo)?.ins.includes(name))||
-      later.some(([n,q])=>fusionOf(name)?.ins.includes(n)&&TIERS.indexOf(q)<=TIERS.indexOf(t));
+      later.some(([n])=>fusionOf(name)?.ins.includes(n));
     viewSell();
     assert.equal(row.includes('rbPair'),required,name);
     assert.equal(row.includes('Sell now'),!required,name);
@@ -306,7 +306,7 @@ test('All 451 last-use badges agree with Sell, including the 112 later fusion in
     if(required)protectedCount++;
   }
   assert.equal(total,451);
-  assert.equal(protectedCount,114);
+  assert.equal(protectedCount,142);
 }));
 
 test('A fusion holds its ingredients only until it is covered, and shows its own RB',()=>boot()(()=>{
@@ -745,8 +745,40 @@ test('The Roadmap shows the highest grade still ahead, counting fusions, and agr
   assert.doesNotMatch(planButton('BB',41,'stellar'),/rbHigh/);
   for(cycle of CYCLES)for(const x of buildRows()){
     if(!x.first)continue;
-    const high=highestUse(usesAfter(x.n));
+    const high=highestUse(usesAfter(x.n).filter(u=>!u.up));
     assert.equal((x.top||x.first).t,high.tier,x.n);
+  }
+}));
+
+test('No fusion is ever offered for sale while an ingredient inside it is asked for later, at any grade',()=>boot()(()=>{
+  /* Mark, 1 Jan 2027: cycle 3 said sell STRD-3 at RB 42, with MPH due at RB 44. Cards read straight from the chart. */
+  const found=[];
+  for(cycle of CYCLES){
+    const later=(names,lvl)=>rbs().filter(r=>r.level>lvl).flatMap(r=>r.reqs).some(([n])=>names.includes(n));
+    for(const f of FUSIONS)for(level=0;level<lastRb(cycle);level++)for(const t of ['default','stellar','kyellow','scourge']){
+      owned={[f.out]:t};
+      if(later(f.ins,level))assert.ok(usesAfter(f.out).length,`c${cycle} RB ${level} ${f.out} ${t}`);
+    }
+    level=0;owned={};
+    for(const rb of rbs())for(const [n,t] of rb.reqs){
+      const f=fusionOf(n);if(!f||later([n],rb.level)||!later(f.ins,rb.level))continue;
+      assert.doesNotMatch(planButton(n,rb.level,t),/Last use</);found.push(cycle+':'+rb.level+' '+n);
+    }
+  }
+  assert.equal(found.length,30);assert.ok(found.includes('3:42 STRD-3'));
+  cycle=3;level=42;owned={'STRD-3':'stellar'};
+  assert.match(planButton('STRD-3',42,'stellar'),/Can cover MPH at RB 44/);
+  viewSell();assert.doesNotMatch(get('v-sell').innerHTML,/data-sell="STRD-3"/);
+  owned={'STRD-3':'stellar',MPH:'kblue'};assert.equal(usesAfter('STRD-3').length,0);
+  owned={'STRD-3':'stellar','AX-L':'kblue'};assert.ok(!usesAfter('STRD-3').some(u=>u.n==='MPH'));
+  owned={};assert.match(planButton('STRD-3',42,'stellar'),/No more uses/);
+}));
+
+test('A droid opened from its own upcoming card is never called safe to sell',()=>boot()(()=>{
+  const dialog=get('routeDetail');dialog.showModal=()=>{};dialog.close=()=>{};dialog.querySelector=()=>({});
+  for(cycle of CYCLES)for(const rb of rbs())for(const [n] of rb.reqs){
+    level=rb.level-1;owned={[n]:'rainbow'};openRoute(n,rb.level);
+    assert.doesNotMatch(dialog.innerHTML,/Safe to sell now/,n);
   }
 }));
 
@@ -934,7 +966,8 @@ test('A red fusion covers its red ingredient, while yellow or Scourge does not',
   for(const [q,covers] of [['kred',true],['kyellow',false],['scourge',false]]){
     owned={'RIV-3T':q};
     assert.equal(has('IG','kred'),covers,q);
-    assert.equal(usesAfter('RIV-3T').some(u=>u.n==='IG'&&u.lvl===54),covers,q);
+    /* Short of red it is still kept, because it can become red. */
+    assert.equal(!usesAfter('RIV-3T').find(u=>u.n==='IG'&&u.lvl===54).up,covers,q);
   }
   owned={IG:'scourge'};assert.ok(!has('IG','kred')&&!has('IG','kyellow'));
   owned={IG:'kred'};for(const t of ['kyber','kblue','kpurple','kyellow'])assert.ok(has('IG',t));

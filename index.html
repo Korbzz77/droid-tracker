@@ -1711,14 +1711,23 @@ const has=(n,t)=>hasOwn(n,t)||(FUSE_OF[n]||[]).some(f=>satisfies(owned[f],t));
 /* the fusion droid doing the covering, when the droid itself would fall short */
 const via=(n,t)=>!hasOwn(n,t)&&has(n,t)?fuseCover(n):null;
 const fusionOf=n=>FUSIONS.find(f=>f.out===n)||null;
-/* Keep a fusion that still substitutes for an ingredient you do not own. */
+/* Keep a fusion that can still stand in for one of its ingredients. Until v106 this counted only the
+   grade it was held at, so a stellar STRD-3 read "sell" at RB 42 while MPH was due at RB 44. A fusion can
+   be upgraded, and making it spends the ingredient, so a later need counts at any grade. `up` marks a
+   need it would meet only once made or upgraded. It is left out if something else you hold covers it. */
 function fuseNeeds(f,after=level){
-  const fu=fusionOf(f), ti=TIERS.indexOf(owned[f]), out=[];
-  if(!fu||ti<0) return out;
-  rbs().forEach(rb=>{ if(rb.level>after) rb.reqs.forEach(([n,t])=>{
-    if(fu.ins.indexOf(n)>-1&&TIERS.indexOf(t)<=ti&&!hasOwn(n,t)) out.push({lvl:rb.level,tier:t,n}) }) });
+  const fu=fusionOf(f), out=[];
+  if(!fu) return out;
+  for(const rb of rbs()) if(rb.level>after) for(const [n,t] of rb.reqs){
+    if(!fu.ins.includes(n)) continue;
+    if(satisfies(owned[f],t)){ if(!hasOwn(n,t)) out.push({lvl:rb.level,tier:t,n}) }
+    else if(owned[f]?!has(n,t):!(FUSE_OF[n]||[]).some(g=>satisfies(owned[g],t)))
+      out.push({lvl:rb.level,tier:t,n,up:true});
+  }
   return out;
 }
+/* Uses for a Roadmap row. A finished row of a fusion you no longer hold has nothing left to cover. */
+const rowUses=(n,rb,after=Math.max(level,rb))=>usesAfter(n,after).filter(u=>!u.up||rb>level||ownedTier(n));
 function setOwned(name,tier,record=true){
   cancelActions();
   if(tier==null) delete owned[name]; else owned[name]=tier;
@@ -2189,7 +2198,7 @@ function buildRow(x){
       rbBadge(first.lvl,first.t,first.part?uiMap.fuse:uiMap.arrow)}${x.top?topBadge(x.top.lvl,x.top.t):""}</span>`;
   }else{
     const use=usesAfter(n)[0];
-    status=action==="keep"&&use?`${held?`Have ${gradeText(held.t)} · `:""}${use.for?"For "+use.for:use.n?"Covers "+use.n:"Needed"} at RB ${use.lvl}`
+    status=action==="keep"&&use?`${held?`Have ${gradeText(held.t)} · `:""}${use.for?"For "+use.for:use.n?(use.up?"Can cover ":"Covers ")+use.n:"Needed"} at RB ${use.lvl}`
       :action==="sell"?`Have ${gradeText(held.t)} · no more uses`
       :x.cov?`Covered by ${x.cov.f}`:"Not needed again";
     badge=`<em class="bBadge bQuiet">${action==="keep"?"Keep":action==="sell"?"Sell":"Done"}</em>`;
@@ -2437,11 +2446,12 @@ function gradeName(t){
 }
 const mapColour={...TXT,default:'#b9c9da',galactic:'#cf9bff',stellar:'#ffcf68',kyber:'#69e9b1',diamond:'#68ceff',gold:'#ffc261',kpurple:'#d299ff',kblue:'#7ac9ff',kyellow:'#ffe276',kred:'#ff8c82',rainbow:'#ff94c2'};
 const gradeText=t=>`<span class="mapGrade" style="color:${mapColour[t]}">${gradeName(t)}</span>`;
-const mapReason=u=>u.for?'For '+u.for+' at RB '+u.lvl:u.n?'Covers '+u.n+' at RB '+u.lvl:'RB '+u.lvl;
+const mapReason=u=>u.for?'For '+u.for+' at RB '+u.lvl:u.n?(u.up?'Can cover ':'Covers ')+u.n+' at RB '+u.lvl:'RB '+u.lvl;
 function roadmapPlan(n,rb){
   // Past rows refer to what is left today. A future row forecasts from that rebirth.
-  const uses=usesAfter(n,Math.max(level,rb));
-  const next=uses[0], final=uses.at(-1), high=highestUse(uses);
+  // Uses that need no upgrade first set the badges. The others still hold back "Last use" and "Sell now".
+  const uses=rowUses(n,rb), sure=uses.filter(u=>!u.up), shown=sure.length?sure:uses;
+  const next=shown[0], final=uses.at(-1), high=highestUse(shown);
   const top=next&&TIERS.indexOf(high.tier)>TIERS.indexOf(next.tier)?high:null;
   const sellNow=!next && rb<=level && !!ownedTier(n);
   return {next,top,sellNow,release:final?final.lvl:rb};
@@ -2588,13 +2598,13 @@ function viewAll(){
 function openRoute(n,from){
   const fromSell=from==='sell';
   const dialog=document.getElementById('routeDetail');
-  const future=usesAfter(n);
+  const future=fromSell?usesAfter(n):rowUses(n,from,level);
   const events=[...futureNeeds(n,0).filter(u=>u.lvl<=level),...future];
   const last=future.at(-1);
   const current=ownedTier(n);
   const status=last?`Sell after RB ${last.lvl}`:current?'Safe to sell now':'No more uses';
   const explanation=last
-    ?(last.for?`Keep for the ${last.for} fusion. If you make it sooner, the forecast updates. `:last.n?`It covers ${last.n} at RB ${last.lvl}. `:`RB ${last.lvl} is the final requirement this cycle. `)
+    ?(last.for?`Keep for the ${last.for} fusion. If you make it sooner, the forecast updates. `:last.up?`It can stand in for ${last.n} at RB ${last.lvl}, once it is ${gradeName(last.tier).replace('+',' or better')}. `:last.n?`It covers ${last.n} at RB ${last.lvl}. `:`RB ${last.lvl} is the final requirement this cycle. `)
     :'There are no outstanding requirements or fusions this cycle.';
   dialog.innerHTML=`<div class="routeTop">
       <div><div class="routeCycle">Cycle ${cycle} · All uses</div><h2 id="routeTitle">${n}</h2></div>
@@ -2604,7 +2614,7 @@ function openRoute(n,from){
     <div class="routeLog">${events.map(u=>{
       const due=u.lvl>level;
       const copies=u.for?fusionOf(u.for).ins.filter(x=>x===n).length:0;
-      const reason=u.for?`Fuse ${u.for}${copies>1?' · '+copies+'× '+n:''}`:u.n?'Covers '+u.n:'Rebirth';
+      const reason=u.for?`Fuse ${u.for}${copies>1?' · '+copies+'× '+n:''}`:u.n?(u.up?'Can cover ':'Covers ')+u.n:'Rebirth';
       return `<button data-visit="${u.lvl}" class="event ${due?'':'old'} ${u.lvl===from?'origin':''}"><b>RB ${u.lvl}</b>
         <span>${reason}</span><span>${gradeText(u.tier)}${u.for?'<small>output</small>':''}</span>${uiMap.arrow}</button>`
     }).join('')}</div>
@@ -4030,7 +4040,7 @@ document.body.addEventListener("click",e=>{
     const n=sell.dataset.sell, prev=owned[n], need=usesAfter(n)[0];
     setOwned(n,null); render();
     const warn=!need?"":need.for ? ` It was an ingredient for ${need.for}, needed at rebirth ${need.lvl}.`
-      : need.n ? ` It was covering ${need.n} for rebirth ${need.lvl}.`
+      : need.n ? ` It ${need.up?"could have covered":"was covering"} ${need.n} for rebirth ${need.lvl}.`
       : ` Cycle ${cycle} wants it again at rebirth ${need.lvl}.`;
     toast(`${n} sold.${warn}`,"Undo",()=>{ setOwned(n,prev,false); render() });
     return}

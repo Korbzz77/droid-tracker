@@ -1221,7 +1221,9 @@ button.bName,button.bFor{cursor:pointer}
 .bFor b{color:var(--txt);font-weight:700}
 .bRecipes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start;padding:12px}
 .bRecipe{margin:0;scroll-margin-top:calc(var(--hh,64px) + 10px)}
-.bRecipe .bRow{background:var(--futureHead)}
+/* Rarity, not the cycle's theme: cycle 3's maroon made every card look mythic. */
+.bGroup .bRecipe{border-color:color-mix(in srgb,var(--fr) 32%,var(--line2))}
+.bRecipe .bRow{background:color-mix(in srgb,var(--fr) 20%,var(--card))}
 .bRecipe .bName{min-height:0}
 .bRecipe ul{list-style:none;margin:0;padding:4px 14px}
 .bRecipe li{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:8px 0;font:600 14px var(--display)}

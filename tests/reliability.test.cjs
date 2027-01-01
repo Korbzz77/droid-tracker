@@ -774,6 +774,30 @@ test('No fusion is ever offered for sale while an ingredient inside it is asked 
   owned={};assert.match(planButton('STRD-3',42,'stellar'),/No more uses/);
 }));
 
+test('A row covered by a held fusion that is needed later says keep the fusion, never sell, in every cycle',()=>boot()(()=>{
+  /* Mark, 2 Jan 2027: cycle 3 GUNRUNNER at RB 45 said then sell, with N-UL covering it and due at RB 52. */
+  const dialog=get('routeDetail');dialog.showModal=()=>{};dialog.close=()=>{};dialog.querySelector=()=>({});
+  let kept=0;
+  for(cycle of CYCLES)for(const rb of rbs())for(const [n,t] of rb.reqs)for(const f of FUSE_OF[n]||[]){
+    const names=[f,...fusionOf(f).ins];
+    const later=rbs().filter(r=>r.level>rb.level).flatMap(r=>r.reqs).some(([x])=>names.includes(x));
+    if(!later)continue;
+    for(const lower of [null,TIERS[TIERS.indexOf(t)-1]])for(level of [rb.level-1,rb.level]){
+      owned={[f]:t};if(lower)owned[n]=lower;
+      const html=planButton(n,rb.level,t);
+      assert.doesNotMatch(html,/then sell|Sell now|No more uses/,`c${cycle} RB ${rb.level} ${n} via ${f}`);
+      if(html.includes('Keep '+f)){kept++;openRoute(n,rb.level);assert.match(dialog.innerHTML,new RegExp('<strong>Keep '+f+' until'))}
+    }
+  }
+  assert.ok(kept>200,String(kept));
+  cycle=3;level=43;owned={'N-UL':'kyellow',GUNRUNNER:'beskar','ORB-XL':'kyber','QIK-BIT':'kyellow',GROUNDMECH:'gold',BB:'gold'};
+  assert.match(planButton('GUNRUNNER',45,'kpurple'),/Keep N-UL<.*until RB 52/s);
+  assert.match(planButton('BB',50,'kyellow'),/Keep N-UL<.*until RB 52/s);
+  assert.match(planButton('GROUNDMECH',54,'kyellow'),/Keep QIK-BIT<.*until RB 55/s);
+  owned={'STRD-3':'stellar'};
+  assert.match(planButton('STRD-3',42,'stellar'),/class="asIn">MPH<\/span>44</);
+}));
+
 test('A droid opened from its own upcoming card is never called safe to sell',()=>boot()(()=>{
   const dialog=get('routeDetail');dialog.showModal=()=>{};dialog.close=()=>{};dialog.querySelector=()=>({});
   for(cycle of CYCLES)for(const rb of rbs())for(const [n] of rb.reqs){

@@ -857,10 +857,12 @@ nav button i{font-size:20px}
 .compact .rbPair{flex-direction:row;width:auto;min-width:0}
 .compact .rbTag{min-width:44px;padding:0 5px;font-size:13px}
 @media(max-width:699px){.compact .rbPair{justify-content:center;margin:0 auto;gap:3px}.compact .rbTag{min-width:0;height:20px;font-size:12px;gap:2px;padding:0 4px}
-  .compact .rbTag .ic{font-size:10px}}
+  .compact .rbTag .ic{font-size:10px}.compact .asIn{font-size:11px;max-width:16vw}.compact .rbPair:has(.rbHigh) .asIn{max-width:9vw}}
 .mapPlan.now .planMain{color:#ffacb7;gap:0;font-weight:550}
 .mapPlan.final .planMain{color:#b4c2d4;gap:0;font-weight:550}
 .mapPlan.final .planSub{color:#8796aa}
+.mapPlan.keep .planMain{color:#ffd58a}
+.asIn{font-size:12px;overflow:hidden;text-overflow:ellipsis;line-height:1.3}
 .mapPlan.final .ic,.mapPlan.now .ic{margin-right:6px;color:inherit}
 .mapPlan.now .planMain{color:#ffb4c0;background:#482835;padding:5px 9px;border-radius:7px}
 .sellAfter{margin-left:.29em}
@@ -1119,7 +1121,7 @@ nav button i{font-size:20px}
 .grid .done .meter,.compact .done .mapCount{display:none}
 .grid .done .mapCount{white-space:nowrap}
 @media(max-width:365px){.grid .done .mapCount{font-size:12px}.grid  .mapCard .mapHead .mapCost .ic{display:none}}
-@media(min-width:1420px),(min-width:700px) and (max-width:1010px){.compact .mapReq .mapPlan{max-width:48%;min-width:0}.compact .mapHead .mapLevel{font-size:12px}.compact .mapHead .mapLevel .ic{width:12px}}
+@media(min-width:1420px),(min-width:700px) and (max-width:1010px){.compact .mapReq .mapPlan{min-width:0;padding:3px 2px}.compact .rbPair{gap:2px}.compact .rbTag,.compact .rbTag.kyb{min-width:0;padding:0 6px;gap:2px;font-size:12px;height:20px}.compact .rbTag .ic{font-size:10px}.compact .asIn{font-size:11px;max-width:clamp(38px,4.2vw,76px)}.compact .mapHead .mapLevel{font-size:12px}.compact .mapHead .mapLevel .ic{width:12px}}
 .grid .done .mapHead .mapCount{font-size:12px}
 
 /* Do not give the grade or chip controls a competing cycle colour. */
@@ -2166,6 +2168,8 @@ const TAG_BG={...TC,beskar:"repeating-linear-gradient(45deg,#e8ebf2 0 4px,#cdd2d
 const KYB_BADGE=new Set(["kyber","kblue","kpurple","kyellow","kred"]);
 const kybShape='<svg class="kybSvg" viewBox="0 0 54 22" preserveAspectRatio="none" aria-hidden="true"><path d="M8 1.2H46L52.6 11 46 20.8H8L1.4 11Z"/></svg>';
 const rbBadge=(lvl,t,icon="")=>`<em class="rbTag ${KYB_BADGE.has(t)?"kyb":""}" style="background:${TAG_BG[t]};color:${LIGHT[t]||t==="default"?"#14141c":"#fff"}">${icon}${lvl}</em>`;
+/* Crossed arrows: it goes into a fusion. A name: this fusion can stand in for that droid then. */
+const useBadge=u=>rbBadge(u.lvl,u.tier,u.n?`<span class="asIn">${u.n}</span>`:u.for?uiMap.fuse:uiMap.arrow);
 const topBadge=(lvl,t)=>`<em class="rbTag rbHigh ${KYB_BADGE.has(t)?"kyb":""}" style="color:${mapColour[t]}">${KYB_BADGE.has(t)?kybShape:""}${uiMap.up}${lvl}</em>`;
 const badgeKey=()=>`<div class="badgeKey" id="badgeKey"><span>${rbBadge(14,"gold",uiMap.arrow)} Next rebirth</span>
   <span>${topBadge(37,"kyber")} Highest grade</span></div>`;
@@ -2383,7 +2387,7 @@ function viewSell(){
     const {next,top}=roadmapPlan(x.n,level);
     return `<button class="sCard" data-uses="${q(x.n)}" aria-label="Keep ${q(x.n)}, ${gradeName(x.t)}. ${mapReason(next)}, ${
       gradeName(next.tier)}.${top?` Highest ${gradeName(top.tier)} at RB ${top.lvl}.`:""} View uses"><span class="sInfo">${info(x)}</span>
-      <span class="sLock">${uiMap.lock}</span><span class="rbPair">${rbBadge(next.lvl,next.tier,next.for||next.n?uiMap.fuse:uiMap.arrow)}${
+      <span class="sLock">${uiMap.lock}</span><span class="rbPair">${useBadge(next)}${
       top?topBadge(top.lvl,top.tier):""}</span></button>`};
   /* An empty list has two very different causes and the screen used to look identical for
      both, which reads as broken. Say which one it is. */
@@ -2456,26 +2460,31 @@ function roadmapPlan(n,rb){
   const sellNow=!next && rb<=level && !!ownedTier(n);
   return {next,top,sellNow,release:final?final.lvl:rb};
 }
+/* The held fusion covering this row, if it is still wanted after it. "Then sell" here read as sell the
+   fusion: GUNRUNNER at RB 45 said so while N-UL, covering it, was due at RB 52. */
+function coverKeep(n,rb,t){
+  const f=via(n,t)?.f, last=f&&rowUses(f,rb).at(-1);
+  return last?{f,lvl:last.lvl}:null;
+}
 function planButton(n,rb,t){
   const {next,top,sellNow,release}=roadmapPlan(n,rb);
   const viaName=via(n,t)?.f;
-  const indirect=next && (next.for||next.n);
   let label,sub='',description,kind;
   if(next){
     kind='';
     /* Numbers in their grade colour, not words. Last use and reasons are one tap away. */
-    label=rbBadge(next.lvl,next.tier,indirect?uiMap.fuse:uiMap.arrow)+(top?topBadge(top.lvl,top.tier):'');
+    label=useBadge(next)+(top?topBadge(top.lvl,top.tier):'');
     description=`${mapReason(next)} · ${gradeName(next.tier)}${next.for?' fusion':''}. ${top?`Highest grade ${gradeName(top.tier)} at RB ${top.lvl}. `:''}${release>next.lvl?'Last use at RB '+release+'. ':''}View all uses of ${n}`;
   }else{
     const through=viaName&&!ownedTier(n);
-    const past=rb<=level;
-    kind=through?'through':sellNow?'now':past?'past':'final';
+    const past=rb<=level, keep=coverKeep(n,rb,t);
+    kind=keep?'keep':through?'through':sellNow?'now':past?'past':'final';
     /* On its last rebirth a droid used to read "Sell after RB <this card>" on every row, which
        repeated the card's own number and filled the end of the cycle with red. "Last use" says
        the same thing quietly; the red pill stays for droids you hold and can sell now. */
-    label=through?`${uiMap.ok}Via ${viaName}`:sellNow?`${uiMap.sell}Sell now`:past?'No more uses':'Last use';
-    sub=kind==='final'?'then sell':'';
-    description=`${n} · ${through?'Covered by '+viaName:sellNow?'Safe to sell now':past?'No more uses this cycle':'Last use this cycle, sell after RB '+rb}. View all uses`;
+    label=keep?`Keep ${keep.f}`:through?`${uiMap.ok}Via ${viaName}`:sellNow?`${uiMap.sell}Sell now`:past?'No more uses':'Last use';
+    sub=keep?`until RB ${keep.lvl}`:kind==='final'?'then sell':'';
+    description=`${n} · ${keep?`Covered by ${keep.f}. Keep ${keep.f} until RB ${keep.lvl}`:through?'Covered by '+viaName:sellNow?'Safe to sell now':past?'No more uses this cycle':'Last use this cycle, sell after RB '+rb}. View all uses`;
   }
   return `<button class="mapPlan ${kind}" data-route="${n}" data-from="${rb}" aria-label="${description}" title="${description}">
     <span class="${next?'rbPair':'planMain'}">${label}</span>${sub?`<span class="planSub">${sub}</span>`:''}
@@ -2558,7 +2567,7 @@ function viewAll(){
       </div>
       ${q?`<div class="resultsLine">${shown.length} of ${all.length} rebirths · <button id="showFullMap">Show full cycle</button></div>`:''}
     </div>
-    ${help?`<section class="mapHints">The done count is finished rebirths. The number on <b>Sell all</b> is how many droids you have marked as yours in cycle ${cycle}, and the Sell tab lists them. In Grid, tap a grade icon to set what you own. Tap a name to tick it off. An outlined row with a solid tick is a droid you hold at that grade or better; a dashed outline means a fusion covers it. An amber edge means you hold it at too low a grade: the small dot is the grade you have. The filled badge is the next rebirth that wants a droid, in the colour of the grade it wants. The outlined one is the highest grade it will need and when, fusions included, so you can save chips for it. Crossed arrows mark a fusion. Tap the badges for every use and when to sell. <b>Last use</b> means nothing later in the cycle asks for that droid, so it can go once that rebirth is done. <b>Sell now</b> means you hold it and nothing needs it again. <button class="hgot" id="hideMapHelp">Got it</button></section>`:''}
+    ${help?`<section class="mapHints">The done count is finished rebirths. The number on <b>Sell all</b> is how many droids you have marked as yours in cycle ${cycle}, and the Sell tab lists them. In Grid, tap a grade icon to set what you own. Tap a name to tick it off. An outlined row with a solid tick is a droid you hold at that grade or better; a dashed outline means a fusion covers it. An amber edge means you hold it at too low a grade: the small dot is the grade you have. The filled badge is the next rebirth that wants a droid, in the colour of the grade it wants. The outlined one is the highest grade it will need and when, fusions included, so you can save chips for it. Crossed arrows mean it goes into a fusion. A name in the badge means this fusion can stand in for that droid then. Tap the badges for every use and when to sell. <b>Keep</b> means a fusion you hold covers the row and is needed again later. <b>Last use</b> means nothing later in the cycle asks for that droid, so it can go once that rebirth is done. <b>Sell now</b> means you hold it and nothing needs it again. <button class="hgot" id="hideMapHelp">Got it</button></section>`:''}
     ${badgeKey()}
     ${shown.length?`<div class="mapRows ${mapLayout}" id="mapRows" style="--nrows:${Math.ceil(shown.length/2)}">${shown.map(r=>gameCard(r,q)).join('')}</div>`:'<div class="empty">No matching droids in this cycle.</div>'}
     <div class="mapFoot"><span>${shown.length} rebirths · ${3*shown.length} requirements</span></div>
@@ -2602,8 +2611,11 @@ function openRoute(n,from){
   const events=[...futureNeeds(n,0).filter(u=>u.lvl<=level),...future];
   const last=future.at(-1);
   const current=ownedTier(n);
-  const status=last?`Sell after RB ${last.lvl}`:current?'Safe to sell now':'No more uses';
-  const explanation=last
+  const row=fromSell?null:rbs().find(r=>r.level===from)?.reqs.find(r=>r[0]===n);
+  const keep=row&&!rowUses(n,from).length&&coverKeep(n,from,row[1]);
+  const status=keep?`Keep ${keep.f} until RB ${keep.lvl}`:last?`Sell after RB ${last.lvl}`:current?'Safe to sell now':'No more uses';
+  const explanation=keep?`${keep.f} covers ${n} here and is needed again later.${current?` Your separate ${n} can go${from>level?` after RB ${from}`:''}.`:''}`
+    :last
     ?(last.for?`Keep for the ${last.for} fusion. If you make it sooner, the forecast updates. `:last.up?`It can stand in for ${last.n} at RB ${last.lvl}, once it is ${gradeName(last.tier).replace('+',' or better')}. `:last.n?`It covers ${last.n} at RB ${last.lvl}. `:`RB ${last.lvl} is the final requirement this cycle. `)
     :'There are no outstanding requirements or fusions this cycle.';
   dialog.innerHTML=`<div class="routeTop">
@@ -2618,7 +2630,7 @@ function openRoute(n,from){
       return `<button data-visit="${u.lvl}" class="event ${due?'':'old'} ${u.lvl===from?'origin':''}"><b>RB ${u.lvl}</b>
         <span>${reason}</span><span>${gradeText(u.tier)}${u.for?'<small>output</small>':''}</span>${uiMap.arrow}</button>`
     }).join('')}</div>
-    <div class="advice">${uiMap.sell}<div><strong>${status}</strong><p>${explanation}</p></div></div>
+    <div class="advice">${keep?uiMap.ok:uiMap.sell}<div><strong>${status}</strong><p>${explanation}</p></div></div>
     ${fromSell&&!last&&FUSE_OF[n]?`<div class="advice stashUse">${uiMap.fuse}<div><strong>Used in stash recipes</strong><p>${FUSE_OF[n].join(", ")}. Your stash is separate, so selling here leaves it alone.</p></div></div>`:""}
     <button class="seeMap">${!fromSell?"Back to roadmap":last&&current?"Keep it":"Close"}</button>
     ${fromSell&&last&&current?`<button class="sAnyway" data-sell="${n}">${uiMap.sell}Sell it anyway</button>`:""}`;
